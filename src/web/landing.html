@@ -4,9 +4,9 @@
   <link rel="icon" href="/brand/nodex.svg" type="image/svg+xml">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="NodeX helps your AI assistant check Solana coins and trades. Ask a plain question like “Is this coin safe to buy?” and get a clear answer, checked across several data sources and shown as a card in your chat.">
+  <meta name="description" content="Give your AI agent {{playbook-count}} crypto Playbooks to research markets, check tokens and trades, review wallets and yields, and flag risks before you sign.">
   <meta name="theme-color" content="#f6f7f8">
-  <title>NodeX · Power up your agents</title>
+  <title>NodeX · Power up your agent</title>
   <link rel="stylesheet" href="/design.css">
   <link rel="stylesheet" href="/landing.css">
   <script src="/landing.js" type="module"></script>
@@ -30,11 +30,11 @@
         </div>
         <div class="hero-body">
           <div class="hero-card">
-            <h1 id="hero-title">Which new tokens hold up at your size?</h1>
-            <p>Pick a dollar amount. NodeX finds new Solana tokens, checks what selling could return and shows why your agent might walk away. No money moves.</p>
-            <div class="invest-actions">
-              <a class="button" href="/investigate?live=1">Check new pools</a>
-              <a class="replay-link" href="/investigate">Replay a real check</a>
+            <h1 id="hero-title">Power up your agent</h1>
+            <p>Give your AI assistant {{playbook-count}} crypto Playbooks to research markets, check tokens, review your wallet and spot risks before you sign.</p>
+            <div class="hero-actions">
+              <a class="button" href="/playbooks">Explore {{playbook-count}} Playbooks</a>
+              <a class="replay-link" href="/investigate">Try the demo</a>
             </div>
             <div class="hc-map" role="img" aria-label="Your agent sends one request to NodeX, which routes it to CoinGecko, Solana RPC, Jupiter, and Raydium.">
               <span class="hc-node"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8.5 10.5h7"/></svg><small>Your agent</small></span>
@@ -59,7 +59,7 @@
 
     <section class="stats" aria-label="NodeX in numbers">
       <dl class="stats-row framed">
-        <div class="stat" data-r><dt>Ready-made checks</dt><dd data-count="{{playbook-count}}">{{playbook-count}}</dd></div>
+        <div class="stat" data-r><dt>Playbooks</dt><dd data-count="{{playbook-count}}">{{playbook-count}}</dd></div>
         <div class="stat" data-r><dt>Data sources</dt><dd data-count="4">4</dd></div>
         <div class="stat" data-r><dt>Sources per answer</dt><dd>2+</dd></div>
         <div class="stat" data-r><dt>{{price-stat-label}}</dt><dd>{{price-stat}}</dd></div>
@@ -172,7 +172,7 @@
             </figure>
           </details>
         </div>
-        <p class="run-note">A recorded test run. The phone shows the real NodeX card, drawn the way chat apps that support MCP Apps show it. Other apps get the same answer as JSON.</p>
+        <p class="run-note">Recorded test run. Your assistant can show this card in supported chat apps or explain the same findings in words.</p>
       </div>
     </section>
 
@@ -183,7 +183,7 @@
           <div class="sec-h" data-r>
             <h2 id="powerups-title">Five kinds of questions.</h2>
             <div class="sec-side">
-              <p>Ask in your own words. Your assistant picks the right Playbook, and every Playbook reads at least two live sources and shows where they agree.</p>
+              <p>A Playbook is a check your agent can run for you. Each one compares at least two sources. Your agent can combine checks to answer a bigger question.</p>
               <a class="sec-link" href="/login">Get started</a>
             </div>
           </div>
@@ -250,6 +250,17 @@
             </div>
           </li>
         </ol>
+        <article class="demo-case framed" aria-labelledby="case-title" data-r>
+          <div>
+            <p class="mono-label">Featured investigation · Solana</p>
+            <h3 id="case-title">What would I get if I sold $1,000?</h3>
+            <p>Follow four Playbooks as they narrow down 20 pools, compare sell quotes and check warnings. Try a tenth of the amount to see what changes.</p>
+          </div>
+          <div class="case-actions">
+            <a class="button button-dark" href="/investigate">Replay the investigation</a>
+            <a class="sec-link" href="/investigate?live=1">Run a fresh check</a>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -364,10 +375,10 @@
         </div>
         <div class="feats">
           <article class="feat framed" data-r>
-            <div class="frame-heading"><h3 class="fh-t">Works with your assistant</h3><span class="mono-label">MCP · REST</span></div>
+            <div class="frame-heading"><h3 class="fh-t">Works with your assistant</h3><span class="mono-label">Setup</span></div>
             <div class="feat-in">
               <div class="scopes" aria-label="Main NodeX MCP tools"><span><i>1</i><b>list_playbooks</b></span><span><i>2</i><b>run_playbook</b></span><span><i>3</i><b>guard_action</b></span><span><i>4</i><b>get_run_receipt</b></span><span><i>5</i><b>get_test_world</b></span></div>
-              <p>Add NodeX with one link to any AI app that supports MCP, the common way assistants plug into tools. Developers can use REST instead.</p>
+              <p>Connect NodeX to Claude, Codex or another compatible assistant. Ask questions in the chat you already use.</p>
             </div>
           </article>
           <article class="feat framed" data-r>
@@ -378,7 +389,7 @@
             </div>
           </article>
           <article class="feat framed" data-r>
-            <div class="frame-heading"><h3 class="fh-t">Proof of every answer</h3><span class="mono-label">Ed25519</span></div>
+            <div class="frame-heading"><h3 class="fh-t">Proof of every answer</h3><span class="mono-label">Receipt</span></div>
             <div class="feat-in">
               <div class="route lift"><span class="nd nd-mk"><img src="/brand/nodex.svg" alt="" width="28" height="28"></span><span class="ln two"><b></b><b></b></span><span class="stk"><span class="nd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2Z"/><path d="M10 21h4"/></svg></span><span class="nd"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16 7l3 3"/></svg></span></span></div>
               <p>Every answer is signed, so anyone can confirm NodeX produced it and nothing was changed afterward.</p>
@@ -418,10 +429,10 @@
         <div class="foot-top">
           <div class="foot-brand">
             <p class="foot-logo"><img class="nodex-mark" src="/brand/nodex.svg" alt="" width="28" height="28">NodeX</p>
-            <p class="foot-note">Plain answers about Solana coins and trades, for you and your AI assistant.</p>
+            <p class="foot-note">Crypto research and safety checks for your AI agent.</p>
           </div>
           <nav class="foot-cols" aria-label="Footer">
-            <div class="foot-col"><p class="foot-lab">Product</p><a href="/playbooks">Playbooks</a><a href="/playbooks?tool=pb.solana.guard">Agent Guard</a><a href="/login">Sign in</a></div>
+            <div class="foot-col"><p class="foot-lab">Product</p><a href="/playbooks">Playbooks</a><a href="/investigate">Investigation demo</a><a href="/playbooks?tool=pb.solana.guard">Agent Guard</a><a href="/login">Sign in</a></div>
             <div class="foot-col"><p class="foot-lab">Learn</p><a href="/agent-guide">Agent guide</a><a href="/changelog">Changelog</a><a href="/llms.txt">llms.txt</a></div>
             <div class="foot-col"><p class="foot-lab">Sources</p><a href="https://www.coingecko.com/en/api/">CoinGecko ↗</a><a href="https://solana.com/docs/rpc">Solana ↗</a><a href="https://dev.jup.ag/">Jupiter ↗</a><a href="https://docs.raydium.io/">Raydium ↗</a></div>
           </nav>

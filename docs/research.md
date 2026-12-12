@@ -1,4 +1,6 @@
-# What to build after the shortlist
+# Additional research on Solana token checks
+
+See [the product roadmap](intelligence-layer.md) for the recommended sequence across all five Playbook groups. The table below ranks the original shortlist ideas within that use case.
 
 12 December 2026 · Product research for NodeX
 
@@ -33,8 +35,8 @@ Start with [pool trades](https://docs.coingecko.com/reference/pool-trades-contra
 
 ## 4. Wallet Exit Review
 
-For a public address supplied by its owner, compare [CoinGecko wallet balances](https://docs.coingecko.com/reference/wallet-token-balances) with Solana token accounts and request Jupiter quotes for the largest three supported fungible positions. Report coverage in dollars. Avoid adding unpriced balances as zeros or describing simultaneous liquidation as guaranteed. Keep addresses out of public examples. Defer until independent quote and holder checks have proved useful.
+For a public address supplied by its owner, compare [CoinGecko wallet balances](https://docs.coingecko.com/reference/wallet-token-balances) with Solana token accounts and request Jupiter quotes for the largest three supported fungible positions. Report coverage in dollars. Avoid adding unpriced balances as zeros or describing simultaneous liquidation as guaranteed. Keep addresses out of public examples. The local wallet experiment samples Jupiter-priced positions and checks quotes. Adding a second source for wallet balances still requires validation.
 
 ## Evidence and rollout
 
-[CoinGecko's case studies](https://www.coingecko.com/en/api/case-studies) and [ChainGPT's retrieval example](https://www.coingecko.com/learn/chaingpt-case-study) support grounding answers in retrieved observations. They do not validate demand for NodeX. The [Builder Kit](https://faint-thicket-5vqq.here.now/) and the [AI Agents track](https://superteam.fun/earn/listing/long-tail-ai-agents-with-coingecko-data) emphasize live data, usefulness, repeatability and reliable independent action. The priority order above is a product judgment. Before implementation, check plan entitlement, sample coverage, rate limits and provider terms for each endpoint. The hackathon access is time-limited. Keep data attribution visible and do not charge for use of the hackathon key.
+[CoinGecko's case studies](https://www.coingecko.com/en/api/case-studies) and [ChainGPT's retrieval example](https://www.coingecko.com/learn/chaingpt-case-study) support grounding answers in retrieved observations. They do not validate demand for NodeX. The [Builder Kit](https://faint-thicket-5vqq.here.now/) and the [AI Agents track](https://superteam.fun/earn/listing/long-tail-ai-agents-with-coingecko-data) emphasize live data, usefulness, repeatability and reliable independent action. The priority order above is a product judgment. Before activating any new endpoint, check plan entitlement, sample coverage, rate limits and provider terms for each endpoint. The hackathon access is time-limited. Keep data attribution visible and do not charge for use of the hackathon key.

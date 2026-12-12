@@ -58,7 +58,8 @@ test('REST serves the console and runs a source-linked agent follow-up', { timeo
   const baseUrl = ready.split('listening on ')[1];
   const landing = await (await fetch(baseUrl)).text();
   const heroTitle = landing.match(/<h1 id="hero-title">([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]+>/g, '');
-  assert.match(heroTitle, /which new tokens hold up at your size/i);
+  assert.equal(heroTitle, 'Power up your agent');
+  assert.match(landing, /<title>NodeX · Power up your agent<\/title>/);
   assert.match(landing, /data-copy="#landing-setup-prompt"/);
   assert.doesNotMatch(landing, /\{\{[^}]+\}\}/);
   const catalog = await (await fetch(`${baseUrl}/v1/tools`)).json();
@@ -83,7 +84,10 @@ test('REST serves the console and runs a source-linked agent follow-up', { timeo
   assert.match(landing, /<template id="hero-film">\s*<video class="hero-video"[^>]*><\/video>\s*<\/template>/);
   assert.doesNotMatch(landing.match(/<video class="hero-video"[^>]*>/)[0], /\sloop[\s>]/);
   const hero = landing.match(/<section class="hero"[\s\S]*?<\/section>/)?.[0];
-  assert.match(hero, /class="hero-card"[\s\S]*?<h1 id="hero-title">Which new tokens hold up at your size\?<\/h1>[\s\S]*?class="hc-map"[\s\S]*?id="landing-setup-prompt"/);
+  assert.match(hero, /class="hero-card"[\s\S]*?<h1 id="hero-title">Power up your agent<\/h1>[\s\S]*?class="hc-map"[\s\S]*?id="landing-setup-prompt"/);
+  assert.match(hero, new RegExp('href="/playbooks">Explore ' + catalog.counts.playbooks + ' Playbooks'));
+  assert.match(hero, /href="\/investigate">Try the demo/);
+  assert.match(landing, /href="\/investigate\?live=1">Run a fresh check/);
   assert.doesNotMatch(hero, /Get started/);
   assert.doesNotMatch(landing, /class="hero-pause"/);
   for (const provider of ['jupiter', 'raydium']) {

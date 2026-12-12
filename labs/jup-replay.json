@@ -1,0 +1,134 @@
+[
+  {
+    "playbook": {
+      "id": "pb.solana.exit_check",
+      "revision": 2,
+      "version": 1
+    },
+    "subject": {
+      "network": "solana",
+      "tokenAddress": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+      "exitTo": "USDC",
+      "amount": 10000
+    },
+    "generatedAt": "2026-12-12T02:02:29.358Z",
+    "status": "complete",
+    "signals": [
+      {
+        "id": "exit_route",
+        "severity": "ok"
+      },
+      {
+        "id": "exit_cost",
+        "severity": "ok"
+      },
+      {
+        "id": "size_slippage",
+        "severity": "ok"
+      },
+      {
+        "id": "size_vs_liquidity",
+        "severity": "ok"
+      },
+      {
+        "id": "freeze_authority",
+        "severity": "ok"
+      }
+    ],
+    "checks": [
+      {
+        "field": "priceUsd",
+        "agree": true,
+        "values": {
+          "coingecko": 0.1960429933574088,
+          "jupiter": 0.1954990785644693,
+          "executable": 0.1954535347
+        }
+      }
+    ],
+    "summary": {
+      "position": {
+        "tokens": 10000,
+        "notionalUsd": 1954.99
+      },
+      "exit": {
+        "receivedUsd": 1953.79,
+        "costBps": 6.1,
+        "sizeSlippageBps": 3.8,
+        "route": [
+          "Scorch",
+          "Deriverse",
+          "Byreal"
+        ]
+      },
+      "lastTradeAt": null
+    }
+  },
+  {
+    "playbook": {
+      "id": "pb.solana.exit_check",
+      "revision": 2,
+      "version": 1
+    },
+    "subject": {
+      "network": "solana",
+      "tokenAddress": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+      "exitTo": "USDC",
+      "amount": 10000
+    },
+    "generatedAt": "2026-12-12T02:03:34.916Z",
+    "status": "complete",
+    "signals": [
+      {
+        "id": "exit_route",
+        "severity": "ok"
+      },
+      {
+        "id": "exit_cost",
+        "severity": "ok"
+      },
+      {
+        "id": "size_slippage",
+        "severity": "ok"
+      },
+      {
+        "id": "size_vs_liquidity",
+        "severity": "ok"
+      },
+      {
+        "id": "freeze_authority",
+        "severity": "ok"
+      }
+    ],
+    "checks": [
+      {
+        "field": "priceUsd",
+        "agree": true,
+        "values": {
+          "coingecko": 0.1960429933574088,
+          "jupiter": 0.19558349053548915,
+          "executable": 0.1955143458
+        }
+      }
+    ],
+    "summary": {
+      "position": {
+        "tokens": 10000,
+        "notionalUsd": 1955.83
+      },
+      "exit": {
+        "receivedUsd": 1954.37,
+        "costBps": 7.5,
+        "sizeSlippageBps": 3.9,
+        "route": [
+          "Scorch",
+          "Byreal",
+          "Deriverse",
+          "Whirlpool",
+          "BisonFi"
+        ]
+      },
+      "lastTradeAt": null
+    }
+  }
+]

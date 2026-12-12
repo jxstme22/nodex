@@ -1,8 +1,32 @@
 # NodeX
 
-**Which new Solana tokens hold up at your size?** Give your agent a hypothetical sale amount. NodeX screens recent pools, checks the proceeds Jupiter quotes, and investigates warnings before it returns a shortlist. Sometimes the best answer is an empty list.
+## Power up your agent
 
-[Replay a real investigation](https://nodex.wrektz.fun/investigate) · [Run a live check](https://nodex.wrektz.fun/investigate?live=1) · [Watch the demo](docs/nodex-demo.mp4) · [Connect an assistant](https://nodex.wrektz.fun/agent-guide)
+NodeX is a **crypto intelligence layer for AI agents**. Give the assistant you already use 15 free Playbooks to investigate market moves, check tokens and trades, review wallets and yield, and flag risks before you sign.
+
+Ask “Why did this pool move?” or “What could this transaction take from my wallet?” Each Playbook compares independent sources and returns an answer with its evidence, disagreements and missing information. A live run includes a signed receipt. Your agent can combine the answers and ask a follow-up. You decide what happens next.
+
+[Explore all 15 Playbooks](https://nodex.wrektz.fun/playbooks) · [Connect your agent](https://nodex.wrektz.fun/agent-guide) · [Try the investigation](https://nodex.wrektz.fun/investigate) · [Powered by CoinGecko API](https://www.coingecko.com/en/api)
+
+## Five ways to use NodeX
+
+| Group | Question | Playbooks |
+| --- | --- | --- |
+| Check a token | Is it safe to touch? | Token Safety Check, Batch Token Safety, Launch Triage |
+| Before a trade | Is the price fair, and can I get out? | Pre-trade Check, Price Sanity Check, Exit Check |
+| Before it signs | Allow, review, or deny? | Agent Guard, Transaction Preflight, Transfer Preflight |
+| Read the market | Why did it move, and what next? | Market Outlook, Pool Move Explainer, Stablecoin Peg Health |
+| Wallets and yield | Is it healthy, and is the yield real? | Wallet Health, Liquid Staking Health, Yield Check |
+
+The beta is read-only. NodeX does not sign or submit transactions. Compatible chat apps can render interactive cards. Other assistants can explain the same results in text.
+
+![Five questions agents can answer with the NodeX Playbooks](docs/playbooks.png)
+
+## Flagship demo · Would the shortlist hold up at your size?
+
+Ask your agent “If I had $1,000 of each of these new Solana tokens, what would I get back?” **Launch Triage** finds leads, **Exit Check** requests sell quotes and **Token Safety Check** looks for warnings. A warning about activity can trigger **Pool Move Explainer**. A smaller order can improve the quote while leaving a warning intact.
+
+[Watch the captioned demo](docs/nodex-demo.mp4) · [Run a live check](https://nodex.wrektz.fun/investigate?live=1) · [Hackathon pitch](docs/pitch.md)
 
 ## Try it in one minute
 
@@ -61,7 +85,13 @@ The Playbooks read Solana mint accounts to cross-check issuance and freeze contr
 
 ## Work built from 1 December 2026
 
-This public snapshot enters the **Long Tail AI Agents** track with a separate investigation feature built on 12 December. NodeX already provided a workspace, provider clients, Playbooks, signed receipts and recurring watches. This entry connects discovery, conditional follow-up, two-size comparison, individual evidence and a one-time safety recheck into one task. It adds a credential-free replay, a shared CLI and browser runner, updated agent instructions, and per-pool screening counts on the MCP card. The [replay](src/web/investigation-sample.js) contains selected display fields from actual December 12 runs, including a manual later safety check. It contains no customer receipts. Live results can change. The [tests](tests/investigation.test.mjs) cover incomplete inputs, replay math, decision boundaries and receipt validation.
+The **Long Tail AI Agents** demo centers on the investigation feature built on 12 December. NodeX already provided a workspace, provider clients, Playbooks, signed receipts and recurring watches. This entry connects discovery, conditional follow-up, two-size comparison, individual evidence and a one-time safety recheck into one task. It adds a credential-free replay, a shared CLI and browser runner, updated agent instructions, and per-pool screening counts on the MCP card. The [replay](src/web/investigation-sample.js) contains selected display fields from actual December 12 runs, including a manual later safety check. It contains no customer receipts. Live results can change. The [tests](tests/investigation.test.mjs) cover incomplete inputs, replay math, decision boundaries and receipt validation.
+
+## Research preview
+
+[Product direction and evidence](docs/intelligence-layer.md) · [Two runnable experiments](labs/README.md)
+
+Run `node labs/try.mjs --replay` to compare two recorded JUP quotes for the same quantity. The wallet sample and fixed-quantity comparison live in the research folder. The production catalog still has 15 Playbooks.
 
 [Research notes and next Playbook candidates](docs/research.md) · [All Playbooks](https://nodex.wrektz.fun/playbooks)
 
