@@ -1,0 +1,64 @@
+.investigation { --wide: 1000px; padding-bottom: 52px; }
+.investigation [hidden] { display:none; }
+.investigation a:not(.button) { color: var(--blue); font-weight: 560; text-underline-offset: 4px; }
+.investigation .bar, .investigation footer { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+.investigation .intro .bar { margin-bottom:16px; font-size:14px; }
+.investigation .intro .mono-label { font:500 12px var(--mono); color:var(--blue); }
+.investigation .intro p { max-width: 68ch; }
+.investigation .framed { background:white; padding:clamp(16px,3vw,28px); }
+.investigation form { display:grid; grid-template-columns: 1fr 1.1fr 1.25fr auto; gap:16px; align-items:end; }
+.investigation label { display:grid; font-size:14px; gap:6px; font-weight:550; }
+.investigation input,.investigation select { min-width:0; border:1px solid var(--line); border-radius:6px; width:100%; height:44px; background:white; color:var(--ink); padding-inline:12px; font: 400 16px var(--sans); }
+.investigation form .button { min-height:44px; }
+.investigation #login { margin-top:12px; }
+#status:not(:empty) { margin:18px 0; color:var(--blue); }
+.investigation #report, #follow { margin-top:20px; }
+.investigation h2 { font:600 clamp(22px,3vw,31px)/1.18 var(--sans); letter-spacing:-.03em; }
+.investigation h3 { margin:0; font-size:19px; overflow-wrap:anywhere; }
+.investigation p, .investigation li { line-height:1.55; overflow-wrap:anywhere; }
+.investigation .muted, .investigation footer { font-size:14px; color:var(--soft); }
+.investigation .funnel { display:flex; flex-wrap:wrap; gap:8px 24px; margin:18px 0; color:var(--soft); font-size:14px; }
+.funnel span { display:flex; align-items:baseline; gap:6px; }
+.funnel strong { font:500 20px var(--mono); color:var(--ink); }
+.investigation .line { display:grid; grid-template-columns: 1fr 1.1fr .75fr .95fr 2.3fr; align-items:center; gap:14px; padding-block:18px; border-top:1px solid var(--line); font-size:15px; overflow-wrap:anywhere; }
+.investigation .labels { font-size:13px; color:var(--soft); padding-block:10px; }
+.investigation .cell { display:grid; gap:4px; min-width:0; }
+.cell small { font:400 12px var(--mono); color:var(--soft); }
+.investigation .figure { font:500 15px var(--mono); font-variant-numeric:tabular-nums; }
+.decision { font-weight:630; color:var(--soft); }
+.decision.Excluded { color:var(--negative); }
+.decision.Review { color:#8c5006; }
+.decision.Research { color:var(--positive); }
+.investigation .detail { margin-top:18px; }
+.investigation .detail .bar { margin-bottom:12px; }
+.investigation .detail > p { margin-top:8px; }
+.investigation details, .investigation .watch { border-top:1px solid var(--line); padding-top:16px; margin-top:18px; }
+.investigation summary { cursor:pointer; font-weight:550; list-style:none; }
+.investigation summary::-webkit-details-marker { display:none; }
+.investigation .stamp { border-top:1px solid var(--line); padding:14px 0 7px; }
+.investigation .context { font:500 13px var(--mono); color:var(--soft); margin-bottom:10px; }
+.investigation details p, .investigation .actions { margin-top:12px; }
+.investigation ul { margin:10px 0; padding-left:20px; font-size:14px; }
+.investigation .actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+.investigation .compare { background:var(--panel-inset); padding:16px; margin-top:16px; }
+.investigation .compare:empty { display:none; }
+.investigation .pair { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:8px 0; }
+.investigation .gap { display:block; font:500 24px var(--mono); color:var(--blue); }
+.investigation footer { margin-top:32px; }
+.investigation footer a { display:flex; align-items:center; gap:7px; }
+.investigation button:disabled { opacity:.65; cursor:wait; }
+@media(max-width:760px) {
+  .investigation form { grid-template-columns:1fr 1fr; }
+  .investigation .line { grid-template-columns:1fr 1fr; gap:10px; }
+  .investigation .cell:first-child { grid-column:1; grid-row:1; }
+  .investigation .cell:nth-child(4) { grid-column:2; grid-row:1; }
+  .investigation .cell:last-child { grid-column:1/-1; }
+  .investigation .figure::before { content:attr(data-label); display:block; font:400 13px var(--sans); color:var(--soft); }
+  .investigation .labels { display:none; }
+}
+@media(max-width:520px) {
+  .investigation { --gutter:16px; }
+  .investigation form,.investigation .pair { grid-template-columns:1fr; }
+  .investigation .intro { padding-top:28px; }
+  .investigation .intro .bar { font-size:13px; }
+}

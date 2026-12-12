@@ -1,0 +1,338 @@
+{
+  "id": "e514e5d1-a1f0-480d-915f-da0a315ce6cf",
+  "quoteId": "670e15c0-f849-4046-aebb-3afe554e9224",
+  "toolId": "pb.solana.token_safety",
+  "toolName": "Token Safety Check",
+  "status": "complete",
+  "httpStatus": 200,
+  "createdAt": "2026-12-11T16:26:27.352Z",
+  "startedAt": "2026-12-11T16:26:27.352Z",
+  "finishedAt": "2026-12-11T16:26:27.358Z",
+  "mode": "test",
+  "plan": {
+    "toolVersion": 1,
+    "maxProviderCalls": 7,
+    "requirements": {
+      "mode": "all",
+      "providers": [
+        "solana",
+        "coingecko"
+      ]
+    },
+    "mode": "test"
+  },
+  "usage": {
+    "maxProviderCalls": 7,
+    "attemptedProviderCalls": 0,
+    "attempts": []
+  },
+  "billing": {
+    "currency": "USD",
+    "pricingVersion": "sandbox",
+    "priceMicros": 0,
+    "maxCostMicros": 0,
+    "chargedMicros": 0
+  },
+  "result": {
+    "toolId": "pb.solana.token_safety",
+    "status": "complete",
+    "data": {
+      "playbook": {
+        "id": "pb.solana.token_safety",
+        "name": "Token Safety Check",
+        "version": 3,
+        "contract": 1,
+        "revision": 2
+      },
+      "status": "complete",
+      "subject": {
+        "network": "solana",
+        "tokenAddress": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+      },
+      "riskLevel": "low",
+      "riskBasis": "riskLevel is the most severe signal: high if any critical, elevated if any warning, unknown if a core signal could not be read, otherwise low. It describes observed data, not a recommendation.",
+      "summary": {
+        "token": {
+          "name": "Bonk",
+          "symbol": "Bonk",
+          "decimals": 5,
+          "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+          "supplyRaw": "8811947286438140765",
+          "finalizedSlot": 478550000
+        },
+        "authorities": {
+          "mint": "revoked",
+          "freeze": "revoked"
+        },
+        "holders": {
+          "count": 1021314,
+          "top10Pct": 30.6,
+          "developerPct": null
+        },
+        "liquidity": {
+          "totalUsd": 5400000,
+          "poolsObserved": 1,
+          "oldestPoolAgeHours": 26160,
+          "deepestPool": {
+            "address": "DezXAZ8z7PnrnRJjz3wXPoolixCa6xjnB7YaB1pPB263",
+            "dex": "raydium-clmm",
+            "liquidityUsd": 5400000
+          }
+        },
+        "market": {
+          "priceUsd": 1.988e-06,
+          "marketCapUsd": null,
+          "volume24hUsd": 3100000
+        },
+        "geckoTerminal": {
+          "score": 91.7,
+          "verified": null
+        },
+        "jupiter": {
+          "verified": true,
+          "organicScore": 84.9,
+          "organicScoreLabel": "high",
+          "suspicious": false,
+          "holderCount": 1021314,
+          "topHoldersPct": 30.6,
+          "liquidityUsd": 5493876,
+          "firstPoolCreatedAt": "2023-12-17T16:26:27.356Z",
+          "tags": [
+            "verified",
+            "strict"
+          ]
+        },
+        "extensions": [],
+        "lpLock": {
+          "source": "Raydium",
+          "venues": [],
+          "poolsChecked": 0,
+          "lockedPct": null,
+          "raydiumTvlUsd": 0,
+          "dammV2TvlUsd": 0,
+          "measuredTvlUsd": 0,
+          "coveragePct": null
+        }
+      },
+      "signals": [
+        {
+          "id": "jupiter_verified",
+          "severity": "info",
+          "title": "Jupiter lists this token as verified.",
+          "value": true,
+          "threshold": null,
+          "sources": [
+            "jupiter-token"
+          ]
+        },
+        {
+          "id": "lp_lock",
+          "severity": "info",
+          "title": "No Raydium or Meteora DAMM v2 pool with meaningful liquidity was found, so LP lock was not checked. Other venues are not covered.",
+          "value": null,
+          "threshold": null,
+          "sources": [
+            "raydium-pools"
+          ]
+        },
+        {
+          "id": "mint_authority",
+          "severity": "ok",
+          "title": "Mint authority is revoked on-chain.",
+          "value": null,
+          "threshold": null,
+          "sources": [
+            "solana.rpc.mint"
+          ],
+          "core": true
+        },
+        {
+          "id": "freeze_authority",
+          "severity": "ok",
+          "title": "Freeze authority is revoked on-chain.",
+          "value": null,
+          "threshold": null,
+          "sources": [
+            "solana.rpc.mint"
+          ],
+          "core": true
+        },
+        {
+          "id": "organic_activity",
+          "severity": "ok",
+          "title": "Jupiter rates organic trading activity high (85/100).",
+          "value": 84.9,
+          "threshold": null,
+          "sources": [
+            "jupiter-token"
+          ]
+        },
+        {
+          "id": "honeypot",
+          "severity": "ok",
+          "title": "CoinGecko does not flag this token as a honeypot.",
+          "value": false,
+          "threshold": null,
+          "sources": [
+            "cg.onchain.token_info"
+          ]
+        },
+        {
+          "id": "top10_holder_concentration",
+          "severity": "ok",
+          "title": "Top 10 holders hold this share of reported supply (pool vaults and exchanges included): 30.6%.",
+          "value": 30.6,
+          "threshold": {
+            "warning": 50,
+            "critical": 80
+          },
+          "sources": [
+            "cg.onchain.token_info"
+          ]
+        },
+        {
+          "id": "liquidity",
+          "severity": "ok",
+          "title": "Liquidity across the top pools: 5400000 USD.",
+          "value": 5400000,
+          "threshold": {
+            "critical": 10000,
+            "warning": 50000
+          },
+          "sources": [
+            "cg.onchain.token_pools"
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "field": "mintAuthority",
+          "values": {
+            "solana": "revoked",
+            "coingecko": "revoked",
+            "jupiter": "revoked"
+          },
+          "agree": true,
+          "note": "On-chain RPC decides when sources disagree."
+        },
+        {
+          "field": "freezeAuthority",
+          "values": {
+            "solana": "revoked",
+            "coingecko": "revoked",
+            "jupiter": "revoked"
+          },
+          "agree": true,
+          "note": "On-chain RPC decides when sources disagree."
+        },
+        {
+          "field": "liquidityUsd",
+          "values": {
+            "coingecko": 5400000,
+            "jupiter": 5493876
+          },
+          "agree": true,
+          "spreadPct": 1.7235,
+          "tolerancePct": 50,
+          "note": "CoinGecko sums its top pools; Jupiter counts the pools it routes through. Large spreads are common."
+        },
+        {
+          "field": "top10HolderPct",
+          "values": {
+            "coingecko": 30.6,
+            "jupiter": 30.6
+          },
+          "agree": true,
+          "spreadPct": 0,
+          "tolerancePct": 25,
+          "note": "Both include pool vaults and exchanges. Definitions differ slightly between providers."
+        }
+      ],
+      "coverage": [
+        {
+          "id": "solana.rpc.mint",
+          "provider": "solana",
+          "status": "success",
+          "requestId": "4306f4d1-b8f5-43d9-973c-aca5fa64115a",
+          "fetchedAt": "2026-12-11T16:26:27.357Z"
+        },
+        {
+          "id": "cg.onchain.token_info",
+          "provider": "coingecko",
+          "status": "success",
+          "requestId": "033ce576-2b1f-473d-8d67-0cac02c7391e",
+          "fetchedAt": "2026-12-11T16:26:27.356Z"
+        },
+        {
+          "id": "cg.onchain.token_pools",
+          "provider": "coingecko",
+          "status": "success",
+          "requestId": "9a8f0992-97c7-4ae6-a01e-1d85d3fd0b98",
+          "fetchedAt": "2026-12-11T16:26:27.356Z"
+        },
+        {
+          "id": "cg.onchain.token_price",
+          "provider": "coingecko",
+          "status": "success",
+          "requestId": "7aaaf867-2894-4559-91af-378ba6dd7691",
+          "fetchedAt": "2026-12-11T16:26:27.356Z"
+        },
+        {
+          "id": "jupiter-token",
+          "provider": "jupiter",
+          "status": "success",
+          "requestId": "aa45ce58-8aca-4f88-becb-fc5cb7e948fe",
+          "fetchedAt": "2026-12-11T16:26:27.356Z"
+        },
+        {
+          "id": "raydium-pools",
+          "provider": "raydium",
+          "status": "success",
+          "requestId": "e4d2ae5b-4cd1-4352-887d-b193be53660e",
+          "fetchedAt": "2026-12-11T16:26:27.357Z"
+        }
+      ],
+      "caveats": [
+        "Authorities come from finalized Solana RPC. Holder, honeypot, and pool data are CoinGecko observations.",
+        "Holder concentration includes pool vaults, exchanges, and locked supply.",
+        "LP lock covers Raydium pools (Burn & Earn and burned LP) and Meteora DAMM v2 permanent locks read on-chain. Orca, Meteora DLMM, vesting, and third-party lockers are not checked.",
+        "Jupiter verification, Organic Score, and the suspicious flag are Jupiter assessments.",
+        "Signals describe data at fetch time. They are not investment advice or a guarantee of safety."
+      ],
+      "format": "compact",
+      "generatedAt": "2026-12-11T16:26:27.357Z",
+      "attribution": {
+        "label": "Market data powered by CoinGecko API",
+        "url": "https://www.coingecko.com/en/api/"
+      }
+    },
+    "meta": {
+      "provider": "cryptonode",
+      "fetchedAt": "2026-12-11T16:26:27.357Z",
+      "playbook": true
+    },
+    "sandbox": true
+  },
+  "attestation": {
+    "version": 1,
+    "alg": "Ed25519",
+    "kid": "aeaeaa730f325173",
+    "signedAt": "2026-12-11T16:26:27.358Z",
+    "payload": {
+      "runId": "e514e5d1-a1f0-480d-915f-da0a315ce6cf",
+      "quoteId": "670e15c0-f849-4046-aebb-3afe554e9224",
+      "toolId": "pb.solana.token_safety",
+      "toolVersion": 1,
+      "status": "complete",
+      "httpStatus": 200,
+      "chargedMicros": 0,
+      "currency": "USD",
+      "pricingVersion": "sandbox",
+      "inputHash": "9010ede5e9b38eca8c6eb6eb507d7c8725479a3ce6eca70e4a09166b519c8a3d",
+      "resultHash": "a2ae5852efd4b3bc739a99ed2c4f4725c4c19ede53967a46322f2fd49923c42c",
+      "startedAt": "2026-12-11T16:26:27.352Z",
+      "finishedAt": "2026-12-11T16:26:27.358Z"
+    },
+    "signature": "uJV9vqtdCJadzvmb1ZDjeVNIjmq6sm3HA6XLWzZDEIdaQnlSUI2q1lVifVO5Lzw5kY5hqjUmNpzXYTRJLAOZBA"
+  }
+}

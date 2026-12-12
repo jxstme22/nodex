@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <link rel="icon" href="/brand/nodex.svg" type="image/svg+xml">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Manage your NodeX API keys, prepaid balance, and data usage.">
+  <title>{{workspace-title}} · NodeX</title>
+  <link rel="stylesheet" href="/design.css">
+  <link rel="stylesheet" href="/dashboard.css">
+  <link rel="stylesheet" href="/agent-setup.css">
+  <link rel="stylesheet" href="/tool-catalog.css">
+  <script type="module" src="/dashboard.js?v=2026-12-12-session"></script>
+</head>
+<body class="dashboard-body">
+  <a class="skip-link" id="skip-dashboard" href="#dashboard-main">Skip to dashboard</a>
+
+  <main id="dashboard-main" class="dash-shell" tabindex="-1">
+    <p id="page-status" class="visually-hidden" role="status">Loading dashboard.</p>
+    <div class="dash-session-check" id="access-loading">
+      <img src="/brand/nodex.svg" alt="" width="32" height="32">
+      <p>Checking your session…</p>
+    </div>
+    <section class="dash-access" id="access-screen" aria-labelledby="access-title" hidden>
+      <aside class="dash-access-art" aria-label="NodeX">
+        <a class="site-brand dash-access-brand" href="/" aria-label="NodeX home"><img class="nodex-mark" src="/brand/nodex.svg" alt="" width="24" height="24">NodeX</a>
+        <figure class="dash-access-coin" role="img" aria-label="Bitcoin coin drawn in ASCII characters">
+          <pre aria-hidden="true">                                         .  ::     .:
+                                 :       :                 .
+                             :    . ::             :.:.:           :
+                  :.     .    . . %*#*==####++*+*%%*+=## .:          .
+               .     .     :: +#+++**#:    .---    :##++#%*+ .:   :
+             :            #**%##  +.-+-:   .;:;  :-.+-+:  ##*#*# :
+               :     .  =**=+ ..-+ .::;;:;;.;.:;;;:::.. -++: #**%#
+                      *##*.+-. .:;;:.::.;:;:;::;::;:;;;;;.: .-+ #**# ::
+                 .  ***# +. :;::::.;:;:;;:;;;::;:;:;::::::.;:; :+.**#%  .
+                ::%*== ++::;:.:::;:::::;;;:::.;:;;;;;::;;:;;;:.: :+ ##*=..
+               . #%* -......::::;:;:::;;;;.:.:::.::;.;;;;:;;:::::;--: **# .       :
+                ==+ .-.::;::::.;.;::::;:;.:;:.::.;;::;;;;:;;.:.:;..;-: ##%      .
+               **+ -.:;;;;::;;:::.;::;*#::@#%:.:;.;;:;;;.;:.;:.;:...;+. *+* .
+              *%* +..;:;;.;;:;;;;:::;;##@:.#%#%#**#@:;:;.:;.::.::.;.;:-. ++* .     .
+      .     :++#*+::.;;;.:;..:;;;;;**@*#@##@%#####**@...;:;..:;:;:;;:::+-**+*.
+             **+.:..;.:;::::;:;::@@%##@@@**@%*;:.#**@#.::;:.:;:;;;:.;.;-+ ++#    :
+      :    . ***.+::;:.::;:.:.:;::@%#@@%%:::....:.%*#@.:;;;:;..;::;;:.;:.++##::
+    .   . . *%# -:;;:;:;:.;::.;;;;;;@*%*%%:.::@%*@*#@*@::;;...:;;::;:.;:+. =++..
+          .:*++ ::..::..:.;:::;;::::;**%%*#@#*#*@#@#*%%*%;;..;:..;::;;.:+- +*#:  :
+      .   .:*=* ++:.;.:.:.:::::;.;:::%##@@#%%#*@;::;**%@#@;:;;;:.::..:.;-+ *#*::
+          .:*#%.:...;;:..:;..::;::;;;%%#%#%;::;:;.::.@@#%%*.:::;...;::.;:- *==::
+           : #%*..:::.:.::.:;:::::::;;*#@@@;.::::.:;:@*@#%*::::;..;:.:;;.+=+* .
+           .:+*+ +::;.;;;.::::.:..:...%#%@#*%##*#%@##%@#@@:..;:.:::;.::-+:### :.    :
+            .=+#*:-;:.....::;.;;:.:;.:*#@@*%%%%%@**%#**#::;.:;;:.;;;:..-+#**+:       :
+             .#%* :+;.::;.;::.;::::::**##@%*#%#%#@;;;.;;..;:;..;.;:;.;.: *=*:.
+            .. +=+ +.;:.:;:;:.:..:.:.%**@::#*#.;*@:;:;::::::;.:;;:::.-:.***
+                *++ :-;..:;.;.:.;.:.::.;:..:#*:.;.....;::::;;:;:;;:::. ##* :
+          :      ##% :+.:;;.;:..:;.:;;:.::;:;:;:;;.;:.::.:;:;::::.-:+ ++*     :
+           .     :+*+= .: :.;:;;:;...:..;.:;::::;.:...;..:;;:;.: .: *#+*
+              :   . ==+# :+ ;;::;:.:;;:.;:;:;.:..:::.::;:.:.:; ++ =**+ .
+           .      ::. #*#+ ..: .:::.;:::::;:.:;;.:::;::;::: :+: =*+* .
+                :    :. +*+*# ::-. ;:....:...;::.:;.::. .+++ #+%#* ..       .
+                   :   :  +**#++: :.--+.   ;.:: . ----+:. ***+*+ :.
+                          ::. +*+=*+##     ::.:     *==*##%*  ..         .
+                   :          :.  +%+#==*=*##=+*+#+#++=* .:   .
+                       :        : ::..::          ..   ..
+                               .                        :
+                                             .    .</pre>
+        </figure>
+        <p class="dash-access-tagline">Power up<br>your agents.</p>
+      </aside>
+      <div class="dash-access-main">
+        <a class="dash-access-browse" href="/playbooks">Browse Playbooks</a>
+        <div class="dash-access-content">
+          <h1 id="access-title">Sign in to NodeX</h1>
+          <div class="dash-access-panel" id="access-local" hidden>
+            <h2 id="availability-title">Local mode</h2>
+            <p id="availability-copy"></p>
+            <div class="dash-action-row">
+              <a class="button button-dark" href="/playbooks">Browse Playbooks</a>
+              <a class="button" href="/console" id="local-console-link">Open local tools</a>
+              <button class="button" id="retry-availability" type="button" hidden>Try again</button>
+            </div>
+          </div>
+          <div class="dash-access-panel" id="access-forms" hidden>
+            <p id="access-description">Create an account or pick up where you left off.</p>
+            <div id="privy-forms">
+              <div id="privy-methods" class="dash-access-methods">
+                <button class="button" type="button" data-oauth-provider="google"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.6 10.2H12v3.7h5.5c-.5 2.5-2.6 4-5.5 4a6 6 0 1 1 0-12c1.4 0 2.8.5 3.8 1.4l2.8-2.8A10 10 0 1 0 12 22c5.8 0 9.8-4.1 9.8-9.8 0-.7-.1-1.4-.2-2z"/></svg>Continue with Google</button>
+                <button class="button" type="button" data-oauth-provider="github"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.17-3.37-1.17-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.34 1.09 2.9.83.09-.65.35-1.08.64-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02A9.6 9.6 0 0 1 12 6.85c.85 0 1.7.11 2.5.34 1.9-1.3 2.74-1.02 2.74-1.02.55 1.38.2 2.4.1 2.65.64.7 1.02 1.59 1.02 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.73c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>Continue with GitHub</button>
+                <button class="button" id="privy-use-wallet" type="button"><svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8V6a2 2 0 0 0-2-2H6a3 3 0 0 0 0 6h15v9a1 1 0 0 1-1 1H6a3 3 0 0 1-3-3V7m18 6h-4a2 2 0 1 0 0 4h4"/></svg>Connect a wallet</button>
+                <p class="dash-access-divider">or use email</p>
+              </div>
+              <form id="privy-email-form">
+                <label for="privy-email">Email address</label>
+                <input id="privy-email" type="email" placeholder="you@example.com" autocomplete="username" maxlength="254" spellcheck="false" autocapitalize="off" required>
+                <button class="button button-dark" type="submit">Email me a code</button>
+              </form>
+              <section class="dash-access-wallet" id="privy-wallet-form" aria-labelledby="privy-wallet-title" hidden>
+                <h2 id="privy-wallet-title" tabindex="-1">Choose a wallet</h2>
+                <p id="privy-wallet-help">Sign a message to verify your wallet.</p>
+                <div class="dash-access-methods" id="privy-wallets"></div>
+                <button class="dash-text-button" id="privy-cancel-wallet" type="button">All sign-in options</button>
+              </section>
+              <form id="privy-code-form" hidden>
+                <p id="privy-code-help"></p>
+                <label for="privy-code">Verification code</label>
+                <input id="privy-code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required>
+                <div class="dash-action-row">
+                  <button class="button button-dark" type="submit">Continue</button>
+                  <button class="dash-text-button" id="privy-use-email" type="button">Use another email or resend</button>
+                </div>
+              </form>
+              <form id="privy-link-form" hidden>
+                <p>Enter your existing NodeX password once to keep this workspace, keys, and balance.</p>
+                <label for="privy-legacy-password">Existing workspace password</label>
+                <input type="password" id="privy-legacy-password" autocomplete="current-password" maxlength="256" required>
+                <div class="dash-action-row">
+                  <button class="button button-dark" type="submit">Link workspace</button>
+                  <button class="dash-text-button" id="privy-cancel-link" type="button">All sign-in options</button>
+                </div>
+              </form>
+            </div>
+            <p class="dash-message" id="access-message" role="alert"></p>
+            <p class="dash-access-provider">Sign-in powered by <strong>Privy</strong></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="dash-workspace" id="account-workspace" hidden>
+      <aside class="dash-sidebar" aria-label="Workspace">
+        <a class="site-brand dash-side-brand" href="/" aria-label="NodeX home"><img class="nodex-mark" src="/brand/nodex.svg" alt="" width="24" height="24">NodeX</a>
+        <nav class="dash-nav" aria-label="Account navigation">
+          <a href="#start" data-view="start" aria-current="page"><svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 11 2 2 5-5m-7 9h8"/></svg>Get started</a>
+          <a href="#tools" data-view="tools"><svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Playbooks</a>
+          <a href="#agents" data-view="agents"><svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 4v4m-3 5v1m6-1v1m-6 3h6"/></svg>Agents<span class="dash-nav-soon">Soon</span></a>
+          <a href="#keys" data-view="keys"><svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 13a5.5 5.5 0 1 0-5-3.1L3 17.4V21h3.6l1.5-1.5V17h2.4l2-2 1.4-1.4c.5.3 1 .4 1.6.4Z"/><circle cx="16.5" cy="7.5" r="1"/></svg>API keys</a>
+          <a href="#wallet" data-view="wallet"><svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8V6a2 2 0 0 0-2-2H6a3 3 0 0 0 0 6h15v9a1 1 0 0 1-1 1H6a3 3 0 0 1-3-3V7m18 6h-4a2 2 0 1 0 0 4h4"/></svg>Wallet</a>
+          <a href="#budgets" data-view="budgets"><svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-3 7-9V6l-7-3-7 3v7c0 6 7 9 7 9Z"/><path d="M9 12h6"/></svg>Budgets</a>
+          <!-- Keep the review page reachable from Needs attention and direct links. -->
+          <div hidden>
+            <a href="#approvals" data-view="approvals"><svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Approvals<span class="dash-nav-badge" id="approvals-badge" hidden></span></a>
+          </div>
+          <a href="#guardrails" data-view="guardrails"><svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-3 7-9V6l-7-3-7 3v7c0 6 7 9 7 9Z"/><path d="m9 12 2 2 4-4"/></svg>Guardrails</a>
+          <a href="#usage" data-view="usage"><svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M9 15v-4m5 4V6m5 9V9"/></svg>Usage</a>
+          <a href="#controls" data-view="controls"><svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M1 14h6m2-6h6m2 8h6"/></svg>Settings</a>
+        </nav>
+        <div class="dash-sidebar-footer">
+          <a class="dash-sidebar-wallet framed" id="sidebar-wallet" href="#wallet" aria-label="Manage wallet">
+            <span class="mono-label">Available credit</span><strong id="sidebar-balance">—</strong>
+            <span class="dash-wallet-label">Open wallet</span>
+          </a>
+          <div class="dash-account">
+            <span class="dash-avatar" id="account-avatar" aria-hidden="true">C</span>
+            <div class="dash-account-name"><strong id="customer-name"></strong><small id="customer-email"></small></div>
+          </div>
+          <button type="button" id="signout-button" class="dash-text-button">Sign out</button>
+        </div>
+      </aside>
+
+      <div class="dash-content">
+        <header class="dash-title">
+          <div>
+            <h1 id="view-title" tabindex="-1">Get started</h1>
+            <p id="view-description">Set up your account and make your first data request.</p>
+          </div>
+          <div class="dash-title-actions">
+            <button class="button" id="refresh-dashboard" type="button">Refresh</button>
+            <button class="button button-dark" id="create-key-button" type="button" hidden>Create API key</button>
+          </div>
+        </header>
+        <p id="account-message" class="dash-message" role="alert"></p>
+
+        <section class="dash-view" id="view-start" aria-labelledby="view-title">
+          <section class="dash-card framed dash-attention" id="attention-panel" aria-labelledby="attention-title" hidden>
+            <div class="frame-heading"><h2 id="attention-title">Needs attention</h2><span class="mono-label" id="attention-health" role="status"></span></div>
+            <ul class="dash-attention-list" id="attention-items"></ul>
+          </section>
+          <section class="dash-card framed" id="setup-panel" aria-labelledby="setup-title" hidden>
+            <div class="frame-heading"><div class="dash-frame-title"><h2 id="setup-title">Setup</h2><p id="setup-progress"></p></div></div>
+            <progress id="setup-meter" value="0" max="1" aria-labelledby="setup-title"></progress>
+            <ul class="dash-checklist" id="setup-steps"></ul>
+          </section>
+          <ol class="dash-onboarding">
+            <li class="framed dash-step">
+              <span class="dash-step-index" aria-hidden="true">1</span>
+              <div><h2>Create an API key</h2><p id="step-key-copy">Generate a key for your scripts and agents.</p></div>
+              <a class="button" id="step-key-action" href="#keys">Create key</a>
+            </li>
+            <li class="framed dash-step">
+              <span class="dash-step-index" aria-hidden="true">2</span>
+              <div><h2 id="step-wallet-title">Check your balance</h2><p id="step-wallet-copy">Check the credit available for skill runs.</p></div>
+              <a class="button" id="step-wallet-action" href="#wallet">Open wallet</a>
+            </li>
+            <li class="framed dash-step">
+              <span class="dash-step-index" aria-hidden="true">3</span>
+              <div><h2>Run your first Playbook</h2><p id="step-tool-copy">Pick a Playbook and get one cross-checked answer.</p></div>
+              <a class="button" id="step-tool-action" href="#tools">Browse Playbooks</a>
+            </li>
+          </ol>
+          <div id="agent-setup" tabindex="-1"></div>
+          <section class="dash-card dash-start-example framed" aria-labelledby="start-example-title">
+            <div class="frame-heading"><h2 id="start-example-title">First requests to try</h2><a href="/investigate?live=1">Check new pools</a></div>
+            <div class="dash-example-links">
+              <a href="/playbooks?tool=pb.solana.token_safety"><span>Is this token safe?</span><small>Authorities, holders, liquidity, and LP locks, cross-checked</small></a>
+              <a href="/playbooks?tool=pb.solana.market_outlook"><span>Where is this token heading?</span><small>Trend, key levels, and a chart</small></a>
+              <a href="/playbooks?tool=pb.solana.wallet_health"><span>Is this wallet healthy?</span><small>Open approvals, frozen accounts, and SOL for fees</small></a>
+            </div>
+          </section>
+        </section>
+
+        <section class="dash-view" id="view-tools" aria-labelledby="view-title" hidden>
+          <p class="dash-hint" id="tool-readiness" aria-live="polite" hidden></p>
+          <label class="dash-search" for="workspace-search"><span class="visually-hidden">Search tools</span><span class="dash-search-icon" aria-hidden="true"></span><input type="search" id="workspace-search" placeholder="Search tools" maxlength="128"></label>
+          <div class="tool-catalog-layout">
+            <div class="tool-catalog-filters" id="tool-categories" role="group" aria-label="Tool categories"></div>
+            <div>
+              <p class="mono-label dash-result-count" id="tool-result-count" role="status"></p>
+              <div id="workspace-tool-list" class="tool-catalog-cards"><p class="dash-empty">Loading tools…</p></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="dash-view" id="view-keys" aria-labelledby="view-title" hidden>
+          <div class="dash-toolbar"><div class="dash-toggle" role="group" aria-label="Key status">
+            <button type="button" data-key-filter="active" aria-pressed="true">Active</button>
+            <button type="button" data-key-filter="inactive" aria-pressed="false">Inactive</button>
+          </div></div>
+          <section class="dash-card framed" aria-label="API key list">
+            <div id="key-list"><p class="dash-empty">Loading keys…</p></div>
+          </section>
+        </section>
+
+        <section class="dash-view" id="view-wallet" aria-labelledby="view-title" hidden>
+          <div class="dash-billing-grid">
+            <section class="dash-card framed dash-wallet-card" aria-labelledby="billing-balance-title">
+              <div class="frame-heading"><h2 id="billing-balance-title">Prepaid balance</h2></div>
+              <dl class="dash-balance-list">
+                <div><dt>Available credit</dt><dd id="billing-balance">—</dd></div>
+                <div><dt>Reserved for runs</dt><dd id="billing-reserved">—</dd></div>
+                <div id="billing-signup-credit-row" hidden><dt>Signup credit received</dt><dd id="billing-signup-credit">—</dd></div>
+              </dl>
+            </section>
+            <section class="dash-card framed" aria-labelledby="funding-title">
+              <div class="frame-heading"><h2 id="funding-title">Add credit</h2><span class="mono-label" id="funding-network">USDC</span></div>
+              <div class="dash-card-padding">
+                <p id="funding-unavailable" class="dash-muted" hidden>Online funding is unavailable on this gateway.</p>
+                <p id="funding-key-needed" class="dash-muted" hidden>Create an <a href="#keys">API key</a> to continue with funding.</p>
+                <form class="dash-form" id="topup-form" hidden>
+                  <label for="topup-amount">Amount (USDC)</label>
+                  <input id="topup-amount" type="text" inputmode="decimal" autocomplete="off" maxlength="24" aria-describedby="topup-limits" placeholder="10.00" required>
+                  <p id="topup-limits" class="dash-muted"></p>
+                  <button class="button button-dark" type="submit">Create top-up</button>
+                </form>
+                <p id="billing-message" class="dash-message" role="alert"></p>
+              </div>
+            </section>
+          </div>
+          <section class="dash-card framed" aria-labelledby="payment-list-title">
+            <div class="frame-heading"><h2 id="payment-list-title">Top-up history</h2></div>
+            <div id="payment-list"><p class="dash-empty">Loading top-ups…</p></div>
+          </section>
+        </section>
+
+        <section class="dash-view" id="view-budgets" aria-labelledby="view-title" hidden>
+          <form class="dash-budget-form" id="budget-form">
+            <div class="dash-budget-grid">
+              <section class="dash-card framed" aria-labelledby="daily-budget-title">
+                <div class="frame-heading"><h2 id="daily-budget-title">Daily budget</h2><label class="dash-switch"><input id="daily-enabled" type="checkbox" disabled><span>Enforce</span></label></div>
+                <div class="dash-card-padding dash-form">
+                  <label for="daily-limit">Daily limit (USD)</label>
+                  <input type="text" id="daily-limit" inputmode="decimal" maxlength="24" placeholder="3.00" disabled>
+                  <p class="dash-muted">Resets at midnight UTC. Open runs reserve their maximum quoted amount.</p>
+                  <progress id="daily-progress" value="0" max="1" aria-label="Daily budget used" hidden></progress>
+                  <p class="dash-muted" id="daily-usage" role="status"></p>
+                </div>
+              </section>
+              <section class="dash-card framed" aria-labelledby="per-call-title">
+                <div class="frame-heading"><h2 id="per-call-title">Per-run limit</h2><label class="dash-switch"><input id="per-call-enabled" type="checkbox" disabled><span>Enforce</span></label></div>
+                <div class="dash-card-padding dash-form">
+                  <label for="per-call-limit">Maximum per run (USD)</label>
+                  <input type="text" id="per-call-limit" inputmode="decimal" maxlength="24" placeholder="0.30" disabled>
+                  <p class="dash-muted">Applies to the maximum quoted price using any key on your account.</p>
+                </div>
+              </section>
+            </div>
+            <div class="dash-action-row"><button type="submit" class="button button-dark" disabled>Save budgets</button><p class="dash-message" id="budget-error" role="alert"></p><p class="dash-muted" id="budget-status" role="status"></p></div>
+          </form>
+        </section>
+
+        <section class="dash-view" id="view-approvals" aria-labelledby="view-title" hidden>
+          <section class="dash-card framed" aria-labelledby="pending-title">
+            <div class="frame-heading"><div class="dash-frame-title"><h2 id="pending-title">Waiting for you</h2><p>Guard sent these agent actions to a person. Requests expire after 30 minutes.</p></div><span class="mono-label" id="pending-count" role="status"></span></div>
+            <div id="approval-pending"><p class="dash-empty">Loading requests…</p></div>
+            <p class="dash-message dash-card-padding" id="approval-error" role="alert"></p>
+          </section>
+          <section class="dash-card framed" aria-labelledby="agent-actions-title">
+            <div class="frame-heading"><div class="dash-frame-title"><h2 id="agent-actions-title">Agent activity</h2><p>Every action an API key asked Guard about, its USD value, and the outcome.</p></div></div>
+            <div id="agent-actions"><p class="dash-empty">Loading activity…</p></div>
+          </section>
+          <section class="dash-card framed" aria-labelledby="decided-title">
+            <div class="frame-heading"><div class="dash-frame-title"><h2 id="decided-title">Decided</h2><p>Each decision is signed with NodeX's Ed25519 key and bound to the exact action.</p></div></div>
+            <div id="approval-history"><p class="dash-empty">Loading decisions…</p></div>
+          </section>
+        </section>
+
+        <section class="dash-view" id="view-controls" aria-labelledby="view-title" hidden>
+          <section class="dash-card framed" id="provider-key-card" aria-labelledby="provider-key-title">
+            <div class="frame-heading"><div class="dash-frame-title"><h2 id="provider-key-title">Your CoinGecko key</h2><p id="provider-key-copy">Live runs that read CoinGecko use your own key. NodeX charges for its own work, never for CoinGecko data.</p></div><span id="provider-key-state" role="status"></span></div>
+            <form class="dash-card-padding dash-form" id="provider-key-form" novalidate>
+              <label for="provider-key-input" id="provider-key-label">CoinGecko API key</label>
+              <input id="provider-key-input" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="128" placeholder="CG-…">
+              <p class="dash-muted">Demo and paid keys both work. NodeX checks the key with CoinGecko, stores it encrypted, and never shows it again. Some skills need a paid plan. <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Get a key</a></p>
+              <div class="dash-action-row"><button class="button button-dark" type="submit" id="provider-key-submit">Save key</button><button class="button" type="button" id="provider-key-remove" hidden>Remove key</button><p class="dash-message" id="provider-key-error" role="alert"></p></div>
+            </form>
+          </section>
+          <section class="dash-card framed dash-kill" id="kill-card" aria-labelledby="kill-title">
+            <div class="frame-heading"><div class="dash-frame-title"><h2 id="kill-title">Kill switch</h2><p id="kill-copy">Pause every API key in this workspace at once. Dashboard access stays on.</p></div><span id="kill-state" role="status"></span></div>
+            <form class="dash-card-padding dash-form" id="kill-form" novalidate>
+              <label for="kill-reason" id="kill-reason-label">Reason (optional)</label>
+              <input id="kill-reason" maxlength="200" autocomplete="off" placeholder="Agent sent an unexpected swap">
+              <div class="dash-action-row"><button class="button button-danger" type="submit" id="kill-submit">Pause all keys</button><p class="dash-message" id="kill-error" role="alert"></p></div>
+            </form>
+          </section>
+          <section class="dash-card framed" id="webhook-card" aria-labelledby="webhook-title">
+            <div class="frame-heading"><div class="dash-frame-title"><h2 id="webhook-title">Webhooks</h2><p>Signed events for approvals, denials, settled runs, low balance, top-ups, and watches.</p></div><span class="mono-label" id="webhook-count" role="status"></span></div>
+            <div id="webhook-list"><p class="dash-empty">Loading endpoints…</p></div>
+            <form class="dash-card-padding dash-form" id="webhook-form" novalidate>
+              <label for="webhook-url">Endpoint URL</label>
+              <input id="webhook-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://hooks.example.com/nodex" required>
+              <fieldset class="dash-event-picker"><legend>Events</legend><div id="webhook-events"></div></fieldset>
+              <div class="dash-action-row"><button class="button button-dark" type="submit">Add endpoint</button><p class="dash-message" id="webhook-error" role="alert"></p></div>
+              <div id="webhook-secret" class="dash-issued" hidden>
+                <p id="webhook-secret-title" tabindex="-1">Save this signing secret now. You can view it only once.</p>
+                <label class="visually-hidden" for="webhook-secret-value">Signing secret</label>
+                <input id="webhook-secret-value" type="text" autocomplete="off" spellcheck="false" readonly>
+                <div class="dash-action-row">
+                  <button class="button button-dark" type="button" id="webhook-secret-copy">Copy secret</button>
+                  <button class="button" type="button" id="webhook-secret-dismiss">Done</button>
+                </div>
+              </div>
+            </form>
+          </section>
+          <section class="dash-card framed" id="audit-card" aria-labelledby="audit-title">
+            <div class="frame-heading"><div class="dash-frame-title"><h2 id="audit-title">Audit log</h2><p>Who changed keys, policies, webhooks, approvals, and the kill switch.</p></div></div>
+            <div id="audit-list"><p class="dash-empty">Loading events…</p></div>
+          </section>
+        </section>
+
+        <section class="dash-view" id="view-guardrails" aria-labelledby="view-title" hidden>
+          <section class="dash-card framed" aria-labelledby="policy-title">
+            <div class="frame-heading">
+              <div class="dash-frame-title"><h2 id="policy-title">Policy</h2><p id="policy-version">Rules every Playbook result is checked against.</p></div>
+              <button class="button" type="button" id="policy-recommended">Use recommended rules</button>
+            </div>
+            <div id="policy-rules"><p class="dash-empty">Loading rules…</p></div>
+            <form class="dash-card-padding dash-form" id="policy-form" novalidate>
+              <div class="dash-field-grid">
+                <label>Rule name<input id="rule-id" maxlength="48" autocomplete="off" spellcheck="false" placeholder="no-high-risk" required></label>
+                <label>When<select id="rule-condition">
+                  <option value="riskLevelAtLeast">Risk level is at least</option>
+                  <option value="signal">A signal is at least</option>
+                  <option value="status">Some sources failed</option>
+                  <option value="checkDisagrees">Sources disagree</option>
+                </select></label>
+                <label id="rule-risk-field">Risk level<select id="rule-risk">
+                  <option value="high">High</option><option value="elevated">Elevated or high</option><option value="unknown">Unknown or worse</option>
+                </select></label>
+                <label id="rule-signal-field" hidden>Signal ID<input id="rule-signal" maxlength="96" autocomplete="off" spellcheck="false" placeholder="mint_authority"></label>
+                <label id="rule-severity-field" hidden>Severity<select id="rule-severity">
+                  <option value="critical">Critical</option><option value="warning" selected>Warning or worse</option><option value="info">Info or worse</option>
+                </select></label>
+                <label>Applies to<select id="rule-playbook"><option value="">All Playbooks</option></select></label>
+                <label>Then<select id="rule-action"><option value="block">Block</option><option value="warn">Warn</option></select></label>
+              </div>
+              <div class="dash-action-row"><button class="button button-dark" type="submit">Add rule</button><p class="dash-muted" id="policy-status" role="status"></p><p class="dash-message" id="policy-error" role="alert"></p></div>
+            </form>
+          </section>
+
+          <section class="dash-card framed" aria-labelledby="watch-title">
+            <div class="frame-heading">
+              <div class="dash-frame-title"><h2 id="watch-title">Watches</h2><p>Re-run a Playbook on a schedule. Each run is billed at its price.</p></div>
+              <span class="mono-label" id="watch-count" role="status"></span>
+            </div>
+            <div id="watch-list"><p class="dash-empty">Loading watches…</p></div>
+            <form class="dash-card-padding dash-form" id="watch-form" novalidate>
+              <div class="dash-field-grid">
+                <label>Playbook<select id="watch-playbook" required></select></label>
+                <label>Every<select id="watch-interval">
+                  <option value="15">15 minutes</option><option value="60" selected>Hour</option><option value="360">6 hours</option><option value="1440">Day</option><option value="10080">Week</option>
+                </select></label>
+                <label>Notify<select id="watch-notify">
+                  <option value="change">When the answer changes</option><option value="material_change">When the risk changes</option><option value="every">Every run</option>
+                </select></label>
+                <label class="dash-field-wide">Webhook URL (optional)<input id="watch-webhook" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://hooks.example.com/nodex"></label>
+                <label class="dash-field-full">Arguments (JSON)<textarea id="watch-arguments" rows="4" spellcheck="false"></textarea></label>
+              </div>
+              <p class="dash-muted" id="watch-cost" role="status"></p>
+              <div class="dash-action-row"><button class="button button-dark" type="submit">Create watch</button><p class="dash-message" id="watch-error" role="alert"></p></div>
+              <div id="watch-secret" class="dash-issued" hidden>
+                <p id="watch-secret-title" tabindex="-1">Save this webhook secret now. You can view it only once.</p>
+                <label for="watch-secret-value" class="visually-hidden">Webhook signing secret</label>
+                <input id="watch-secret-value" type="text" autocomplete="off" spellcheck="false" readonly>
+                <div class="dash-action-row">
+                  <button class="button button-dark" type="button" id="watch-secret-copy">Copy secret</button>
+                  <button class="button" type="button" id="watch-secret-dismiss">Done</button>
+                </div>
+              </div>
+            </form>
+          </section>
+
+        </section>
+
+        <section class="dash-view" id="view-usage" aria-labelledby="view-title" hidden>
+          <dl class="dash-metrics metric-grid">
+            <div class="dash-metric metric">
+              <dt>Spend</dt><dd id="metric-spend">—</dd><small id="metric-quota">Settled charges</small>
+            </div>
+            <div class="dash-metric metric">
+              <dt>Runs</dt><dd id="metric-runs">—</dd><small id="metric-window">Last 7 days</small>
+            </div>
+            <div class="dash-metric metric">
+              <dt>Provider calls</dt><dd id="metric-calls">—</dd><small id="metric-reserved">Counted attempts</small>
+            </div>
+          </dl>
+          <section class="dash-card framed" id="overview-usage" aria-labelledby="usage-title">
+            <div class="frame-heading">
+              <div class="dash-frame-title"><h2 id="usage-title">Daily usage</h2><p>By UTC date</p></div>
+              <div class="dash-chart-controls">
+                <fieldset class="dash-toggle" aria-label="Usage metric">
+                  <button type="button" data-metric="calls" aria-pressed="true">Calls</button>
+                  <button type="button" data-metric="spend" aria-pressed="false" id="chart-spend">Spend</button>
+                </fieldset>
+                <label for="usage-days" class="visually-hidden">Date range</label>
+                <select id="usage-days"><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select>
+              </div>
+            </div>
+            <div id="usage-chart" class="dash-card-padding"><p class="dash-muted">Loading usage…</p></div>
+          </section>
+          <section class="dash-card framed" aria-labelledby="run-list-title">
+            <div class="frame-heading"><h2 id="run-list-title">History</h2><span class="mono-label" id="activity-count" role="status"></span></div>
+            <div class="dash-history-controls">
+              <div class="dash-toggle" role="group" aria-label="Filter history">
+                <button type="button" data-run-filter="all" aria-pressed="true">All</button>
+                <button type="button" data-run-filter="running" aria-pressed="false">Running</button>
+              </div>
+              <button class="button" type="button" id="refresh-history">Refresh</button>
+            </div>
+            <div id="activity-runs"><p class="dash-empty">Loading runs…</p></div>
+          </section>
+          <section class="dash-card framed" aria-labelledby="verify-title">
+            <div class="frame-heading">
+              <div class="dash-frame-title"><h2 id="verify-title">Verify a receipt</h2><p>Check a run’s Ed25519 signature against NodeX’s published key.</p></div>
+              <a class="button" href="/.well-known/nodex-attestation.json" target="_blank" rel="noopener">Public key</a>
+            </div>
+            <form class="dash-card-padding dash-form" id="verify-form" novalidate>
+              <label for="verify-input">Run receipt or attestation (JSON)</label>
+              <textarea id="verify-input" rows="5" spellcheck="false" placeholder='{ "run": { … } }  or  { "attestation": { … }, "result": { … } }' required></textarea>
+              <div class="dash-action-row"><button class="button button-dark" type="submit">Verify</button><p class="dash-muted" id="verify-status" role="status"></p><p class="dash-message" id="verify-error" role="alert"></p></div>
+            </form>
+          </section>
+        </section>
+
+        <section class="dash-view" id="view-agents" aria-labelledby="view-title" hidden>
+          <section class="dash-card framed" aria-labelledby="agents-hero-title">
+            <div class="dash-card-padding dash-teaser-hero">
+              <span class="dash-soon">Coming in V2</span>
+              <h2 id="agents-hero-title">Connect NodeX. Get a crypto agent.</h2>
+              <p>No code and no setup. Your chat app already does the talking. NodeX gives it Playbooks to check with, a way to act, and your OK before any money moves.</p>
+              <ol class="dash-teaser-flow" aria-label="How it will work">
+                <li><span class="mono-label">01</span><strong>You ask</strong><span>“Get a $20 BONK buy ready if it’s still safe.”</span></li>
+                <li><span class="mono-label">02</span><strong>NodeX checks</strong><span>Playbooks cross-check the token, the price, and the route.</span></li>
+                <li><span class="mono-label">03</span><strong>You decide</strong><span>Agent Guard clears it or asks you first. You sign in your own wallet.</span></li>
+              </ol>
+            </div>
+          </section>
+          <section class="dash-card framed" aria-labelledby="agents-coming-title">
+            <div class="frame-heading"><div class="dash-frame-title"><h2 id="agents-coming-title">What’s coming</h2><p>Built on the Playbooks you can run today.</p></div></div>
+            <ul class="dash-teaser-grid">
+              <li><span class="dash-soon">V2</span><h3>Missions</h3><p>Tell your agent once. NodeX runs a Playbook on a schedule and tells you when the answer changes, even after the chat is closed.</p></li>
+              <li><span class="dash-soon">V2</span><h3>Ready to sign</h3><p>Your agent prepares a swap or a transfer, Agent Guard checks it, and you sign it in your own wallet. NodeX never holds your keys.</p></li>
+              <li><span class="dash-soon">V2</span><h3>Limits and approvals</h3><p>Give each agent a daily limit and an approval line. Anything above it waits for your yes, on your phone or here.</p></li>
+              <li><span class="dash-soon">Later</span><h3>Autopilot</h3><p>Give an agent a small wallet of its own. It acts by itself, inside the daily limit you set.</p></li>
+            </ul>
+          </section>
+          <section class="dash-card framed" aria-labelledby="agents-say-title">
+            <div class="frame-heading"><h2 id="agents-say-title">Things you’ll be able to say</h2></div>
+            <ul class="dash-teaser-quotes">
+              <li>“Every morning, check my wallet and tell me if anything looks wrong.”</li>
+              <li>“If BONK drops below my price and it’s still low risk, get a $20 buy ready.”</li>
+              <li>“Check the address before you send anything.”</li>
+              <li>“Watch my JitoSOL and tell me if its backing slips.”</li>
+            </ul>
+          </section>
+          <section class="dash-card framed" aria-labelledby="agents-today-title">
+            <div class="frame-heading"><h2 id="agents-today-title">Works today</h2></div>
+            <div class="dash-card-padding dash-teaser-today">
+              <p>Playbooks and the run card already work in your chat app. Your agent can ask Agent Guard about a swap or a transfer and get allow, review, or deny with the reasons. NodeX only checks: your agent and you decide what to do next.</p>
+              <div class="dash-action-row"><a class="button button-dark" href="#start">Connect your agent</a><a class="button" href="#tools">See the Playbooks</a></div>
+            </div>
+          </section>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="key-dialog" class="dash-dialog framed" aria-labelledby="key-dialog-title">
+    <div class="frame-heading"><h2 id="key-dialog-title">Create API key</h2><form method="dialog"><button class="button" value="close" type="submit">Close</button></form></div>
+    <div class="dash-dialog-body">
+      <form class="dash-form" id="key-form">
+        <label for="key-name">Key label</label>
+        <input id="key-name" type="text" maxlength="80" autocomplete="off" placeholder="My project" required>
+        <label for="key-expiry">Expires after</label>
+        <select id="key-expiry"><option value="30">30 days</option><option value="7">7 days</option><option value="90">90 days</option><option value="">Never</option></select>
+        <fieldset class="dash-key-type"><legend>Key type</legend>
+          <label><input type="radio" name="key-kind" value="secret" checked><span><strong>Secret key</strong><small>Full access, for your own scripts and servers.</small></span></label>
+          <label><input type="radio" name="key-kind" value="agent"><span><strong>Agent key</strong><small>Runs Playbooks and Agent Guard only. Cannot change settings.</small></span></label>
+        </fieldset>
+        <label class="dash-switch" for="key-test"><input id="key-test" type="checkbox"><span>Test key: free runs on recorded data, never touches live providers</span></label>
+        <div id="agent-limits" class="dash-agent-limits" hidden>
+          <label for="key-daily">Daily action limit (USD)<input id="key-daily" type="text" inputmode="decimal" maxlength="24" placeholder="100.00"></label>
+          <label for="key-approval">Ask a person above (USD)<input id="key-approval" type="text" inputmode="decimal" maxlength="24" placeholder="25.00"></label>
+          <p class="dash-muted">Actions are valued from CoinGecko prices in the Guard evidence. Leave a field empty for no limit.</p>
+        </div>
+        <button class="button button-dark" type="submit">Create key</button>
+      </form>
+      <p id="key-form-error" class="dash-message" role="alert"></p>
+      <div id="issued-key" class="dash-issued" hidden>
+        <p id="issued-title" tabindex="-1">Save this key now. You can view it only once.</p>
+        <label for="issued-value" class="visually-hidden">New API key</label>
+        <input id="issued-value" type="text" autocomplete="off" spellcheck="false" readonly>
+        <div class="dash-action-row">
+          <button class="button button-dark" type="button" id="issued-copy">Copy key</button>
+          <button class="button" type="button" id="issued-dismiss">Done</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="oauth-dialog" class="dash-dialog framed" aria-labelledby="oauth-title">
+    <div class="frame-heading"><h2 id="oauth-title">Connect an MCP client</h2></div>
+    <div class="dash-dialog-body">
+      <form class="dash-form" id="oauth-form">
+        <p id="oauth-copy"></p>
+        <fieldset class="dash-key-type"><legend>Give it</legend>
+          <label><input type="radio" name="oauth-kind" value="agent" checked><span><strong>An agent key</strong><small>Runs Playbooks and Agent Guard. Cannot change settings.</small></span></label>
+          <label><input type="radio" name="oauth-kind" value="secret"><span><strong>A secret key</strong><small>Full access to your workspace, including its settings.</small></span></label>
+        </fieldset>
+        <label class="dash-switch" for="oauth-test"><input id="oauth-test" type="checkbox"><span>Test key: free runs on recorded data</span></label>
+        <div id="oauth-limits" class="dash-agent-limits">
+          <label for="oauth-daily">Daily action limit (USD)<input id="oauth-daily" type="text" inputmode="decimal" maxlength="24" value="25.00"></label>
+          <label for="oauth-approval">Ask a person above (USD)<input id="oauth-approval" type="text" inputmode="decimal" maxlength="24" value="10.00"></label>
+        </div>
+        <p class="dash-muted">The key expires in 90 days. Revoke or pause it any time under API keys.</p>
+        <div class="dash-action-row">
+          <button class="button button-dark" type="submit">Connect</button>
+          <button class="button" type="button" id="oauth-deny">Cancel</button>
+        </div>
+      </form>
+      <p id="oauth-error" class="dash-message" role="alert"></p>
+    </div>
+  </dialog>
+
+  <dialog id="revoke-dialog" class="dash-dialog framed" aria-labelledby="revoke-title">
+    <div class="frame-heading"><h2 id="revoke-title">Revoke API key</h2></div>
+    <div class="dash-dialog-body">
+      <p id="revoke-copy"></p>
+      <form class="dash-action-row dash-revoke-actions" id="revoke-form">
+        <button type="button" class="button" id="cancel-revoke" autofocus>Cancel</button>
+        <button type="submit" class="button button-danger">Revoke key</button>
+      </form>
+      <p id="revoke-error" class="dash-message" role="alert"></p>
+    </div>
+  </dialog>
+
+  <dialog id="receipt-dialog" class="dash-dialog framed" aria-labelledby="receipt-title">
+    <div class="frame-heading"><h2 id="receipt-title">Run receipt</h2><form method="dialog"><button class="button" value="close" type="submit">Close</button></form></div>
+    <div id="receipt-content" class="dash-dialog-body"></div>
+  </dialog>
+
+  <dialog id="payment-dialog" class="dash-dialog payment-dialog" aria-labelledby="payment-title">
+    <header class="payment-header">
+      <div>
+        <p>Solana Pay</p>
+        <h2 id="payment-title" tabindex="-1">Add USDC credit</h2>
+      </div>
+      <form method="dialog"><button class="payment-close" value="close" type="submit" aria-label="Close" autofocus><span aria-hidden="true"></span></button></form>
+    </header>
+    <div class="payment-body">
+      <section id="solana-pay-checkout" class="dash-solana-pay" aria-label="Solana Pay payment request" hidden>
+        <div class="payment-instructions">
+          <p class="payment-network" id="payment-cluster"></p>
+          <p class="dash-payment-amount" id="payment-amount"></p>
+          <p id="payment-scan-copy">Scan with a wallet that supports Solana Pay.</p>
+          <p id="payment-deadline" class="payment-deadline"></p>
+        </div>
+        <div class="dash-payment-qr" id="payment-qr" aria-busy="true"></div>
+        <div class="payment-actions">
+          <a class="button button-dark" id="pay-in-wallet" hidden>Open wallet</a>
+          <button id="copy-payment-link" class="button" type="button">Copy payment link</button>
+        </div>
+      </section>
+      <div class="payment-status" id="payment-status" data-tone="pending">
+        <p id="payment-message" role="status" aria-atomic="true"></p>
+        <button id="check-payment" class="payment-status-action" type="button" hidden>Check payment</button>
+        <button id="check-expired-payment" class="payment-status-action" type="button" hidden>Check finalized payment</button>
+      </div>
+      <div id="payment-details"></div>
+      <details id="payment-manual" class="dash-payment-manual" hidden>
+        <summary>Manual transfer and recovery</summary>
+        <div class="payment-recovery">
+          <div id="payment-transfer"></div>
+          <form class="dash-form" id="verify-payment">
+            <label for="payment-signature">Transaction signature</label>
+            <input id="payment-signature" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="88" aria-describedby="payment-help" required>
+            <p id="payment-help">Paste the signature from your wallet or Solana Explorer.</p>
+            <button class="button button-dark" type="submit">Verify payment</button>
+            <p class="dash-message" id="payment-error" role="alert"></p>
+          </form>
+        </div>
+      </details>
+    </div>
+  </dialog>
+  <noscript><p class="dash-shell">Enable JavaScript to manage your NodeX account. <a href="/playbooks">Browse the Playbooks</a>.</p></noscript>
+</body>
+</html>

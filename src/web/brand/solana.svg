@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 397 312">
+  <defs><linearGradient id="sol" x1="1" x2="0" y1="0" y2="1"><stop stop-color="#00ffa3"/><stop offset="1" stop-color="#dc1fff"/></linearGradient></defs>
+  <path fill="url(#sol)" d="M64.6 237.9a13 13 0 0 1 9.2-3.8h316.8a6.5 6.5 0 0 1 4.6 11.1L332.6 308a13 13 0 0 1-9.2 3.8H6.6A6.5 6.5 0 0 1 2 300.7zM64.6 3.8A13 13 0 0 1 73.8 0h316.8a6.5 6.5 0 0 1 4.6 11.1l-62.6 62.8a13 13 0 0 1-9.2 3.8H6.6A6.5 6.5 0 0 1 2 66.6zM332.6 120.1a13 13 0 0 0-9.2-3.8H6.6A6.5 6.5 0 0 0 2 127.4l62.6 62.8a13 13 0 0 0 9.2 3.8h316.8a6.5 6.5 0 0 0 4.6-11.1z"/>
+</svg>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <link rel="icon" href="/brand/nodex.svg" type="image/svg+xml">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="See how often customers use NodeX skills and Playbooks.">
+  <title>Usage rankings · NodeX</title>
+  <link rel="stylesheet" href="/design.css">
+  <link rel="stylesheet" href="/rankings.css">
+  <script src="/rankings.js" type="module"></script>
+</head>
+<body>
+  <a class="skip-link" href="#rankings-main">Skip to rankings</a>
+  <!-- site-header -->
+  <main class="shell rankings" id="rankings-main" tabindex="-1">
+    <header class="rank-intro">
+      <div>
+        <h1>Usage rankings</h1>
+        <p>See which NodeX tools are used most and which are gaining usage.</p>
+      </div>
+      <a class="button" href="/tools">Browse skills</a>
+    </header>
+    <div class="rank-navigation">
+      <nav class="rank-chapters" aria-label="Rankings chapters">
+        <a href="#most-run">Most run</a>
+        <a href="#most-called">Most called</a>
+        <a href="#category-map">Category map</a>
+        <a href="#category-leaders">Category leaders</a>
+        <a href="#growth">Growth</a>
+      </nav>
+      <div class="period-controls" role="group" aria-label="Ranking period">
+        <button type="button" data-period="7" aria-pressed="true">Last 7 days</button>
+        <button type="button" data-period="30" aria-pressed="false">Last 30 days</button>
+      </div>
+    </div>
+
+    <div class="rank-coverage">
+      <dl class="rank-metrics framed">
+        <div><dt>Tool runs</dt><dd id="rank-runs">—</dd></div>
+        <div><dt>Provider calls</dt><dd id="rank-calls">—</dd></div>
+        <div><dt>Catalog tools</dt><dd id="rank-tools">—</dd></div>
+      </dl>
+      <p id="rank-window" role="status">Loading usage</p>
+    </div>
+    <div id="rank-state" hidden></div>
+
+    <div class="rank-content" id="rank-content" aria-busy="true">
+      <section class="rank-section" id="most-run" aria-labelledby="most-run-title">
+        <header class="section-heading">
+          <div><h2 id="most-run-title">Most run tools</h2><p>Distinct gateway runs with a successful upstream response.</p></div>
+        </header>
+        <div class="framed rank-list" id="runs-list"><p class="rank-loading">Loading tool runs…</p></div>
+      </section>
+
+      <section class="rank-section" id="most-called" aria-labelledby="most-called-title">
+        <header class="section-heading">
+          <div><h2 id="most-called-title">Most called tools</h2><p>Successful upstream requests attributed to each tool.</p></div>
+          <label class="rank-filter" id="rank-filter" hidden>
+            <span>Category</span>
+            <select id="calls-category"><option value="">All categories</option></select>
+          </label>
+        </header>
+        <div class="framed rank-list" id="calls-list"><p class="rank-loading">Loading provider calls…</p></div>
+      </section>
+
+      <section class="rank-section" id="category-map" aria-labelledby="categories-title">
+        <header class="section-heading">
+          <div><h2 id="categories-title">Category map</h2><p id="categories-description">Explore the tools grouped by category.</p></div>
+        </header>
+        <div id="rank-categories"></div>
+      </section>
+
+      <section class="rank-section" id="category-leaders" aria-labelledby="leaders-title">
+        <header class="section-heading">
+          <div><h2 id="leaders-title">Top tools by category</h2><p>Up to three leaders in each category by provider calls.</p></div>
+        </header>
+        <div id="leaders-list"></div>
+      </section>
+
+      <section class="rank-section" id="growth" aria-labelledby="growth-title">
+        <header class="section-heading">
+          <div><h2 id="growth-title">Fastest growing</h2><p>Tools with an increase in successful calls over the preceding period.</p></div>
+        </header>
+        <div class="framed rank-list" id="growth-list"></div>
+      </section>
+    </div>
+    <details class="rank-method">
+      <summary>How rankings are counted</summary>
+      <p>Tool runs count distinct managed run IDs per tool with at least one successful upstream response. Provider calls count each successful request separately. Change compares the selected interval with the preceding interval of the same length. Growth requires a measured baseline in the preceding interval. Local calls and results without upstream requests are outside the recorded data.</p>
+    </details>
+    <footer class="rank-footer"><a href="/">NodeX</a><a href="https://www.coingecko.com/en/api/">Data by CoinGecko API</a></footer>
+    <noscript><p>View the <a href="/v1/rankings">rankings as JSON</a>.</p></noscript>
+  </main>
+</body>
+</html>

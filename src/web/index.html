@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <link rel="icon" href="/brand/nodex.svg" type="image/svg+xml">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NodeX · Playbooks</title>
+  <link rel="stylesheet" href="/design.css">
+  <link rel="stylesheet" href="/console.css">
+  <link rel="stylesheet" href="/tool-catalog.css">
+  <script src="/console.js" type="module"></script>
+</head>
+<body class="app-page">
+  <a class="skip-link" href="#workspace-main">Skip to content</a>
+  <!-- site-header -->
+  <main class="shell" id="workspace-main" tabindex="-1">
+    <p id="connection" class="visually-hidden" role="status">Checking connection</p>
+    <section id="gateway-access" class="gateway-access" aria-label="Gateway access" hidden>
+      <div id="gateway-operator" class="gateway-access-row" hidden>
+        <p>This gateway accepts authenticated requests from REST and MCP clients</p>
+        <a class="button" href="/agent-guide">API setup</a>
+      </div>
+      <div id="gateway-session" class="gateway-access-row" hidden>
+        <p id="gateway-usage" role="status"></p>
+        <a id="customer-wallet-link" class="button" href="/dashboard#wallet">Wallet</a>
+      </div>
+    </section>
+    <section id="research-view" aria-labelledby="research-title" hidden>
+      <header class="intro">
+        <h1 id="research-title">Research workbench</h1>
+        <p>Scout active pools or review a token. Follow each finding back to its source.</p>
+      </header>
+      <div class="workspace">
+        <div class="main-column">
+          <form id="research-form" class="panel framed" aria-describedby="research-help">
+            <label for="query" class="panel-title">Research task</label>
+            <textarea id="query" name="query" rows="3" minlength="2" maxlength="256" required autocomplete="off" spellcheck="false"></textarea>
+            <div class="form-footer">
+              <span id="research-help">Use a token mint or describe which recent pools to scout.</span>
+              <button class="primary" type="submit">Run research</button>
+            </div>
+            <p id="research-error" class="error" role="alert" hidden></p>
+          </form>
+          <section class="panel framed output-panel" aria-labelledby="results-title">
+            <div class="heading-row">
+              <h2 id="results-title">Run results</h2>
+              <span class="status" id="run-status" role="status">Ready</span>
+            </div>
+            <div id="results" aria-busy="false"><p class="empty">Run a task to see the agent’s steps, findings, and source coverage.</p></div>
+          </section>
+        </div>
+        <aside class="panel framed workflows" aria-labelledby="workflows-title">
+          <h2 id="workflows-title">Try a workflow</h2>
+          <div class="workflow-choices">
+            <button type="button" data-task="scout" aria-pressed="true">
+              <strong>Scout and investigate</strong><span>Rank fresh pools, then review the leading pool’s base token.</span>
+            </button>
+            <button type="button" data-task="review" aria-pressed="false">
+              <strong>Token due diligence</strong><span>Check price, liquidity, holder concentration, and authority signals by mint.</span>
+            </button>
+            <button type="button" data-task="profile" aria-pressed="false">
+              <strong>Cross-check a mint</strong><span>Compare CoinGecko’s reported authorities with finalized Solana mint state.</span>
+            </button>
+          </div>
+          <a class="small-link" href="/tools">Explore research skills</a>
+        </aside>
+      </div>
+    </section>
+    <section id="catalog-view" aria-labelledby="catalog-title" hidden>
+      <header class="intro">
+        <h1 id="catalog-title">Playbooks</h1>
+        <p id="catalog-intro">One source, its data with typed fields, no verdict. Check pricing and availability for each tool.</p>
+      </header>
+      <form class="search-form catalog-search" id="discover-form" role="search">
+        <div class="catalog-search-input">
+          <label for="search" class="visually-hidden">Search tools</label><span id="catalog-search-icon"></span><input name="query" id="search" type="search" placeholder="Search prices, pools, and wallet activity" autocomplete="off" maxlength="256">
+        </div>
+      </form>
+      <div class="workspace catalog-workspace">
+        <div class="tool-catalog-layout catalog-directory">
+          <div id="catalog-filters" class="tool-catalog-filters" aria-label="Filter tools by category" role="group"></div>
+          <section class="tool-list-panel" aria-labelledby="tools-title">
+            <div class="catalog-results">
+              <div><h2 id="tools-title">Collections</h2><span id="tool-count" role="status">Loading</span></div>
+              <a id="catalog-toggle" class="button" href="/tools?view=tools">View all skills</a>
+            </div>
+            <div id="tool-list" class="tool-catalog-cards" aria-busy="true"></div>
+          </section>
+        </div>
+        <section class="panel framed tool-detail" aria-labelledby="detail-title" hidden>
+          <div class="heading-row"><h2 id="detail-title" tabindex="-1">Tool details</h2><button type="button" class="secondary detail-close" id="close-tool">Back to tools</button></div>
+          <div id="detail"><p class="empty">Select a tool to inspect its schema and run it.</p></div>
+        </section>
+      </div>
+    </section>
+    <footer class="app-footer"><a href="/">NodeX</a><a href="https://www.coingecko.com/en/api/">Data by CoinGecko API</a></footer>
+  </main>
+</body>
+</html>

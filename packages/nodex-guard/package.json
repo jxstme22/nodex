@@ -1,0 +1,40 @@
+{
+  "name": "nodex-guard",
+  "version": "0.1.0",
+  "description": "NodeX Agent Guard for Solana agents: allow, review, or deny before an agent signs, sends, or swaps, with a signed receipt for every check. Includes Solana Agent Kit and elizaOS plugins.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://nodex.wrektz.fun",
+  "keywords": ["solana", "agent", "guard", "preflight", "transaction-simulation", "rug-check", "solana-agent-kit", "elizaos", "mcp", "nodex"],
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./src/index.mjs"
+    },
+    "./solana-agent-kit": {
+      "types": "./types/solana-agent-kit.d.ts",
+      "default": "./src/solana-agent-kit.mjs"
+    },
+    "./elizaos": {
+      "types": "./types/elizaos.d.ts",
+      "default": "./src/elizaos.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": ["src", "types", "README.md"],
+  "scripts": {
+    "test": "node --test"
+  },
+  "peerDependencies": {
+    "zod": ">=3.23"
+  },
+  "peerDependenciesMeta": {
+    "zod": {
+      "optional": true
+    }
+  }
+}

@@ -1,0 +1,71 @@
+import { NodexClient } from './index.mjs';
+
+// elizaOS plugin: add nodexGuardPlugin to the character's plugins and set NODEX_API_KEY
+// (and optionally NODEX_BASE_URL) in the agent settings or environment.
+
+const ADDRESS_SCHEMA = { type: 'string', pattern: '^[1-9A-HJ-NP-Za-km-z]{32,44}$' };
+
+function setting(runtime, key) {
+  const value = runtime?.getSetting?.(key);
+  return typeof value === 'string' && value.trim() ? value.trim() : null;
+}
+
+export function createNodexElizaPlugin({ client: fixedClient, ...options } = {}) {
+  const clients = new WeakMap();
+  const clientFor = (runtime) => {
+    if (fixedClient) return fixedClient;
+    if (clients.has(runtime)) return clients.get(runtime);
+    const apiKey = setting(runtime, 'NODEX_API_KEY') ?? options.apiKey;
+    const client = new NodexClient({ ...options, apiKey, ...(setting(runtime, 'NODEX_BASE_URL') && { baseUrl: setting(runtime, 'NODEX_BASE_URL') }) });
+    clients.set(runtime, client);
+    return client;
+  };
+
+  const guardAction = {
+    name: 'NODEX_GUARD',
+    similes: ['CHECK_TRANSACTION', 'PREFLIGHT_TRANSACTION', 'CHECK_TRANSFER', 'CHECK_SWAP', 'IS_SAFE_TO_SIGN'],
+    description: 'Before signing a Solana transaction, sending SOL or a token, or placing a swap, ask NodeX Agent Guard. It returns allow, review, or deny with reasons and a signed receipt. Never sign, send, or swap on review or deny without the user.',
+    parameters: [
+      { name: 'action', description: 'sign, transfer, or swap', required: true, schema: { type: 'string', enum: ['sign', 'transfer', 'swap'] } },
+      { name: 'transaction', description: 'sign: base64 serialized transaction', schema: { type: 'string' } },
+      { name: 'recipient', description: 'transfer: destination address', schema: ADDRESS_SCHEMA },
+      { name: 'tokenAddress', description: 'transfer: token mint; omit for SOL', schema: ADDRESS_SCHEMA },
+      { name: 'amount', description: 'transfer: amount in token units; swap: raw input amount', schema: { type: ['number', 'string'] } },
+      { name: 'sender', description: 'transfer: sending wallet', schema: ADDRESS_SCHEMA },
+      { name: 'inputMint', description: 'swap: mint paid', schema: ADDRESS_SCHEMA },
+      { name: 'outputMint', description: 'swap: mint received', schema: ADDRESS_SCHEMA },
+      { name: 'slippageBps', description: 'swap: slippage in basis points', schema: { type: 'integer' } },
+    ],
+    validate: async (runtime) => Boolean(fixedClient ?? setting(runtime, 'NODEX_API_KEY') ?? options.apiKey),
+    handler: async (runtime, _message, _state, handlerOptions, callback) => {
+      const params = Object.fromEntries(Object.entries(handlerOptions?.parameters ?? {}).filter(([, value]) => value !== undefined && value !== null && value !== ''));
+      try {
+        const { decision, run } = await clientFor(runtime).guard(params);
+        const text = `NodeX Agent Guard: ${decision.verdict}. ${decision.reasons.join(' ')}`;
+        await callback?.({ text, actions: ['NODEX_GUARD'] });
+        return {
+          success: true, text,
+          values: { nodexVerdict: decision.verdict },
+          data: { decision, runId: run.id, attestation: run.attestation ?? null },
+        };
+      } catch (error) {
+        const text = `NodeX Agent Guard could not check this: ${error.message}`;
+        await callback?.({ text, actions: ['NODEX_GUARD'] });
+        return { success: false, text, error: error.message, values: { nodexVerdict: 'review' } };
+      }
+    },
+    examples: [[
+      { name: '{{user1}}', content: { text: 'Send 25 USDC to CRnkKQTxctQ7LHVN3yssdgJyEksBJeBrDdwZAxBtsJoZ' } },
+      { name: '{{agent}}', content: { text: 'Checking the transfer with NodeX Agent Guard first.', actions: ['NODEX_GUARD'] } },
+    ]],
+  };
+
+  return {
+    name: 'nodex-guard',
+    description: 'NodeX Agent Guard: allow, review, or deny before an agent signs, sends, or swaps on Solana.',
+    actions: [guardAction],
+  };
+}
+
+export const nodexGuardPlugin = createNodexElizaPlugin();
+export default nodexGuardPlugin;

@@ -1,0 +1,133 @@
+.agent-setup { --agent-padding: clamp(16px, 2.5vw, 24px); color: var(--ink); }
+
+.agent-setup-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: var(--agent-padding);
+}
+
+.agent-setup-heading h2 {
+  margin: 0;
+  font-size: clamp(18px, 2vw, 23px);
+  font-weight: 600;
+  letter-spacing: -.025em;
+}
+
+.agent-setup-controls, .agent-setup-links, .agent-setup-copy {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.agent-setup-controls label {
+  font-size: 13px;
+  color: var(--soft);
+}
+
+.agent-setup-controls select {
+  min-height: 40px;
+  max-width: 100%;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--panel);
+  color: var(--ink);
+  font: 600 14px var(--sans);
+}
+
+.agent-setup-docs, .agent-setup-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 13px;
+  text-underline-offset: 3px;
+}
+
+.agent-setup-tabs {
+  display: flex;
+  gap: 4px;
+  padding-inline: var(--agent-padding);
+  border-bottom: 1px solid var(--line);
+}
+
+.agent-setup-tabs button {
+  appearance: none;
+  min-height: 44px;
+  padding-inline: 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--soft);
+  font: 600 13px var(--sans);
+  cursor: pointer;
+}
+
+.agent-setup-tabs button[aria-selected="true"] {
+  border-bottom-color: var(--blue);
+  background: var(--blue-tint);
+  color: var(--blue);
+}
+
+.agent-setup-panel {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px var(--agent-padding);
+}
+
+.agent-setup-panel p {
+  margin: 0;
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.agent-setup-snippet {
+  margin: 0;
+  padding: clamp(12px, 2vw, 16px);
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--panel-inset);
+  color: var(--ink);
+  font: 12px/1.6 var(--mono);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.agent-setup-snippet code {
+  font: inherit;
+}
+
+.agent-setup-actions {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.agent-setup-actions .button {
+  min-height: 40px;
+  font-size: 13px;
+}
+
+.agent-setup-feedback {
+  color: var(--soft);
+  font-size: 13px;
+}
+
+@media (max-width: 570px) {
+  .agent-setup-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+    padding-block-end: 12px;
+  }
+}
