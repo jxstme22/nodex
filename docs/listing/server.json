@@ -1,0 +1,31 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "fun.tracepier/tracepier",
+  "title": "TracePier",
+  "description": "28 free Solana Playbooks for AI agents. Explore pools, check tokens and research Meteora LPs.",
+  "version": "1.0.0",
+  "websiteUrl": "https://tracepier.fun",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://tracepier.fun/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer followed by a TracePier API key (Bearer cnk_...). Create a live key at https://tracepier.fun/dashboard. Without a key you can list and search the catalog only.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "icons": [
+    {
+      "src": "https://tracepier.fun/brand/tracepier-icon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ]
+    }
+  ]
+}

@@ -1,10 +1,10 @@
-# TracePier
+# <img alt="" width="36" src="docs/mintlify/images/tracepier.svg"> TracePier
 
 ## Power up your agent
 
 TracePier gives AI agents **28 free crypto research Playbooks**. Find new Solana pools, check a sale at your size, compare Meteora liquidity positions, or follow changes in a market. Results show what the sources agree on, where evidence is partial, and what TracePier signed for the run.
 
-[Try the investigation](https://tracepier.fun/investigate) · [Mintlify docs](https://tracepier.fun/docs) · [Browse all 28 Playbooks](https://tracepier.fun/playbooks) · [Captioned walkthrough](docs/tracepier-demo.mp4)
+[Try the investigation](https://tracepier.fun/investigate) · [Mintlify docs](https://tracepier.fun/docs) · [Browse all 28 Playbooks](https://tracepier.fun/playbooks) · [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/fun.tracepier%2Ftracepier/versions/latest) · [Captioned walkthrough](docs/tracepier-demo.mp4)
 
 ## Try the demo
 
