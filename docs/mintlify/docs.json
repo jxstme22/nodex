@@ -23,6 +23,7 @@
     "href": "/"
   },
   "favicon": "/images/nodex.svg",
+  "seo": { "metatags": { "canonical": "https://nodex.wrektz.fun" } },
   "navigation": {
     "tabs": [
       {
