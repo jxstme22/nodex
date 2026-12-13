@@ -1,6 +1,6 @@
 ---
 name: nodex
-description: Get one cross-checked answer about Solana tokens, trades, transactions, wallets, and markets from NodeX Playbooks. Each Playbook reads two or more live sources (CoinGecko, Solana RPC, Jupiter, Raydium), shows where they agree, grades the risk, and returns a signed receipt, drawn as a card in chat apps that support MCP Apps. Ask Agent Guard for allow, review, or deny before signing, sending, or swapping.
+description: Use NodeX to find new Solana pools, go trenching, spot rising volume, investigate token launches, test a sale, explain a market move, check wallets and review transactions. Each Playbook combines live sources, checks the evidence and returns a signed receipt. Ask Agent Guard before signing, sending or swapping.
 ---
 
 # NodeX Playbooks
@@ -9,7 +9,10 @@ NodeX answers questions with Playbooks. Ask one question, run one Playbook, get 
 
 | Group | Playbooks |
 | --- | --- |
-| Check a token | `pb.solana.token_safety`, `pb.solana.token_safety_batch`, `pb.solana.launch_triage` |
+<!-- beta-desks -->| Trenching | `pb.solana.check_call`, `pb.solana.second_wave`, `pb.solana.still_in`, `pb.solana.price_exit`, `pb.solana.replay_trade` |
+| Meteora LP | `pb.solana.fee_pools`, `pb.solana.compare_ranges`, `pb.solana.lp_session`, `pb.solana.reset_or_wait`, `pb.solana.fees_vs_hold` |
+| Follow a wallet | `pb.solana.keep_up`, `pb.solana.trade_or_lp`, `pb.solana.what_changed` |
+<!-- end-beta-desks -->| Check a token | `pb.solana.token_safety`, `pb.solana.token_safety_batch`, `pb.solana.launch_triage` |
 | Before a trade | `pb.solana.pre_trade_check`, `pb.solana.price_sanity`, `pb.solana.exit_check` |
 | Before it signs | `pb.solana.guard` (Agent Guard), `pb.solana.tx_preflight`, `pb.solana.transfer_preflight` |
 | Read the market | `pb.solana.market_outlook`, `pb.solana.pool_move_explain`, `pb.solana.peg_health` |
@@ -17,18 +20,46 @@ NodeX answers questions with Playbooks. Ask one question, run one Playbook, get 
 
 Use the Playbooks catalog to choose a check. If a tool returns `TOOL_NOT_OFFERED` (HTTP 410), use the Playbook named in the error.
 
-## Connect
+<!-- beta-desks -->## Follow the question
+
+Use IDs from the server's catalog. Keep the mint, wallet, pool, quantity and time from the user's question across follow-ups. Ask for missing details when an answer depends on them. Read the input schema before running.
+
+Open **Trenching Terminal** with Launch Triage or Find a Second Wave. Open **Meteora LP Workbench** with Find Fee-Paying Pools, Compare Ranges or Trade, LP or Pass? In clients that support tool calls from a card, the user can select a result and start another free check. Otherwise the card offers a question to copy. Never rerun a check just to display a card.
+
+- **Check a tip.** Start with `check_call` using a mint, Pump.fun coin link or short name as `query`. A name alone needs confirmation. Never pick a mint by popularity. Supply `seenAt` in UTC when known. Use `second_wave` to look for renewed buying. State sample size, missed records and exclusions.
+- **Check a position.** Use `still_in` for balances, `price_exit` for a sale at the user's size, or `replay_trade` for actual wallet flows. The exit requires a string `amountRaw` in the token's smallest units. Verify decimals before converting. Each quoted size is a separate alternative. A missing quote is inconclusive.
+- **Find liquidity.** Start with `fee_pools`. Carry the selected classic Meteora SOL `poolAddress` and SOL budget into `compare_ranges` or `trade_or_lp`. For `reset_or_wait`, distinguish a verified position from a hypothetical range. Keep price moves and costs visible. Do not promise income or rank scenarios as forecasts.
+- **Review a wallet.** Pass `wallet` and, if known, `position` to `lp_session`. Reuse the same inputs for `fees_vs_hold`. Only compare when `summary.comparison.comparable` is true. For `keep_up`, use `walletAddress` and the selected `mode` with the user's delay. Open exposure alone does not establish a fill.
+- **Repeat the check.** Use `what_changed` with the full target ID and the same arguments, omitting nested `format`. Requires history access. The first matching observation sets a baseline. A lost data source is a coverage change, not proof of an exit.
+
+All research is read-only. Do not treat a missing feature, unknown holder or incomplete history as zero. Never ask for a private key or send a trade.
+
+## Agent skills and wallet comparisons
+
+If the connected server offers MCP Skills, use `skills/list` to choose a guide, `skills/get` to inspect it and `resources/read` for its exact URI. Check the listed digest. The six guides cover trenching, Meteora pools, wallet history, markets, risk and portfolios.
+
+If your client supports MCP Tasks and lists `investigate_wallets`, use it to compare one to five distinct public Solana wallets. Choose `mode` of `lp` with an optional `poolAddress`, or `trader` with a required `tokenAddress` other than wrapped SOL. Supply `wallets`, the requested `delaySeconds` (default 60), `maxCostMicros: 0`, the original `expectedMode` and a fresh `idempotencyKey`. Each wallet uses two checks and samples at most eight recent transaction references. Retry the exact question with the same key only if the start reply was lost.
+
+Keep the task ID. Poll `tasks/get` using the same credential and the returned polling interval. On completion inspect `result.isError` and read `result.structuredContent.report`. Show evidence gaps and the receipt IDs for each wallet. Use `tasks/cancel` to stop further checks. If Tasks are unavailable, use the individual wallet Playbooks above.
+
+## Follow a pool
+
+If the server and client support MCP Events, use `events/list` to discover the available feeds. Seed `pool.liquidity_drop` with a signed Pool Move Explainer receipt. Keep the same pool address and inputs for later checks. Leave the cutoff unset to keep the report current. The feed compares CoinGecko's reported USD liquidity for the same pool and pair across successive checks. Its default threshold is a 20% drop. To choose another threshold, pass `thresholdBps` in the arguments to `events/poll` with the receipt ID. For example, `10` means 0.10%. Use the same threshold for every poll with that cursor. Price changes can affect this measure.
+
+Seed `pool.new_launch` with a signed Launch Triage receipt to follow newly created pools returned by those filters. Use `events/poll` with the seed receipt ID and save the returned cursor. Polling reads existing reports. Use an authorized watch or repeat the check to produce fresh data.
+
+<!-- end-beta-desks -->## Connect
 
 1. Sign in to the NodeX dashboard and create a key under **API keys**. Save it when it appears. [NodeX dashboard](https://nodex.wrektz.fun/dashboard)
 2. Choose your client under **Get started**, or configure a Streamable HTTP MCP client with `https://nodex.wrektz.fun/mcp`. The client must support an `Authorization: Bearer <key>` header. Without a key, a client can list and search the Playbooks but not run them. A client that supports MCP sign-in can connect to `https://nodex.wrektz.fun/mcp/oauth` instead of using a pasted key.
 3. Put the key in the client's private credential settings or in the runtime environment as `CRYPTONODE_API_KEY`. Keep it out of chats, source files, tool inputs, and command output. Send the bearer header only to the trusted NodeX origin. Keep redirects disabled on authenticated requests.
-4. Send `GET /v1/me` to see what the key is (secret or agent, live or test). It spends nothing.
+4. Send `GET /v1/me` to confirm your key type and scopes. This check is free.
 
 ### Key types
 
 - **Secret keys** have full access to the workspace.
 - **Agent keys** can run Playbooks and Agent Guard and read their own runs. They cannot change settings.
-- **Test keys** (secret or agent) run everything free against a recorded sandbox and never reach live providers. `GET /v1/sandbox` or `get_test_world` lists the tokens, wallets, and a ready-made example for every Playbook. Use a test key to try a flow first.
+Both key types run on live data. Create a key in your dashboard before running Playbooks.
 
 A request outside the key's scopes fails with `INSUFFICIENT_SCOPE` or `SECRET_KEY_REQUIRED`. `KEY_PAUSED` or `WORKSPACE_PAUSED` means a person paused the key or the whole workspace: stop and tell the user. Do not retry.
 
@@ -39,7 +70,6 @@ On NodeX's hosted service, live runs use NodeX's own CoinGecko access: the user 
 - On such a server, ask the user to add their key in the dashboard under **Settings**, in the **Your CoinGecko key** card. Demo and paid keys work. Some Playbooks need a paid CoinGecko plan.
 - Never ask the user to paste a provider key into the chat, and never send one to NodeX yourself. API keys cannot read or change it.
 - A quote made with the key says so in `quote.plan.providerKeys` (`{"coingecko":"workspace"}`). If the key is added or removed before the run, the run fails with `QUOTE_PLAN_CHANGED` at no charge: quote again.
-- Test keys never need it: they run Playbooks free on recorded data.
 
 ## Run a Playbook
 
@@ -47,7 +77,7 @@ On NodeX's hosted service, live runs use NodeX's own CoinGecko access: the user 
 2. Call `run_playbook` with `playbookId` and the `arguments` object. NodeX quotes it, runs it at the quoted price, and returns `run`. If the user set a spending ceiling, pass it as `maxCostMicros`. To retry a lost response, pass the same `idempotencyKey` and `arguments`: the retry returns the first run without another charge.
 3. Report the `riskLevel` with the critical and warning signals behind it, and mention any check with `agree: false`. Cite the sources in `coverage`, and name the missing ones on a `partial` result.
 
-**Show a Playbook card by default.** Use the NodeX card when your client renders MCP Apps. Otherwise use your client's own inline widget tool with the returned result, or give a brief summary with the private receipt link when chat only supports text. This applies to all 15 Playbooks, including Agent Guard. Market Outlook should include an interactive candlestick chart whenever `run.result.data.summary.chart.candles` is available. [Rendering guide](https://nodex.wrektz.fun/PLAYBOOK-CARDS.md)
+**Show a Playbook card by default.** Use the NodeX card when your client renders MCP Apps. Otherwise use your client's own inline widget tool with the returned result, or give a brief summary with the private receipt link when chat only supports text. This applies to all available Playbooks, including Agent Guard. Market Outlook should include an interactive candlestick chart whenever `run.result.data.summary.chart.candles` is available. [Rendering guide](https://nodex.wrektz.fun/PLAYBOOK-CARDS.md)
 
 To show the price before running, call `quote_tool` with `toolId` and `arguments`, then `run_quoted_tool` with `quoteId`, the same `arguments`, and a fresh `idempotencyKey`. A quote is valid for five minutes. Amounts are in USD micros: one US dollar is 1,000,000 micros.
 
@@ -61,7 +91,7 @@ The default answer is the compact Playbook result. A Playbook describes data, no
 - `pb.solana.wallet_health`: open token approvals, frozen accounts, accounts another address can close, SOL left for fees, reclaimable rent, and unpriced spam tokens.
 - `pb.solana.lst_health`: is a liquid staking token (JitoSOL, bSOL, jupSOL, or any SPL stake pool) worth the stake behind it, and can it be swapped back to SOL?
 - `pb.solana.pre_trade_check`: before a swap, a live Jupiter route valued against reference prices plus a safety check of the token received.
-- `pb.solana.launch_triage`: a shortlist of new Solana pools ranked by risk level, then activity.
+- `pb.solana.launch_triage`: find new Solana pools. Default ranking favors lower risk. Use a discovery focus for trading activity, liquidity or age.
 - `pb.solana.market_outlook`: what is the outlook for the asset the user names? Pass its exact CoinGecko ID (such as `bitcoin`, `ethereum`, or `dogecoin`) as `coinId`, or pass a Solana mint as `tokenAddress`. Confirm the asset when multiple coins share a ticker. Pass `timeframe` when requested: `15m` (Solana), `1h`, `4h`, or `1d`. Omit it for the default 4-hour and daily view. For JUP on 15 minutes, use `{"coinId":"jupiter-exchange-solana","timeframe":"15m"}`. Report the trend, key price levels, and any trade setup with its confirmation, invalidation, and expiry.
 - `pb.solana.price_sanity`: can this price be trusted right now? Jupiter and CoinGecko listed prices against a live buy and sell at your size, with price age and liquidity.
 - `pb.solana.peg_health`: is a USD stablecoin holding its peg, and can a position be exited at size?
@@ -70,6 +100,15 @@ The default answer is the compact Playbook result. A Playbook describes data, no
 - `pb.solana.guard`: Agent Guard, described below. Call it with `guard_action`, not `run_playbook`.
 
 Each Playbook also has its own installable skill at `/playbooks/{id}/SKILL.md`, and `GET /v1/playbooks` returns the output JSON Schema.
+
+## Trenching and pool discovery
+
+When someone asks to find pools or scout new launches, start with one `pb.solana.launch_triage` run. Try “Find Solana pools under six hours old with at least $25,000 in liquidity. Which have the most traders in the last five minutes?” Use `{"maxAgeHours":6,"minLiquidityUsd":25000,"focus":"traders5m","limit":5}`. Honor user filters including `dexId`, `quoteMint` and `minVolume24hUsd`. Use a zero price cap during beta.
+
+- Choose `traders5m` for distinct trading addresses, `volume5m` for traded dollars, `pace` for acceleration, `liquidity` for the largest reported reserves or `newest` for the most recently created pools. The first three use CoinGecko’s five-minute trending page. The other two request the largest or newest pools. Each screen samples at most 20 pools and returns up to five. Keep the sample and timestamp visible.
+- Present names, exact pool and base token identities, exchange, age, liquidity, five-minute traded dollars, traders, buys versus buyers, pace and **each pool’s** warnings. One address can trade repeatedly. A person may own several addresses. A new pool can trade an older token. Report unknowns. High activity does not imply safety or returns.
+- Pace compares the most recent five minutes with mean five-minute volume over the preceding 55 minutes. Require a full hour of pool age and a positive baseline. A small baseline can exaggerate pace. Keep missing data separate from zero.
+- To inspect one selected pool, run Token Safety Check on its base mint, Pool Move Explainer on that pool for the last closed hour, and Exit Check on its base mint for the requested USD size into USDC. Skip Pool Move if the pool opened in the current UTC hour. When the user has no size in mind, clearly label a hypothetical $1,000 sale. At most four runs including discovery. Show the token’s earliest pool seen by Jupiter when available, any organic activity warnings, holder concentration, lock coverage, the trade sample and the quote gap. A sell route can cross other pools. Never substitute a different mint, submit a trade or start background scans.
 
 ## Investigate new Solana tokens at a sale size
 

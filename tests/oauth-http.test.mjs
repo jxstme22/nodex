@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { createHash, generateKeyPairSync, randomBytes, sign } from 'node:crypto';
+import { createHash, generateKeyPairSync, randomBytes, randomUUID, sign } from 'node:crypto';
 import { once } from 'node:events';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { GatewayStore } from '../src/gateway-store.mjs';
 
 const cwd = fileURLToPath(new URL('../', import.meta.url));
 
@@ -30,11 +31,24 @@ test('MCP sign-in: an OAuth client registers, a person approves an agent key, an
   const directory = await mkdtemp(join(tmpdir(), 'nodex-oauth-http-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
   const privy = privyFixture();
+  const database = join(directory, 'gateway.sqlite');
+  const fixtureStore = new GatewayStore(database, { allowTestKeys: true });
+  const { session: legacyWorkspace } = fixtureStore.createRegisteredAccount({
+    name: 'Legacy workspace', email: 'legacy@example.test', passwordHash: 'fixture', monthlyLimit: 100,
+  });
+  const legacyTestKey = fixtureStore.createIntegrationKey(legacyWorkspace.id, { mode: 'test' });
+  const legacyLiveKey = fixtureStore.createIntegrationKey(legacyWorkspace.id);
+  const legacyQuote = fixtureStore.createQuote({
+    id: randomUUID(), keyId: legacyWorkspace.id, toolId: 'pb.solana.token_safety',
+    inputHash: 'a'.repeat(64), priceMicros: 0, maxCostMicros: 0, maxProviderCalls: 10,
+    pricingVersion: 'sandbox', expiresAt: new Date(Date.now() + 90_000).toISOString(),
+  });
+  fixtureStore.close();
   const child = spawn(process.execPath, ['--import', './tests/fixtures/gateway-fetch.mjs', 'src/server.mjs'], {
     cwd, stdio: ['ignore', 'pipe', 'inherit'],
     env: {
       // Agent-key limits on MCP sign-in keys are V2, so this runs on the skills catalog, which keeps them.
-      ...process.env, HOST: '127.0.0.1', PORT: '0', CRYPTONODE_GATEWAY_DB: join(directory, 'gateway.sqlite'), CRYPTONODE_CATALOG: 'skills',
+      ...process.env, HOST: '127.0.0.1', PORT: '0', CRYPTONODE_GATEWAY_DB: database, CRYPTONODE_CATALOG: 'skills',
       CRYPTONODE_RATE_CARD: JSON.stringify({ version: 'test', tools: { 'pb.solana.guard': 25_000 } }),
       CRYPTONODE_ACCOUNTS: 'true', CRYPTONODE_PUBLIC_ORIGIN: '', CRYPTONODE_TRUSTED_PROXY_IP: '', PRIVY_CLIENT_ID: '', ...privy.env,
       CRYPTONODE_SOLANA_PAYMENT_NETWORK: '', CRYPTONODE_ATTESTATION_KEY_FILE: '', CG_API_KEY: '', JUPITER_API_KEY: '',
@@ -65,6 +79,27 @@ test('MCP sign-in: an OAuth client registers, a person approves an agent key, an
   const server = (await json('/.well-known/oauth-authorization-server')).body;
   assert.deepEqual(server.code_challenge_methods_supported, ['S256']);
   assert.equal((await json('/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }) })).status, 200, '/mcp stays keyless for directories');
+  const previousTestAuthorization = { authorization: `Bearer ${legacyTestKey.token}` };
+  const previousLiveAuthorization = { authorization: `Bearer ${legacyLiveKey.token}` };
+  assert.equal((await json('/v1/me', { headers: previousTestAuthorization })).status, 401);
+  assert.equal((await json('/v1/me', { headers: previousLiveAuthorization })).body.key.mode, 'live');
+  const postWithLiveKey = (route, body) => json(route, {
+    method: 'POST',
+    headers: { ...previousLiveAuthorization, 'content-type': 'application/json', 'idempotency-key': randomUUID() },
+    body: JSON.stringify(body),
+  });
+  assert.equal((await postWithLiveKey('/v1/runs', { quoteId: legacyQuote.id, arguments: {} })).body.error.code, 'TEST_KEYS_DISABLED');
+  assert.equal((await postWithLiveKey('/v1/playbooks/run', {
+    playbookId: 'pb.solana.token_safety', arguments: {}, expectedMode: 'test',
+  })).body.error.code, 'MODE_MISMATCH');
+  assert.deepEqual((await json('/v1/runs', { headers: previousLiveAuthorization })).body.runs, []);
+  assert.equal((await json('/mcp', {
+    method: 'POST',
+    headers: { ...previousTestAuthorization, 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }),
+  })).status, 401);
+  assert.deepEqual((await json('/v1/keys/types')).body.modes, ['live']);
+  assert.equal((await json('/v1/sandbox')).status, 410);
 
   const register = (body) => json(new URL(server.registration_endpoint).pathname, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   assert.equal((await register({ redirect_uris: ['http://evil.example/cb'] })).body.error, 'invalid_redirect_uri');
@@ -89,11 +124,25 @@ test('MCP sign-in: an OAuth client registers, a person approves an agent key, an
   const cookie = signed.headers.get('set-cookie').split(';')[0];
   const { customer } = await signed.json();
   const session = { ...dashboard, cookie, 'x-cryptonode-account': customer.id };
+  const refusedKey = await json('/v1/customer/keys', {
+    method: 'POST', headers: session, body: JSON.stringify({ name: 'Test', mode: 'test' }),
+  });
+  assert.equal(refusedKey.status, 400);
+  assert.equal(refusedKey.body.error.code, 'TEST_KEYS_DISABLED');
+  const liveKey = await json('/v1/customer/keys', {
+    method: 'POST', headers: session, body: JSON.stringify({ name: 'Client' }),
+  });
+  assert.equal(liveKey.status, 201);
+  assert.equal(liveKey.body.key.mode, 'live');
   assert.equal((await json(`/v1/customer/oauth/requests/${requestId}`, { headers: session })).body.request.clientName, 'Claude Code');
   assert.equal((await json(`/v1/customer/oauth/requests/${requestId}`, { method: 'POST', headers: { ...session, 'x-cryptonode-client': 'script' }, body: '{"decision":"approve"}' })).status, 403);
+  const refusedGrant = await json(`/v1/customer/oauth/requests/${requestId}`, {
+    method: 'POST', headers: session, body: '{"decision":"approve","mode":"test"}',
+  });
+  assert.equal(refusedGrant.body.error.code, 'TEST_KEYS_DISABLED');
   const approved = await json(`/v1/customer/oauth/requests/${requestId}`, {
     method: 'POST', headers: session,
-    body: JSON.stringify({ decision: 'approve', kind: 'agent', mode: 'test', dailyActionLimitMicros: 25_000_000, approvalAboveMicros: 10_000_000 }),
+    body: JSON.stringify({ decision: 'approve', kind: 'agent', dailyActionLimitMicros: 25_000_000, approvalAboveMicros: 10_000_000 }),
   });
   const callback = new URL(approved.body.redirect);
   assert.deepEqual([callback.origin + callback.pathname, callback.searchParams.get('state')], [redirectUri, 'xyz']);
@@ -101,6 +150,19 @@ test('MCP sign-in: an OAuth client registers, a person approves an agent key, an
 
   const exchange = (fields) => json('/oauth/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(fields).toString() });
   const grant = { grant_type: 'authorization_code', code, redirect_uri: redirectUri, client_id: client.client_id };
+  const legacyCode = randomBytes(32).toString('base64url');
+  const store = new GatewayStore(database);
+  try {
+    store.db.prepare(`
+      INSERT INTO gateway_oauth_codes (code_hash, client_id, key_id, redirect_uri, code_challenge, grant_json, expires_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `).run(createHash('sha256').update(legacyCode).digest('hex'), client.client_id, customer.id, redirectUri,
+      challenge, JSON.stringify({ kind: 'agent', mode: 'test' }), new Date(Date.now() + 60_000).toISOString());
+    assert.deepEqual(store.listIntegrationKeys(legacyWorkspace.id).map(key => key.id), [legacyLiveKey.id]);
+  } finally {
+    store.close();
+  }
+  assert.equal((await exchange({ ...grant, code: legacyCode, code_verifier: verifier })).body.error, 'invalid_grant');
   assert.equal((await exchange({ ...grant, code_verifier: randomBytes(48).toString('base64url') })).body.error, 'invalid_grant', 'a wrong verifier is refused');
   const token = await exchange({ ...grant, code_verifier: verifier });
   assert.equal(token.status, 200);
@@ -115,7 +177,7 @@ test('MCP sign-in: an OAuth client registers, a person approves an agent key, an
   })).body.result;
   await mcp('initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'oauth-test', version: '1.0.0' } });
   const allowance = (await mcp('tools/call', { name: 'get_allowance', arguments: {} })).structuredContent;
-  assert.deepEqual([allowance.kind, allowance.mode, allowance.allowance.dailyLimitMicros], ['agent', 'test', 25_000_000]);
+  assert.deepEqual([allowance.kind, allowance.mode, allowance.allowance.dailyLimitMicros], ['agent', 'live', 25_000_000]);
   const keys = (await json('/v1/customer/keys', { headers: session })).body.keys;
   assert.ok(keys.some((key) => key.label === 'Claude Code (MCP)' && key.oauthClientId === client.client_id));
 

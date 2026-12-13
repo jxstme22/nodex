@@ -15,11 +15,11 @@ import { cardModel } from '../src/mcp-app-card.mjs';
 
 const cwd = fileURLToPath(new URL('../', import.meta.url));
 
-// V1 (December 10, 2026): the default catalog lists the 15 Playbooks, and the V1 rate card makes live runs free.
-test('V1 lists 15 free Playbooks and the landing page says runs are free', { timeout: 10_000 }, async (t) => {
+// The V1 rate card makes the entire default catalog free.
+test('V1 lists 28 free Playbooks and the landing page says runs are free', { timeout: 10_000 }, async (t) => {
   const directory = await mkdtemp(join(tmpdir(), 'nodex-v1-'));
   const path = join(directory, 'gateway.sqlite');
-  const store = new GatewayStore(path);
+  const store = new GatewayStore(path, { allowTestKeys: true });
   const { session } = store.createRegisteredAccount({ name: 'Desk', email: 'v1@example.test', passwordHash: 'fixture-only', monthlyLimit: 100 });
   const key = store.createIntegrationKey(session.id, { label: 'v1 test', mode: 'test' });
   const live = store.createIntegrationKey(session.id, { label: 'v1 live' });
@@ -34,7 +34,7 @@ test('V1 lists 15 free Playbooks and the landing page says runs are free', { tim
   });
   store.close();
   t.after(() => rm(directory, { recursive: true, force: true }));
-  const child = spawn(process.execPath, ['src/server.mjs'], {
+  const child = spawn(process.execPath, ['src/server.mjs', '--local-test-fixtures'], {
     cwd, stdio: ['ignore', 'pipe', 'inherit'],
     env: {
       ...process.env, HOST: '127.0.0.1', PORT: '0', CRYPTONODE_GATEWAY_DB: path, CRYPTONODE_CATALOG: '',
@@ -60,7 +60,7 @@ test('V1 lists 15 free Playbooks and the landing page says runs are free', { tim
 
   const catalog = await (await fetch(`${baseUrl}/v1/tools`)).json();
   const listed = catalog.tools.filter(({ supersededBy }) => !supersededBy);
-  assert.equal(listed.length, 15);
+  assert.equal(listed.length, 28);
   assert.ok(listed.every(({ kind, pricing }) => kind === 'playbook' && pricing?.maxCostMicros === 0));
 
   const landing = await (await fetch(baseUrl)).text();
@@ -82,6 +82,22 @@ test('V1 lists 15 free Playbooks and the landing page says runs are free', { tim
   const sandboxRun = async (path, idempotencyKey, input) => (await fetch(`${baseUrl}${path}`, {
     method: 'POST', headers: { authorization: `Bearer ${key.token}`, 'content-type': 'application/json', 'idempotency-key': idempotencyKey }, body: JSON.stringify(input),
   })).json();
+  // Exercise exactly the examples returned to a new API client, including the dedicated Guard route.
+  const { playbookExamples } = await (await fetch(`${baseUrl}/v1/sandbox`)).json();
+  assert.deepEqual(playbookExamples.map(x => x.toolId).sort(), listed.map(x => x.id).sort());
+  const skillGuide = await (await fetch(`${baseUrl}/SKILL.md`)).text();
+  assert.doesNotMatch(skillGuide, /<!-- (end-)?beta-desks -->/);
+  for (const { toolId, arguments: args } of playbookExamples) {
+    assert.ok(skillGuide.includes(toolId), toolId);
+    const { run } = toolId === 'pb.solana.guard'
+      ? await sandboxRun('/v1/guard', 'example-guard', args)
+      : await sandboxRun('/v1/playbooks/run', 'example-' + toolId, { playbookId: toolId, arguments: args, maxCostMicros: 0 });
+    assert.equal(run?.toolId, toolId);
+    // The Launch Triage fixture deliberately lacks some evidence.
+    assert.equal(run.result.data.status, toolId === 'pb.solana.launch_triage' ? 'partial' : 'complete', toolId);
+    assert.equal(run.billing.chargedMicros, 0, toolId);
+    assert.ok(run.attestation?.signature, toolId);
+  }
   const bonk = (await sandboxRun('/v1/playbooks/run', 'landing-bonk', { playbookId: 'pb.solana.token_safety', arguments: { tokenAddress: 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263' } })).run.result.data;
   assert.equal(bonk.riskLevel, 'low');
   assert.ok(landing.includes(`${bonk.summary.holders.top10Pct}% of supply`) && landing.includes(`<span class="jn">${bonk.summary.holders.top10Pct}</span>`));

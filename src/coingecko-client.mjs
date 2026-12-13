@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { AppError } from './errors.mjs';
 
-const LIST_ENDPOINTS = new Set(['/coins/categories', '/insights']);
+const LIST_ENDPOINTS = new Set(['/coins/categories', '/insights', '/derivatives/underlyings']);
 const COIN_OHLC_ENDPOINT = /^\/coins\/[a-z0-9][a-z0-9_-]{0,127}\/ohlc$/;
 
 export class CoinGeckoClient {

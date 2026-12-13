@@ -1,3 +1,4 @@
+import { RESEARCH_IDS } from '../src/playbook-desks.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -417,7 +418,7 @@ test('a prepaid Price Sanity run meters Jupiter, CoinGecko, and Solana separatel
 test('the V1 rate card makes every offered Playbook free and lists nothing else', () => {
   const v1 = parseRateCard(readFileSync(new URL('../config/rate-card-v1.json', import.meta.url), 'utf8'));
   const playbooks = TOOL_DEFINITIONS.filter(({ kind, supersededBy }) => kind === 'playbook' && !supersededBy).map(({ id }) => id).sort();
-  assert.equal(playbooks.length, 15);
+  assert.equal(playbooks.length, 28);
   assert.deepEqual([...v1.prices.keys()].sort(), playbooks);
   assert.ok([...v1.prices.values()].every((price) => price === 0));
   // Older cards still load; the tools retired in V1 are dropped from them.
@@ -425,11 +426,11 @@ test('the V1 rate card makes every offered Playbook free and lists nothing else'
   for (const id of RETIRED_TOOL_IDS) assert.equal(older.prices.has(id), false);
 });
 
-test('the current rate card prices every catalog entry and keeps every earlier price', () => {
+test('the legacy rate card prices every legacy catalog entry and keeps every earlier price', () => {
   const card = (name) => JSON.parse(readFileSync(new URL(`../config/${name}.json`, import.meta.url), 'utf8'));
   const current = card('rate-card-market-outlook');
   parseRateCard(JSON.stringify(current));
-  assert.deepEqual(Object.keys(current.tools).filter((id) => !RETIRED_TOOL_IDS.includes(id)).sort(), TOOL_DEFINITIONS.map(({ id }) => id).sort());
+  assert.deepEqual(Object.keys(current.tools).filter((id) => !RETIRED_TOOL_IDS.includes(id)).sort(), TOOL_DEFINITIONS.map(({ id }) => id).filter(id => !RESEARCH_IDS.includes(id)).sort());
   for (const previous of [card('rate-card-2026-12-10'), card('rate-card-2026-12-09'), card('rate-card-2026-12-08'), card('rate-card-proposed-2026-12-07')]) {
     for (const [id, price] of Object.entries(previous.tools)) assert.equal(current.tools[id], price, id);
   }

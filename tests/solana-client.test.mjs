@@ -162,3 +162,33 @@ test('multi-account, token-account, epoch, and simulation reads use bounded conf
   await assert.rejects(client.getTokenAccountsByOwner(OWNER, OWNER), { code: 'INVALID_ARGUMENT' });
   await assert.rejects(client.simulateTransaction('not base64!'), { code: 'INVALID_ARGUMENT' });
 });
+
+test('finalized history enforces count, order, deduplication and transaction identity', async () => {
+  const signature = '5'.repeat(87);
+  const before = '4'.repeat(88);
+  const row = { signature, slot: 209, err: null, confirmationStatus: 'finalized' };
+  const tx = { slot:209, transaction:{ signatures:[signature], message:{ accountKeys:[MINT], instructions:[] } },
+    meta:{ err:null, fee:5000, preBalances:[5000], postBalances:[0] } };
+  let result;
+  let sent;
+  const client = new SolanaClient({ rpcUrl: RPC_URL, fetchImpl: async (_, options) => {
+    sent = JSON.parse(options.body);
+    return Response.json({ jsonrpc:'2.0', id:sent.id, result });
+  } });
+  await assert.rejects(client.getSignaturesForAddress(MINT,{limit:51}),{code:'INVALID_ARGUMENT'});
+  await assert.rejects(client.getSignaturesForAddress(MINT,{before:'x'}),{code:'INVALID_ARGUMENT'});
+  await assert.rejects(client.getTransaction('untrusted'),{code:'INVALID_ARGUMENT'});
+  assert.equal(sent, undefined);
+  result = [row];
+  assert.deepEqual((await client.getSignaturesForAddress(MINT,{before,limit:1})).data, result);
+  assert.deepEqual(sent.params, [MINT,{before,limit:1,commitment:'finalized'}]);
+  for (result of [[row,row], [row,{...row,slot:210,signature:before}], [{...row,confirmationStatus:'processed'}], null]) {
+    await assert.rejects(client.getSignaturesForAddress(MINT),{code:'SOLANA_RPC_INVALID_RESPONSE'});
+  }
+  result = tx;
+  assert.deepEqual((await client.getTransaction(signature)).data, tx);
+  assert.deepEqual(sent.params, [signature,{encoding:'json',commitment:'finalized',maxSupportedTransactionVersion:1}]);
+  await assert.rejects(client.getTransaction(before),{code:'SOLANA_RPC_INVALID_RESPONSE'});
+  result = null;
+  await assert.rejects(client.getTransaction(signature),{code:'SOLANA_TRANSACTION_UNAVAILABLE'});
+});

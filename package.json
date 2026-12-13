@@ -16,10 +16,12 @@
     "cli": "node src/cli.mjs",
     "gateway": "node src/gateway-admin.mjs",
     "test": "node --test",
+    "test:playbooks": "node scripts/local-playbooks.mjs",
+    "preview:widgets": "node scripts/preview-widgets.mjs",
     "check": "for file in src/*.mjs src/tools/*.mjs src/workflows/*.mjs src/playbooks/*.mjs src/web/*.js packages/*/src/*.mjs; do node --check \"$file\" || exit 1; done"
   },
   "dependencies": {
-    "@modelcontextprotocol/server": "^2.0.0",
+    "@modelcontextprotocol/server": "^2.4.0",
     "@privy-io/js-sdk-core": "0.82.0",
     "@privy-io/node": "0.43.0",
     "esbuild": "0.28.2",

@@ -76,7 +76,29 @@ function totalTransactions(transactions) {
   return Number.isSafeInteger(total) ? total : null;
 }
 
-function readPool(pool, included, fetchedAtMs) {
+// Megafilter windows overlap. Compare five minutes with the preceding 55,
+// normalized to the same duration. Never extrapolate a newly opened pool.
+function activityWindow(attributes, ageHours) {
+  const count = value => Number.isSafeInteger(value) && value >= 0 ? value : null;
+  const volume = key => {
+    const value = numberOrNull(attributes.volume_usd?.[key]);
+    return value !== null && value >= 0 ? value : null;
+  };
+  const tx = attributes.transactions?.m5;
+  const volume5mUsd = volume('m5');
+  const volume1hUsd = volume('h1');
+  const previous = volume1hUsd !== null && volume5mUsd !== null ? volume1hUsd - volume5mUsd : null;
+  const pace = ageHours >= 1 && previous > 0 ? 11 * volume5mUsd / previous : null;
+  return {
+    volume5mUsd, volume1hUsd,
+    volumePace: Number.isFinite(pace) ? Number(pace.toFixed(2)) : null,
+    priceChange5mPct: numberOrNull(attributes.price_change_percentage?.m5),
+    buys5m: count(tx?.buys), sells5m: count(tx?.sells),
+    buyers5m: count(tx?.buyers), sellers5m: count(tx?.sellers), traders5m: count(tx?.unique_traders),
+  };
+}
+
+function readPool(pool, included, fetchedAtMs, withActivity) {
   const attributes = pool?.attributes ?? {};
   const relationships = pool?.relationships ?? {};
   const address = addressOrNull(attributes.address);
@@ -99,6 +121,7 @@ function readPool(pool, included, fetchedAtMs) {
     liquidityUsd,
     volume24hUsd: volume24hUsd !== null && volume24hUsd >= 0 ? volume24hUsd : null,
     transactions24h: totalTransactions(attributes.transactions?.h24),
+    ...(withActivity && { activity: activityWindow(attributes, ageHours) }),
     baseToken: tokenFromRelationship(relationships.base_token, included),
     quoteToken: tokenFromRelationship(relationships.quote_token, included),
   };
@@ -148,13 +171,24 @@ function isMissingFilterData(pool, policy) {
     || (policy.quoteMint !== undefined && !pool.quoteToken);
 }
 
-export async function runSolanaPoolScout(input, client) {
+// Apply the requested lens to the whole page before spending any per-token calls.
+export const POOL_FOCUS = Object.freeze({
+  traders5m: pool => pool.activity.traders5m,
+  volume5m: pool => pool.activity.volume5mUsd,
+  pace: pool => pool.activity.volumePace,
+  liquidity: pool => pool.liquidityUsd,
+  newest: pool => -pool.ageHours,
+});
+
+export async function runSolanaPoolScout(input, client, { withActivity = false, focus } = {}) {
   const { limit, enrich, ...filters } = prepareSolanaPoolScout(input);
-  const policy = { ...filters, limit, enrich, page: 1, sort: POOL_MEGAFILTER_SORT };
+  const sort = !focus ? POOL_MEGAFILTER_SORT : focus === 'newest' ? 'pool_created_at_desc'
+    : focus === 'liquidity' ? 'reserve_in_usd_desc' : 'm5_trending';
+  const policy = { ...filters, ...(focus && { focus }), limit, enrich, page: 1, sort };
   const poolSource = await readSource(
     'pools',
     POOL_TOOL,
-    { network: NETWORK, ...filters },
+    { network: NETWORK, ...filters, sort },
     (response) => Array.isArray(response?.data) ? response : null,
     client,
   );
@@ -175,11 +209,12 @@ export async function runSolanaPoolScout(input, client) {
   const includedById = new Map((Array.isArray(included) ? included : []).filter((item) => typeof item?.id === 'string').map((item) => [item.id, item.attributes]));
   const fetchedAtMs = Date.parse(poolSource.coverage.fetchedAt) || Date.now();
   const page = data.slice(0, 20);
-  const pools = page.map((record) => readPool(record, includedById, fetchedAtMs));
+  const pools = page.map((record) => readPool(record, includedById, fetchedAtMs, withActivity));
   const recent = pools.filter((pool) => pool && pool.ageHours <= policy.maxAgeHours && pool.liquidityUsd >= policy.minLiquidityUsd);
+  const score = focus ? (pool) => POOL_FOCUS[focus](pool) ?? -1 : () => 0;
   const eligible = recent
     .filter((pool) => matchesOptionalFilters(pool, policy))
-    .sort((a, b) => (b.transactions24h ?? -1) - (a.transactions24h ?? -1) || b.liquidityUsd - a.liquidityUsd || a.ageHours - b.ageHours);
+    .sort((a, b) => score(b) - score(a) || (b.transactions24h ?? -1) - (a.transactions24h ?? -1) || b.liquidityUsd - a.liquidityUsd || a.ageHours - b.ageHours);
   // Deduplicate after ranking so repeated provider records cannot take multiple slots.
   const selected = [];
   const addresses = new Set();

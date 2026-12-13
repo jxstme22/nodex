@@ -2,7 +2,7 @@
 const USES = {
   'pb.solana.token_safety': 'the user asks whether a Solana token is safe, a rug, a honeypot, or who controls it, or before the agent interacts with an unfamiliar mint',
   'pb.solana.pre_trade_check': 'the user or agent is about to swap on Solana and wants to know whether the route, price, and received token are acceptable',
-  'pb.solana.launch_triage': 'the user wants new Solana tokens or pools worth a closer look, screened for obvious risks',
+  'pb.solana.launch_triage': 'the user asks to go trenching, find new Solana pools or screen a launch. Set focus to traders5m for distinct addresses, volume5m for dollars, pace for acceleration, newest for age or liquidity for pool value. Read each pool’s risk separately',
   'pb.solana.price_sanity': 'the user or agent needs to know whether a Solana token price is current, consistent across sources, and tradable at size before relying on it',
   'pb.solana.market_outlook': 'the user wants an outlook, levels to watch, or a conditional trade scenario for a CoinGecko-listed coin or Solana mint. Pass their requested timeframe as 15m (Solana), 1h, 4h, or 1d. If omitted, the default is 4h and daily',
   'pb.solana.peg_health': 'the user asks whether a Solana stablecoin is holding its peg or whether a large stablecoin position can be exited',
@@ -15,6 +15,19 @@ const USES = {
   'pb.solana.lst_health': 'the user asks whether a Solana liquid staking token such as JitoSOL, bSOL, or jupSOL is trading at fair value or can be swapped back to SOL',
   'pb.solana.token_safety_batch': 'the user wants several Solana tokens screened at once, such as a watchlist or the tokens in a wallet',
   'pb.solana.guard': 'the agent is about to sign a Solana transaction, send SOL or a token, or place a swap, and needs a yes or no first',
+  'pb.solana.check_call': 'someone shared a mint, ticker or Pump.fun link and the user wants to check the tip. Pass the time they saw it as seenAt if known. For ambiguous names show candidates and confirm the mint before continuing',
+  'pb.solana.second_wave': 'the user wants to find new pairs where buyers returned after a lull. Compare three consecutive windows and explain any missing coverage. An empty shortlist is a valid result',
+  'pb.solana.still_in': 'the user asks if early buyers, a creator or a specific wallet still hold a token. Use walletAddress for a particular owner or poolAddress to sample one market. Distinguish transfers from sales and a sample from all holders',
+  'pb.solana.price_exit': 'the user wants sale estimates for a quarter, half and all of a position. Confirm the mint and pass the full balance as amountRaw in atomic units. Report route minimums alongside quotes and flag unavailable sizes',
+  'pb.solana.replay_trade': 'the user wants to reconcile a wallet balance after trading. Pass the mint and owner, plus exact signatures if available. Separate token flows, network fees, tips and deposits from a quote for remaining units',
+  'pb.solana.fee_pools': 'the user wants to find active Meteora pools paired with SOL. Optionally narrow by mint. Show two-way activity and concentration alongside estimated fees. Pool fees cannot establish the return of an individual position',
+  'pb.solana.compare_ranges': 'the user is choosing bin widths or Spot, Curve, Bid-Ask or SOL-only liquidity for a classic Meteora pool. Compare inventory and conversion costs under the same budget and price moves',
+  'pb.solana.lp_session': 'the user wants to replay a Meteora wallet’s recent deposits, withdrawals, fee claims or range changes. Use wallet for the owner and optionally restrict by pool or position. Explain gaps before treating a close as an exit',
+  'pb.solana.reset_or_wait': 'a Meteora position is out of range or the user is considering rebalancing. Supply positionAddress or both lowerBin and upperBin. Compare waiting, withdrawing and recentering including reset costs',
+  'pb.solana.fees_vs_hold': 'the user wants to compare a closed Meteora position against holding the original tokens at current prices. Separate fees, inventory drift and network costs. Leave incomplete histories unpriced',
+  'pb.solana.keep_up': 'the user asks whether they could have followed trades or LP moves after a delay. For traders use tokenAddress and optionally walletAddress with consecutive signatures. For Meteora use mode lp with walletAddress and optionally positionAddress. Report exits and unknowns separately. Timing alone cannot establish achievable returns',
+  'pb.solana.trade_or_lp': 'the user is comparing buying the token, providing liquidity or keeping SOL. Use the same capitalSol for each scenario. State the price and cost assumptions and fees required to break even',
+  'pb.solana.what_changed': 'the user asks what changed since an earlier research run. Reuse its playbookId and arguments without format in the same workspace. This needs history access. If there is no matching baseline, say so',
 };
 const GUARD_ID = 'pb.solana.guard';
 

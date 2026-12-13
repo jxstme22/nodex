@@ -19,7 +19,7 @@ const bearer = (key) => `Bearer ${key.token}`;
 
 function setup({ deliver } = {}) {
   let now = new Date('2026-12-09T10:00:00Z');
-  const store = new GatewayStore(':memory:', { now: () => now });
+  const store = new GatewayStore(':memory:', { now: () => now, allowTestKeys: true });
   const { session } = store.createRegisteredAccount({ name: 'Desk', email: 'desk@example.test', passwordHash: 'fixture-only', monthlyLimit: 1_000 });
   const workspace = session.id;
   store.creditBalance(workspace, { amountMicros: 2_000_000, reference: `seed:${workspace}` });

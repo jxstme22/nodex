@@ -91,7 +91,7 @@ async function createLocalClient() {
     return {
       apiKey: config.apiKey,
       get: coinGecko.get.bind(coinGecko),
-      solana: new SolanaClient({ rpcUrl: config.solanaRpcUrl }),
+      solana: new SolanaClient({ rpcUrl: config.solanaRpcUrl, publicFallback: config.solanaPublicFallback }),
     };
   } catch {
     throw usageError('Check the local provider configuration.', 'INVALID_CONFIG');

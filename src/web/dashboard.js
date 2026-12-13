@@ -2,7 +2,7 @@ import { mountAgentSetup } from './agent-setup.js';
 import { createAgentsView } from './agents.js';
 import { createGuardrails } from './guardrails.js';
 import { mountReceiptCard } from './receipt-card.js';
-import { bindToolPreview, matchesCatalogTool, providerMarks, renderToolFilters, renderToolCards, toolCatalogIcon } from './tool-catalog.js';
+import { bindToolPreview, forPlaybookShelf, matchesCatalogTool, providerMarks, renderToolFilters, renderToolCards, toolCatalogIcon } from './tool-catalog.js';
 
 const $ = (id) => document.getElementById(id);
 const workspacePreview = bindToolPreview();
@@ -88,10 +88,11 @@ function status(value) {
   return node('span', statuses[value] ?? 'Unknown', `dash-state is-${tone}`);
 }
 
-async function api(path, { method = 'GET', body, account, signal } = {}) {
+async function api(path, { method = 'GET', body, account, signal, idempotencyKey } = {}) {
   const headers = { 'X-CryptoNode-Client': 'dashboard' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (account) headers['X-CryptoNode-Account'] = account;
+  if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
   const response = await fetch(path, {
     method, headers, signal, credentials: 'same-origin', cache: 'no-store', redirect: 'error',
     ...(body !== undefined && { body: JSON.stringify(body) }),
@@ -191,6 +192,7 @@ async function completePrivySignIn(body) {
 }
 
 function openAccessTool() {
+  if (accessTool === 'trench') return location.replace('/investigate?live=1&mode=trench');
   if (accessTool === 'investigate') return location.replace('/investigate?live=1');
   location.replace(`/${accessTool.startsWith('pb.') ? 'playbooks' : 'tools'}?${new URLSearchParams({ tool: accessTool })}`);
 }
@@ -247,6 +249,7 @@ function endSession({ recheck = false } = {}) {
     keys: undefined, budgets: undefined, pendingRevoke: undefined, days: 7, metric: 'calls', category: '', keyFilter: 'active', runFilter: 'all',
   });
   for (const id of ['receipt-dialog', 'payment-dialog', 'key-dialog', 'revoke-dialog']) if ($(id).open) $(id).close();
+  $('research-starters')?.remove();
   for (const id of ['receipt-content', 'payment-details', 'activity-runs', 'usage-chart', 'payment-list', 'key-list', 'policy-rules', 'watch-list']) $(id).replaceChildren();
   for (const id of ['sidebar-balance', 'metric-calls', 'metric-runs', 'metric-spend', 'billing-balance', 'billing-reserved']) $(id).textContent = '—';
   for (const id of ['verify-payment', 'topup-form', 'budget-form', 'privy-email-form', 'privy-code-form', 'privy-link-form', 'policy-form', 'watch-form', 'verify-form']) $(id).reset();
@@ -383,12 +386,14 @@ function renderReadiness() {
   hint.hidden = !accountBased || !keys || !state.overview || (keyReady && walletReady);
   if (!hint.hidden) hint.replaceChildren(keyReady ? 'Add credit before running a tool. ' : 'Create an API key before running a tool. ',
     link(keyReady ? 'Open wallet' : 'Manage keys', keyReady ? '#wallet' : '#keys', 'dash-font-link'));
+  renderResearchStarters();
 }
 
 // V1 (a Playbooks-only gateway) hides Guardrails and the Settings cards for webhooks, the kill switch, and the
 // audit log. The workspace budget stays hidden while live runs are free.
 const v1 = () => state.health?.features?.catalog === 'playbooks';
 const freeRuns = () => Boolean(state.health?.features?.freeRuns);
+const canRunResearch = () => v1() && freeRuns() && Boolean(state.customer?.id && state.customer.authProvider === 'privy' && state.keys?.some(activeKey));
 // When live runs use NodeX's own CoinGecko access, V1 has nothing left in Settings to manage.
 const coinGeckoManaged = () => Boolean(state.health?.features?.coinGeckoManaged);
 function hiddenViews() {
@@ -433,8 +438,8 @@ function showView({ focus = false } = {}) {
     window.scrollTo(0, 0);
     $('view-title').focus({ preventScroll: true });
   }
-  refreshView();
-  if (receiptId) showReceipt(receiptId);
+  const refreshed = refreshView();
+  if (receiptId) showReceipt(receiptId, undefined, refreshed);
 }
 
 async function refreshView(force = false) {
@@ -619,7 +624,7 @@ function renderKeys() {
   }
   const entries = keys.map((key) => {
     const access = node('span', null, 'dash-key-access');
-    access.append(node('strong', `${key.kind === 'agent' ? 'Agent' : 'Secret'} key`), node('span', key.mode === 'test' ? 'Test' : 'Live', `dash-mode is-${key.mode === 'test' ? 'test' : 'live'}`));
+    access.append(node('strong', `${key.kind === 'agent' ? 'Agent' : 'Secret'} key`));
     if (key.kind === 'agent') {
       const limits = [key.dailyActionLimitMicros != null && `${money(key.dailyActionLimitMicros)}/day`, key.approvalAboveMicros != null && `ask above ${money(key.approvalAboveMicros)}`].filter(Boolean);
       access.append(node('small', limits.length ? limits.join(' · ') : 'No action limit'));
@@ -680,15 +685,18 @@ async function loadCatalog() {
 
 function renderCatalog() {
   if (!state.catalog) return;
-  const { categories, tools } = state.catalog;
+  renderResearchStarters();
+  const { desks } = state.catalog;
+  const categories = desks ?? state.catalog.categories;
+  const tools = forPlaybookShelf(state.catalog.tools, desks);
   const search = $('workspace-search').value;
   const matches = tools.filter((tool) => matchesCatalogTool(tool, search));
   renderToolFilters($('tool-categories'), categories, matches, state.category, (category) => {
     state.category = category;
     renderCatalog();
-  });
+  }, desks ? 'All Playbooks' : 'All skills');
   const filtered = state.category ? matches.filter((tool) => tool.category === state.category) : matches;
-  $('tool-result-count').textContent = `${number.format(filtered.length)} ${filtered.length === 1 ? 'tool' : 'tools'}`;
+  $('tool-result-count').textContent = `${number.format(filtered.length)} ${desks ? (filtered.length === 1 ? 'Playbook' : 'Playbooks') : (filtered.length === 1 ? 'tool' : 'tools')}`;
   if (!filtered.length) {
     note('workspace-tool-list', 'No tools match this search.');
     return;
@@ -745,41 +753,93 @@ function renderBudgetForm() {
   }
 }
 
-async function showReceipt(id) {
+function renderResearchStarters() {
+  const existing = $('research-starters');
+  if (!state.catalog || !canRunResearch()) return existing?.remove();
+  if (existing) return;
+  const starters = [
+    ['Trenching Terminal', 'pb.solana.launch_triage', { focus: 'traders5m' }],
+    ['Meteora LP Workbench', 'pb.solana.fee_pools', {}],
+  ];
+  const row = node('div', null, 'dash-action-row dash-research');
+  row.id = 'research-starters';
+  for (const [label, playbookId, args] of starters) {
+    const tool = state.catalog.tools.find(entry => entry.id === playbookId);
+    if (tool?.access === 'unavailable' || tool?.pricing?.maxCostMicros !== 0) continue;
+    const starter = { playbookId, arguments: args, maxCostMicros: 0 };
+    row.append(button('Run ' + label, () => showReceipt(null, starter), 'button'));
+  }
+  if (!row.childElementCount) return;
+  row.append(node('span', 'Free live checks use provider quota', 'dash-muted'));
+  $('tool-readiness').after(row);
+}
+
+async function showReceipt(id, starter, refreshed) {
   const request = ++receiptRequest;
   const generation = epoch;
   const dialog = $('receipt-dialog');
   const root = $('receipt-content');
+  const current = () => request === receiptRequest && generation === epoch && dialog.open;
   closeReceiptCard?.();
   closeReceiptCard = undefined;
-  root.replaceChildren(node('p', 'Loading receipt…'));
+  root.replaceChildren(node('p', starter ? 'Checking live data…' : 'Loading receipt…'));
   if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
+  async function runPlaybook(body, idempotencyKey, signal) {
+    if (!current() || !canRunResearch()) throw new Error('Reconnect to run a free Playbook.');
+    const response = await accountApi('/v1/playbooks/run', { method: 'POST', idempotencyKey, body, signal });
+    if (generation === epoch) {
+      void loadOverview();
+      if (state.view === 'usage') void loadRuns();
+      else state.runs = undefined;
+    }
+    return response;
+  }
   try {
-    const { run } = await accountApi(`/v1/runs/${encodeURIComponent(id)}`);
-    if (request !== receiptRequest || generation !== epoch || !dialog.open) return;
-    const list = detailList([
-      ['Run ID', run.id], ['Tool', run.toolName ?? run.toolId], ['State', status(run.status)], ['Started', time(run.startedAt)],
-      ['Finished', time(run.finishedAt)], ['Charged', money(run.billing?.chargedMicros)], ['Maximum quoted', money(run.billing?.maxCostMicros)],
-      ['Provider calls', `${number.format(run.usage?.attemptedProviderCalls ?? 0)} of ${number.format(run.usage?.maxProviderCalls ?? 0)}`],
-    ]);
-    root.replaceChildren(list);
-    if (run.result?.data?.playbook) closeReceiptCard = mountReceiptCard(root, run);
-    if (run.usage?.attempts?.length) {
-      const attempts = node('ul');
-      for (const attempt of run.usage.attempts) attempts.append(node('li', [attempt.provider, attempt.operation, attempt.status].filter(Boolean).join(' · ')));
-      root.append(node('h3', 'Provider attempts'), attempts);
+    const { run } = starter ? await runPlaybook(starter, crypto.randomUUID()) : await accountApi(`/v1/runs/${encodeURIComponent(id)}`);
+    // On a direct receipt link the account's key list can arrive after the receipt.
+    if (!state.keys) await refreshed;
+    if (!current()) return;
+    const section = node('div', null, 'dash-receipt-data');
+    root.replaceChildren(section);
+    let displayed;
+    function selectReceipt(selected) {
+      if (!current() || displayed === selected) return;
+      displayed = selected;
+      dialog.scrollTop = 0;
+      if (location.hash.startsWith('#usage/')) history.replaceState(null, '', '#usage/' + encodeURIComponent(selected.id));
+      renderReceiptDetails(selected, section, () => current() && displayed === selected);
     }
-    await guardrails.renderReceiptExtras(run, root, () => request === receiptRequest && generation === epoch && dialog.open);
-    if (request !== receiptRequest || generation !== epoch || !dialog.open) return;
-    if (run.result != null) {
-      const details = node('details');
-      details.append(node('summary', 'View response JSON'), node('pre', JSON.stringify(run.result, null, 2)));
-      root.append(details);
-    } else if (run.resultOmitted) {
-      root.append(node('p', 'This receipt is available without the response body.', 'dash-muted'));
-    }
+    selectReceipt(run);
+    if (run.result?.data?.playbook) closeReceiptCard = mountReceiptCard(root, run, {
+      runPlaybook: canRunResearch() ? runPlaybook : undefined,
+      onReceipt: selectReceipt,
+    });
   } catch (error) {
-    if (request === receiptRequest && generation === epoch) root.replaceChildren(node('p', error.message, 'dash-message'));
+    if (current()) root.replaceChildren(node('p', error.message, 'dash-message'));
+  }
+}
+
+function renderReceiptDetails(run, root, current) {
+  const list = detailList([
+    ['Run ID', run.id], ['Tool', run.toolName ?? run.toolId], ['State', status(run.status)], ['Started', time(run.startedAt)],
+    ['Finished', time(run.finishedAt)], ['Charged', money(run.billing?.chargedMicros)], ['Maximum quoted', money(run.billing?.maxCostMicros)],
+    ['Provider calls', `${number.format(run.usage?.attemptedProviderCalls ?? 0)} of ${number.format(run.usage?.maxProviderCalls ?? 0)}`],
+  ]);
+  root.replaceChildren(list);
+  if (run.usage?.attempts?.length) {
+    const attempts = node('ul');
+    for (const attempt of run.usage.attempts) attempts.append(node('li', [attempt.provider, attempt.operation, attempt.status].filter(Boolean).join(' · ')));
+    root.append(node('h3', 'Provider attempts'), attempts);
+  }
+  // Extras create their own sections synchronously and fill in the history comparison when it arrives.
+  void guardrails.renderReceiptExtras(run, root, current);
+  if (run.result != null) {
+    const details = node('details');
+    details.append(node('summary', 'View response JSON'), node('pre', JSON.stringify(run.result, null, 2)));
+    root.append(details);
+  } else if (run.resultOmitted) {
+    root.append(node('p', 'This receipt is available without the response body.', 'dash-muted'));
   }
 }
 
@@ -1133,7 +1193,7 @@ withSubmit($('key-form'), 'key-form-error', async () => {
   const expiresInDays = Number($('key-expiry').value) || undefined;
   if (!name) throw new Error('Enter a label for the key.');
   const kind = document.querySelector('input[name="key-kind"]:checked')?.value ?? 'secret';
-  const body = { name, expiresInDays, kind, mode: $('key-test').checked ? 'test' : 'live' };
+  const body = { name, expiresInDays, kind };
   if (kind === 'agent' && !v1()) {
     for (const [field, input] of [['dailyActionLimitMicros', 'key-daily'], ['approvalAboveMicros', 'key-approval']]) {
       const text = $(input).value.trim();
@@ -1221,7 +1281,7 @@ for (const choice of document.querySelectorAll('input[name="oauth-kind"]')) {
 }
 withSubmit($('oauth-form'), 'oauth-error', async () => {
   const kind = document.querySelector('input[name="oauth-kind"]:checked')?.value ?? 'agent';
-  const body = { decision: 'approve', kind, mode: $('oauth-test').checked ? 'test' : 'live' };
+  const body = { decision: 'approve', kind };
   if (kind === 'agent' && !v1()) {
     for (const [field, input] of [['dailyActionLimitMicros', 'oauth-daily'], ['approvalAboveMicros', 'oauth-approval']]) {
       const text = $(input).value.trim();
@@ -1364,7 +1424,7 @@ async function initialize() {
     }
     const { customerAccess } = state.health;
     const signupCredit = customerAccess?.signupCreditMicros;
-    $('access-description').textContent = freeRuns() ? 'All 15 Playbooks are free during the beta. No deposit required.' : signupCredit > 0
+    $('access-description').textContent = freeRuns() ? 'All Playbooks are free during the beta. No deposit required.' : signupCredit > 0
       ? `New accounts get ${money(signupCredit)} in credit for skill runs.`
       : 'Create an account or pick up where you left off.';
     if (!privySettings()) {

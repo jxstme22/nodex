@@ -14,8 +14,8 @@ import { EXPANSION_TOOLS } from './tools/expansion.mjs';
 import { SCOUT_POOL_MOVE_TOOLS } from './tools/scout-pool-move.mjs';
 import { SOURCE_TOOLS } from './tools/sources.mjs';
 import { ONCHAIN_TOOLS } from './tools/onchain.mjs';
-import { PLAYBOOK_TOOLS } from './playbooks/index.mjs';
-import { POOL_FILTER_SCHEMA, POOL_MEGAFILTER_SORT, validatePoolMegafilterArgs } from './tools/pool-policy.mjs';
+import { PLAYBOOK_TOOLS, RESEARCH_PLAYBOOKS } from './playbooks/index.mjs';
+import { POOL_FILTER_SCHEMA, POOL_MEGAFILTER_SORT, POOL_MEGAFILTER_SORTS, validatePoolMegafilterArgs } from './tools/pool-policy.mjs';
 
 export { POOL_FILTER_SCHEMA, POOL_MEGAFILTER_SORT, validatePoolMegafilterArgs } from './tools/pool-policy.mjs';
 
@@ -98,18 +98,19 @@ const baseDefinitions = [
   {
     id: 'cg.onchain.pool_megafilter',
     name: 'Recent DEX pools by activity',
-    description: 'Find recent pools on a network by maximum pool age and minimum reserve liquidity. Returns one page ranked by 24-hour transaction count. Requires CoinGecko Analyst access or above.',
+    description: 'Find recent pools on a network by maximum pool age and minimum reserve liquidity. One page, sorted by 24-hour transaction count by default. Requires CoinGecko Analyst access or above.',
     tags: ['new', 'recent', 'pool', 'pools', 'scout', 'liquidity', 'transactions', 'activity', 'solana'],
     required: [],
     input: {
       network: 'string (optional, defaults to solana)',
+      sort: 'optional page order (default h24_tx_count_desc)',
       maxAgeHours: 'integer (optional, 1–168, defaults to 24)',
       minLiquidityUsd: 'integer (optional, 1–100,000,000, defaults to 25,000)',
       minVolume24hUsd: 'integer (optional, 0–100,000,000)',
       dexId: 'CoinGecko DEX identifier (optional)',
       quoteMint: 'Quote token address (optional)',
     },
-    properties: { network: DEFAULT_NETWORK_SCHEMA, ...POOL_FILTER_SCHEMA },
+    properties: { network: DEFAULT_NETWORK_SCHEMA, ...POOL_FILTER_SCHEMA, sort: { type: 'string', enum: POOL_MEGAFILTER_SORTS, default: POOL_MEGAFILTER_SORT } },
     endpoint: 'GET /onchain/pools/megafilter',
     docsUrl: 'https://docs.coingecko.com/reference/pools-megafilter',
   },
@@ -150,6 +151,7 @@ const preparedTools = [
   ...TREASURY_TOOLS, ...AUTHORITY_ROUTE_TOOLS, ...POOL_MOVE_TOOLS, ...SWAP_QUOTE_TOOLS,
   ...(CATALOG_MODE === 'compatibility' ? POOL_WATCH_TOOLS : []),
   ...EXPANSION_TOOLS, ...SCOUT_POOL_MOVE_TOOLS, ...SOURCE_TOOLS, ...ONCHAIN_TOOLS, ...PLAYBOOK_TOOLS,
+  ...(CATALOG_MODE === 'playbooks' ? RESEARCH_PLAYBOOKS : []),
 ];
 
 // class separates the catalog for people and agents:
@@ -337,13 +339,17 @@ function prepareBaseTool(definition, args) {
     case 'cg.onchain.pool_megafilter': {
       const network = validateNetwork(args.network ?? NETWORK_DEFAULT);
       const { maxAgeHours, minLiquidityUsd, dexId, quoteMint, minVolume24hUsd } = validatePoolMegafilterArgs(args, network);
+      const { sort = POOL_MEGAFILTER_SORT } = args;
+      if (!POOL_MEGAFILTER_SORTS.includes(sort)) {
+        throw new AppError('Unsupported pool screen order.', { code: 'INVALID_ARGUMENT', status: 400 });
+      }
       path = '/onchain/pools/megafilter';
       query = {
         networks: network,
         pool_created_hour_max: maxAgeHours,
         reserve_in_usd_min: minLiquidityUsd,
         page: 1,
-        sort: POOL_MEGAFILTER_SORT,
+        sort,
         include: 'base_token,quote_token,dex',
         ...(dexId === undefined ? {} : { dexes: dexId }),
         ...(quoteMint === undefined ? {} : { quote_token_addresses: quoteMint }),

@@ -23,7 +23,7 @@ async function localClient() {
   const coinGecko = new CoinGeckoClient({ apiKey: config.apiKey, baseUrl: config.apiBaseUrl, keyHeader: config.apiKeyHeader });
   return {
     get: coinGecko.get.bind(coinGecko),
-    solana: new SolanaClient({ rpcUrl: config.solanaRpcUrl }),
+    solana: new SolanaClient({ rpcUrl: config.solanaRpcUrl, publicFallback: config.solanaPublicFallback }),
   };
 }
 

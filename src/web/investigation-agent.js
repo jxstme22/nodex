@@ -28,6 +28,42 @@ export function reference(exit) {
   return values?.jupiter > 0 ? 'Jupiter' : values?.coingecko > 0 ? 'CoinGecko' : 'Unknown';
 }
 
+// A discovery scan is one Launch Triage. Only a user-selected pool gets deeper checks.
+export async function scoutPools({maxAgeHours, minLiquidityUsd, minVolume24hUsd, dexId, focus}, run) {
+  const discovery = await run(ids.discover, {
+    maxAgeHours, minLiquidityUsd, limit:5,
+    ...(dexId && {dexId}),
+    ...(focus && {focus}),
+    ...(minVolume24hUsd != null && {minVolume24hUsd}),
+  });
+  if (discovery.status === 'failed' || !Array.isArray(discovery.summary?.shortlist)) {
+    throw Error('Pool discovery unavailable. Please try later.');
+  }
+  return discovery;
+}
+
+export async function inspectPool(discovery, poolAddress, sizeUsd, run) {
+  const pool = discovery.summary.shortlist.find(p=>p.poolAddress === poolAddress);
+  if (!poolAddress || !pool?.baseToken?.address) throw Error('Choose a pool with a known token.');
+  if (!Number.isFinite(sizeUsd) || sizeUsd < 10 || sizeUsd > 1000000) throw Error('Choose a size from $10 to $1,000,000.');
+  const tokenAddress = pool.baseToken.address;
+  // Pool Move uses the last closed UTC hour. A brand-new pool may not have existed then.
+  const hour = 3600000;
+  const openedThisHour = Date.parse(pool.createdAt) >= Math.floor(Date.now()/hour)*hour;
+  const read = async (id,args) => {
+    try { return await run(id,args); }
+    catch { return null; }
+  };
+  const [safety,activity,exit] = await Promise.all([
+    read(ids.safety,{tokenAddress}),
+    openedThisHour ? undefined : read(ids.activity,{poolAddress,lookbackHours:1}),
+    read(ids.exit,{tokenAddress,exitTo:'USDC',sizeUsd}),
+  ]);
+  const base = activity?.summary?.pool?.baseTokenAddress;
+  if (base && base !== tokenAddress) throw Error('Pool and token addresses disagree. Scan again.');
+  return {pool,tokenAddress,safety,activity,exit};
+}
+
 export async function investigate(input, run, update = () => {}) {
   const { sizeUsd, maxAgeHours, minLiquidityUsd } = { ...defaults, ...input };
   if (!Number.isFinite(sizeUsd) || sizeUsd < 10 || sizeUsd > 1000000) throw Error('Choose a size from $10 to $1,000,000.');
@@ -109,10 +145,12 @@ export function liveRunner(request) {
       ({run} = await request('/v1/runs/'+encodeURIComponent(run.id)));
     }
     const data = run.result?.data;
-    if (run.mode === 'test') throw Error('Test keys use simulated data. Use the replay or a live key.');
+    if (run.mode === 'test') throw Error('This investigation requires a live result. This receipt contains simulated data.');
     if (!data || data.playbook?.id !== playbookId || !run.attestation || run.status === 'failed') throw Error('No signed result available.');
     const subject = data.subject?.policy ?? data.subject;
-    if (Object.entries(args).some(([field,value]) => subject?.[field] !== value)) throw Error('Unexpected result inputs.');
+    if (Object.entries(args).some(([field,value]) => subject?.[field] !== value)) {
+      throw Error('Unexpected result inputs.');
+    }
     const verified = await request('/v1/attestations/verify',{attestation:run.attestation,result:run.result});
     if (!verified.valid || !verified.resultMatches) throw Error('Receipt verification failed.');
     const age = Date.now() - Date.parse(data.generatedAt);

@@ -1,3 +1,4 @@
+import { RESEARCH_IDS } from './playbook-desks.mjs';
 import { OFFERED_TOOLS, TOOL_DEFINITIONS } from './registry.mjs';
 
 const ALL_CATEGORIES = [
@@ -12,6 +13,7 @@ const ALL_CATEGORIES = [
 
 const CATEGORY_TOOLS = {
   playbooks: [
+    ...RESEARCH_IDS.filter(id => TOOL_DEFINITIONS.some(tool => tool.id === id)),
     'pb.solana.guard', 'pb.solana.token_safety', 'pb.solana.pre_trade_check', 'pb.solana.tx_preflight', 'pb.solana.transfer_preflight',
     'pb.solana.exit_check', 'pb.solana.wallet_health', 'pb.solana.launch_triage', 'pb.solana.market_outlook', 'pb.solana.price_sanity',
     'pb.solana.peg_health', 'pb.solana.lst_health', 'pb.solana.yield_check', 'pb.solana.pool_move_explain', 'pb.solana.token_safety_batch',

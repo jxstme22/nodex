@@ -53,6 +53,22 @@ test('release refuses running work and old paid quotes or approvals in the beta'
   assert.doesNotThrow(() => assertQuiescent(gateway, 'playbooks', future));
 });
 
+test('both release profiles wait for active MCP tasks between Playbook runs', (t) => {
+  const { gateway, db } = gatewayFixture(t);
+  const profiles = ['playbooks', 'compatibility'];
+  for (const profile of profiles) assert.doesNotThrow(() => assertQuiescent(gateway, profile, time));
+  db.exec('CREATE TABLE gateway_mcp_tasks (status TEXT NOT NULL, expires_ms INTEGER NOT NULL);');
+  const add = db.prepare('INSERT INTO gateway_mcp_tasks VALUES (?, ?)');
+  for (const status of ['completed', 'cancelled', 'failed']) add.run(status, Date.parse(future));
+  add.run('working', Date.parse(time));
+  for (const profile of profiles) assert.doesNotThrow(() => assertQuiescent(gateway, profile, time));
+  add.run('working', Date.parse(future));
+  for (const profile of profiles) {
+    assert.throws(() => assertQuiescent(gateway, profile, time), /MCP tasks are still working/);
+    assert.doesNotThrow(() => assertQuiescent(gateway, profile, future));
+  }
+});
+
 test('release captures the effective databases including WAL writes, plus custom key files', (t) => {
   const { directory, gateway, db } = gatewayFixture(t);
   db.exec('INSERT INTO gateway_balances VALUES (1000000)');

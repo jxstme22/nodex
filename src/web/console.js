@@ -1,4 +1,4 @@
-import { bindToolPreview, matchesCatalogTool, providerMarks, renderToolCards, renderToolFilters, toolCatalogIcon, toolNotes } from './tool-catalog.js';
+import { bindToolPreview, forPlaybookShelf, matchesCatalogTool, providerMarks, renderToolCards, renderToolFilters, toolCatalogIcon, toolNotes } from './tool-catalog.js';
 
 const tasks = {
   scout: 'Find Solana pools from the last 24 hours with at least $50,000 liquidity, then investigate the most active.',
@@ -274,7 +274,8 @@ const collections = {
   raydium: ['Raydium', 'List Raydium pools for a token with TVL, volume, and LP burn.', ''],
   cryptonode: ['Computed by NodeX', 'NodeX math over one or more sources. Returns data, not a verdict.', 'combined'],
 };
-const shelf = location.pathname === '/playbooks' ? 'playbook' : 'tool';
+const shelf = location.pathname === '/playbooks' || (location.pathname === '/console' && new URLSearchParams(location.search).get('tool')?.startsWith('pb.')) ? 'playbook' : 'tool';
+let desks = false;
 const shelfCopy = {
   tool: {
     title: 'Research skills', noun: ['skill', 'skills'], search: 'Search prices, pools, and wallet activity',
@@ -282,8 +283,8 @@ const shelfCopy = {
     other: ['Want one cross-checked answer instead? ', 'Browse Playbooks', '/playbooks'],
   },
   playbook: {
-    title: 'Playbooks', noun: ['Playbook', 'Playbooks'], search: 'Search token safety, preflight, wallets, staking, and yield',
-    intro: 'Ask one question, get one answer. Each Playbook reads two or more independent sources, shows where they agree, and returns graded signals, a risk level, and a signed receipt.',
+    title: 'Playbooks', noun: ['Playbook', 'Playbooks'], search: 'Search tokens, wallets and pools',
+    intro: 'Check a token tip, follow a wallet or compare the fees you earned with holding your coins. Each answer shows where the sources agree and what’s missing.',
     other: ['', '', ''],
   },
 }[shelf];
@@ -355,7 +356,7 @@ async function inspect(toolId, { focus = false } = {}) {
       if ('default' in schema) return [[name, schema.default]];
       return tool.required.includes(name) ? [[name, schema.type === 'array' ? [] : '']] : [];
     }));
-    input.value = JSON.stringify(tool.examples?.[0]?.arguments ?? tool.examples?.[0]?.input ?? tool.examples?.[0] ?? defaults, null, 2);
+    input.value = JSON.stringify(tool.examples?.[0]?.playbookId ? tool.examples[0] : tool.examples?.[0]?.arguments ?? tool.examples?.[0]?.input ?? tool.examples?.[0] ?? defaults, null, 2);
     const action = element('div', undefined, 'form-footer');
     const canRun = tool.access !== 'unavailable' && (!isPrepaid || Boolean(tool.pricing));
     const button = element('button', isPrepaid ? 'Get quote' : 'Run tool', 'primary');
@@ -514,10 +515,11 @@ function renderCatalog() {
   const scoped = inCollection ? shelved.filter((tool) => tool.provider === provider) : shelved;
   const items = activeCategory ? scoped.filter(({ category }) => category === activeCategory) : scoped;
   const shelfCategories = categories.filter(({ id }) => shelved.some((tool) => tool.category === id));
-  $('catalog-filters').hidden = shelf === 'playbook';
-  $('catalog-filters').parentElement.classList.toggle('single-column', shelf === 'playbook');
-  if (shelf === 'tool') renderToolFilters($('catalog-filters'), shelfCategories, scoped, activeCategory, selectCategory);
-  $('tools-title').textContent = shelf === 'playbook' ? 'All Playbooks' : inCollection ? collections[provider][0] : activeCategory ? categoryLabel(activeCategory) : showTools ? 'All skills' : 'Collections';
+  const single = shelf === 'playbook' && !desks;
+  $('catalog-filters').hidden = single;
+  $('catalog-filters').parentElement.classList.toggle('single-column', single);
+  if (!single) renderToolFilters($('catalog-filters'), desks ? categories : shelfCategories, scoped, activeCategory, selectCategory, desks ? 'All Playbooks' : 'All skills');
+  $('tools-title').textContent = shelf === 'playbook' ? (activeCategory ? categoryLabel(activeCategory) : 'All Playbooks') : inCollection ? collections[provider][0] : activeCategory ? categoryLabel(activeCategory) : showTools ? 'All skills' : 'Collections';
   $('tool-count').textContent = countLabel(items.length);
   const toggle = $('catalog-toggle');
   toggle.hidden = shelf === 'playbook' || !grouped;
@@ -587,8 +589,9 @@ async function loadTools({ discover = false } = {}) {
     if (!catalog.length) {
       const directory = await api('/v1/tools');
       if (request !== catalogRequest) return;
-      catalog = directory.tools;
-      categories = directory.categories;
+      desks = shelf === 'playbook' && Boolean(directory.desks?.length);
+      catalog = forPlaybookShelf(directory.tools, desks ? directory.desks : null);
+      categories = desks ? directory.desks : directory.categories;
     }
     const parameters = new URLSearchParams(location.search);
     const category = parameters.get('category');
@@ -601,7 +604,9 @@ async function loadTools({ discover = false } = {}) {
       renderCatalog();
       const results = await api('/v1/discover', { query: term }).then((data) => [...data.results, ...(data.playbooks ?? [])], () => []);
       if (request !== catalogRequest) return;
-      matches = [...new Map([...matches, ...results].map((tool) => [tool.id ?? tool.toolId, tool])).values()];
+      const byId = new Map(catalog.map(tool => [tool.id, tool]));
+      const suggested = results.map(tool => byId.get(tool.id ?? tool.toolId)).filter(Boolean);
+      matches = [...new Set(desks ? [...suggested, ...matches] : [...matches, ...suggested])];
     }
     renderCatalog();
   } catch (failure) {

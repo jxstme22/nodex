@@ -65,13 +65,13 @@ test('REST serves the console and runs a source-linked agent follow-up', { timeo
   const catalog = await (await fetch(`${baseUrl}/v1/tools`)).json();
   // V1 lists Playbooks only: no data tools, no research or rankings pages.
   assert.equal(catalog.counts.tools, 0);
-  assert.equal(catalog.counts.playbooks, 15);
+  assert.equal(catalog.counts.playbooks, 28);
   assert.match(landing, new RegExp(`Explore ${catalog.counts.playbooks} Playbooks`));
   assert.match(landing, new RegExp(`See ${catalog.counts.playbooks} Playbooks`));
   assert.doesNotMatch(landing, /href="\/(?:tools|rankings)"/);
-  // The five power-ups group all 15 Playbooks, in order, and no claim that NodeX sells raw data.
+  // The eight groups group all 28 Playbooks, in order, and no claim that NodeX sells raw data.
   const groups = [...landing.matchAll(/<h3 class="fh-t">([^<]+)<\/h3>\s*<span class="mono-label">0\d<\/span>/g)].map((match) => match[1]);
-  assert.deepEqual(groups, ['Check a token', 'Before a trade', 'Before it signs', 'Read the market', 'Wallets and yield']);
+  assert.deepEqual(groups, ['Trenching', 'Meteora LP', 'Follow a wallet', 'Check a token', 'Before a trade', 'Before it signs', 'Read the market', 'Wallets and yield']);
   const listed = [...landing.matchAll(/<ul class="pu-pbs"[\s\S]*?<\/ul>/g)].flatMap(([list]) => [...list.matchAll(/href="\/playbooks\?tool=([^"]+)"/g)].map((match) => match[1]));
   assert.deepEqual(listed.sort(), catalog.tools.filter(({ kind }) => kind === 'playbook').map(({ id }) => id).sort());
   assert.doesNotMatch(landing, /data tools|raw data from one source|research skills/i);

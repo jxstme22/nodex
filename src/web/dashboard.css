@@ -255,7 +255,7 @@
 .dash-dialog::backdrop { background: rgb(25 28 34 / 48%); }
 .dash-dialog .frame-heading .button { min-height: 38px; }
 .dash-dialog-body { padding: clamp(13px, 2vw, 20px); }
-.dash-dialog-body > :is(ol, ul) { margin: 8px 0 14px; padding-left: 24px; }
+:is(.dash-dialog-body, .dash-receipt-data) > :is(ol, ul) { margin: 8px 0 14px; padding-left: 24px; }
 .dash-dialog h3 { margin-top: 16px; font-size: 16px; letter-spacing: -.02em; }
 .dash-dialog summary { cursor: pointer; min-height: 40px; padding-block: 8px; }
 .payment-dialog {
@@ -366,6 +366,11 @@
 .dash-budget-form progress { width: 100%; accent-color: var(--positive); }
 .dash-history-controls { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
 .dash-receipt-card { display: block; width: 100%; border: 0; }
+.dash-receipt-card + .dash-receipt-data { margin-block-start: 16px; }
+.dash-research .dash-muted { font-size: 13px; }
+@media (max-width: 540px) {
+  .dash-research .button { width: 100%; }
+}
 .dash-run-table .dash-table th, .dash-run-table .dash-table td { padding-block: 14px; vertical-align: middle; }
 .dash-run-table .dash-table tbody tr:hover { background: var(--panel-alt); }
 .dash-run-name { font-weight: 590; text-underline-offset: 3px; }

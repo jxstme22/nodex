@@ -1,9 +1,12 @@
-import { McpServer, WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/server';
+import { createMcpHandler, isLegacyRequest, McpServer, readRequestBody, WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/server';
 import * as z from 'zod/v4';
 import packageInfo from '../package.json' with { type: 'json' };
 import { AppError, asErrorResponse } from './errors.mjs';
 import { MCP_APPS_SERVER_CAPABILITIES, PLAYBOOK_PRESENTATION, registerRunCard, RUN_CARD_TOOL_META } from './mcp-apps.mjs';
 import { IDEMPOTENCY_KEY_PATTERN } from './platform-client.mjs';
+import { registerSkills } from './mcp-skills.mjs';
+import { registerResearch } from './mcp-research.mjs';
+import { registerEvents } from './mcp-events.mjs';
 
 const TOOL_ARGUMENTS = z.record(z.string(), z.unknown());
 const TOOL_ID = z.string().min(1).max(128);
@@ -75,11 +78,12 @@ function buildServer({ authorization, catalog = 'skills', billing, listTools, in
       playbookId: TOOL_ID, arguments: TOOL_ARGUMENTS,
       maxCostMicros: z.number().int().nonnegative().optional(),
       idempotencyKey: z.string().regex(IDEMPOTENCY_KEY_PATTERN).optional(),
+      expectedMode: z.enum(['test', 'live']).optional(),
     }),
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     _meta: RUN_CARD_TOOL_META,
-  }, ({ playbookId, arguments: args, maxCostMicros, idempotencyKey }) => callTool(async () => {
-    const { run, replayed } = await billing.runPlaybook(authorization, idempotencyKey, { toolId: playbookId, arguments: args, maxCostMicros });
+  }, ({ playbookId, arguments: args, maxCostMicros, idempotencyKey, expectedMode }) => callTool(async () => {
+    const { run, replayed } = await billing.runPlaybook(authorization, idempotencyKey, { toolId: playbookId, arguments: args, maxCostMicros, expectedMode });
     return { run, replayed };
   }, ({ run }) => run.status === 'failed' || run.status === 'abandoned'));
 
@@ -104,8 +108,8 @@ function buildServer({ authorization, catalog = 'skills', billing, listTools, in
   server.registerTool('guard_action', {
     title: 'Check an action before your agent takes it',
     description: (!full
-      ? 'Agent Guard in one call: before signing a Solana transaction, sending SOL or a token, or placing a swap, NodeX runs the matching preflight and returns verdict allow, review, or deny with reasons, the evidence, and a signed receipt. NodeX only checks: it never signs or sends anything. On review, show the user the reasons and ask before acting. Never act on deny. Test keys run free on recorded data.'
-      : 'Agent Guard in one call: before signing a Solana transaction, sending SOL or a token, or placing a swap, NodeX runs the matching preflight and returns verdict allow, review, or deny with reasons, the evidence, and a signed receipt. With an agent key, the action is also valued in USD and checked against the key\'s daily limit and approval threshold. On review NodeX opens an approval request for a person: tell the user, then check it with get_approval (or call guard_action again with the same idempotency key) and act only once it is approved. Never act on deny. This debits the prepaid balance (price shown by inspect_tool for pb.solana.guard); test keys run free on recorded data.') + ' ' + PLAYBOOK_PRESENTATION,
+      ? 'Agent Guard in one call: before signing a Solana transaction, sending SOL or a token, or placing a swap, NodeX runs the matching preflight and returns verdict allow, review, or deny with reasons, the evidence, and a signed receipt. NodeX only checks: it never signs or sends anything. On review, show the user the reasons and ask before acting. Never act on deny.'
+      : 'Agent Guard in one call: before signing a Solana transaction, sending SOL or a token, or placing a swap, NodeX runs the matching preflight and returns verdict allow, review, or deny with reasons, the evidence, and a signed receipt. With an agent key, the action is also valued in USD and checked against the key\'s daily limit and approval threshold. On review NodeX opens an approval request for a person: tell the user, then check it with get_approval (or call guard_action again with the same idempotency key) and act only once it is approved. Never act on deny. This debits the prepaid balance (price shown by inspect_tool for pb.solana.guard).') + ' ' + PLAYBOOK_PRESENTATION,
     inputSchema: z.object({
       action: z.enum(['sign', 'transfer', 'swap']),
       transaction: z.string().max(1700).optional(),
@@ -182,11 +186,46 @@ export async function handleMcpHttp(webRequest, dependencies) {
     });
   }
 
+  // The modern SDK validates the per-request capability envelope and MCP
+  // headers. Keep the existing 2025 transport and its tool catalog intact.
+  const limits = { maxRequestBodySize: REQUEST_BODY_LIMIT };
+  const playbooks = dependencies.catalog === 'playbooks';
+  // The SDK consumes inputResponses before custom handlers see them. Keep
+  // the bounded JSON for that shape check, classification and dispatch.
+  let parsedBody;
+  if (playbooks) {
+    const body = await readRequestBody(webRequest.clone(), REQUEST_BODY_LIMIT);
+    if (!body.tooLarge) {
+      try { parsedBody = JSON.parse(body.text); } catch { /* SDK returns the protocol parse error. */ }
+    }
+  }
+  if (playbooks && !await isLegacyRequest(webRequest, parsedBody, limits)) {
+    // SDK 2.4's header table covers core and Tasks, but omits Events.
+    if (dependencies.eventFeed && parsedBody?.method === 'events/poll' &&
+        webRequest.headers.get('mcp-name') !== parsedBody.params?.name) {
+      return Response.json({jsonrpc:'2.0',id:parsedBody.id ?? null,
+        error:{code:-32020,message:'Mcp-Name must match the event name.'}},
+        {status:400,headers:{'cache-control':'no-store'}});
+    }
+    let adjust;
+    const handler = createMcpHandler(() => {
+      const modern = buildServer(dependencies);
+      registerSkills(modern, { listResources:true });
+      if (dependencies.researchTasks) adjust = registerResearch(modern, dependencies, parsedBody);
+      if (dependencies.eventFeed) registerEvents(modern, dependencies);
+      return modern;
+    }, { ...limits, legacy:'reject', maxSubscriptions:0 });
+    let response = await handler.fetch(webRequest, { parsedBody });
+    if (adjust) response = await adjust(response);
+    response.headers.set('cache-control', 'no-store');
+    return response;
+  }
   const server = buildServer(dependencies);
+  if (playbooks) registerSkills(server);
   const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true, maxRequestBodySize: REQUEST_BODY_LIMIT });
   try {
     await server.connect(transport);
-    const response = await transport.handleRequest(webRequest);
+    const response = await transport.handleRequest(webRequest, { parsedBody });
     response.headers.set('cache-control', 'no-store');
     return response;
   } finally {

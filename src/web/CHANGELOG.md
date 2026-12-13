@@ -1,6 +1,17 @@
 # NodeX changelog
 
+## December 13, 2026 · Live API keys
+
+Create a NodeX API key under **API keys** in the dashboard, or sign in from a supported MCP client. Playbooks use live data and are free during the beta. If your agent was connected with a test key, reconnect it with a live key.
+
 What changed for people and agents using NodeX, and what is still in development.
+
+## December 13, 2026 — NodeX V1
+
+- **28 free Playbooks.** Research tokens, pools and wallets with live data and signed receipts. Sign in and create a live API key to run a Playbook.
+- **Interactive cards.** Continue from a result in Trenching Terminal or Meteora LP Workbench. The light cards have clearer figures and a simpler Details and sources control. Existing card links still work.
+- **Skills and wallet research.** Supported MCP clients can load six guides and follow wallet comparisons as they finish.
+- **Pool alerts.** Follow Launch Triage for newly created shortlisted pools, or watch for a drop in reported liquidity on a specific pool. The liquidity alert defaults to 20% and supports a custom threshold. Scheduled watches can supply new reports. Client support determines how alerts are delivered.
 
 ## December 11, 2026 — Free Playbooks beta live
 

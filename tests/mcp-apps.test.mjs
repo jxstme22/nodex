@@ -35,8 +35,8 @@ function assertCardResources(capabilities, tools, resources, read, cardTools) {
   const listed = resources.find(({ uri }) => uri === RUN_CARD_URI);
   assert.ok(listed, 'the card is listed');
   assert.equal(listed.mimeType, MCP_APP_MIME_TYPE);
-  assert.equal(RUN_CARD_URI, 'ui://nodex/run-card-v16.html');
-  for (const version of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]) {
+  assert.equal(RUN_CARD_URI, 'ui://nodex/v1/run-card.html');
+  for (let version = 1; version <= 20; version++) {
     assert.ok(resources.some(({ uri }) => uri === `ui://nodex/run-card-v${version}.html`), 'older clients can read their cached link');
   }
   const [content] = read.contents;
@@ -129,6 +129,11 @@ test('HTTP MCP lists and serves the run card and links run tools to it', async (
   const { resources } = await rpc('resources/list', {});
   const read = await rpc('resources/read', { uri: RUN_CARD_URI });
   assertCardResources(init.capabilities, tools, resources, read, CARD_TOOLS_HTTP);
+  const cachedUri = 'ui://nodex/run-card-v18.html';
+  const { contents: [cached] } = await rpc('resources/read', { uri: cachedUri });
+  assert.equal(cached.uri, cachedUri);
+  assert.equal(cached.mimeType, MCP_APP_MIME_TYPE);
+  assert.equal(cached.text, RUN_CARD_HTML, 'pre-upgrade clients can still open the widget');
 });
 
 test('stdio MCP lists and serves the run card and links execute_tool to it', { timeout: 10_000 }, async (t) => {
@@ -159,11 +164,11 @@ test('stdio MCP lists and serves the run card and links execute_tool to it', { t
 test('all Playbooks run in the sandbox and return their own MCP Apps cards', { timeout: 20_000 }, async (t) => {
   const directory = await mkdtemp(join(tmpdir(), 'nodex-mcp-apps-'));
   const path = join(directory, 'gateway.sqlite');
-  const store = new GatewayStore(path);
+  const store = new GatewayStore(path, { allowTestKeys: true });
   const { session } = store.createRegisteredAccount({ name: 'Desk', email: 'apps@example.test', passwordHash: 'fixture-only', monthlyLimit: 100 });
   const key = store.createIntegrationKey(session.id, { label: 'apps test', mode: 'test' });
   t.after(async () => { store.close(); await rm(directory, { recursive: true, force: true }); });
-  const child = spawn(process.execPath, ['src/server.mjs'], {
+  const child = spawn(process.execPath, ['src/server.mjs', '--local-test-fixtures'], {
     cwd, stdio: ['ignore', 'pipe', 'inherit'],
     env: {
       ...process.env, HOST: '127.0.0.1', PORT: '0', CRYPTONODE_GATEWAY_DB: path, CRYPTONODE_CATALOG: 'playbooks',
@@ -288,6 +293,19 @@ test('all Playbooks run in the sandbox and return their own MCP Apps cards', { t
   assert.equal(cardModel({ structuredContent: partial }).grade.label, 'No data');
 
   const cardSections = new Map([
+    ['pb.solana.check_call', 'Candidate pools'],
+    ['pb.solana.second_wave', 'Buying activity'],
+    ['pb.solana.still_in', 'Observed token balances'],
+    ['pb.solana.price_exit', 'Estimated proceeds'],
+    ['pb.solana.replay_trade', 'Trade history'],
+    ['pb.solana.fee_pools', 'Recent pool activity'],
+    ['pb.solana.compare_ranges', 'Range outcomes in SOL'],
+    ['pb.solana.lp_session', 'Position history'],
+    ['pb.solana.reset_or_wait', 'Position outcomes in SOL'],
+    ['pb.solana.fees_vs_hold', 'LP compared with holding'],
+    ['pb.solana.keep_up', 'Timing comparison'],
+    ['pb.solana.trade_or_lp', 'Outcomes in SOL'],
+    ['pb.solana.what_changed', 'Measured fields'],
     ['pb.solana.pre_trade_check', 'Route'],
     ['pb.solana.launch_triage', 'Shortlisted pools'],
     ['pb.solana.price_sanity', 'Price comparison'],
@@ -319,6 +337,17 @@ test('all Playbooks run in the sandbox and return their own MCP Apps cards', { t
     assert.equal(result.structuredContent.run.mode, 'test');
     assert.deepEqual(result.content, [{ type: 'text', text: JSON.stringify(result.structuredContent) }]);
     const model = cardModel(result);
+    if (toolId === 'pb.solana.launch_triage') {
+      // Older receipts and the sandbox have no five-minute observations.
+      assert.ok(!model.view.sections.some(s=>s.title === 'Last 5 minutes'));
+      const recent = structuredClone(result.structuredContent);
+      const pools = recent.run.result.data.summary.shortlist;
+      pools[0].activity = {volume5mUsd:123, traders5m:0, volumePace:2};
+      const section = cardModel({structuredContent:recent}).view.sections.find(s=>s.title === 'Last 5 minutes');
+      assert.deepEqual(section.columns, ['Pool', 'Volume', 'Traders', 'Pace']);
+      assert.deepEqual(section.entries[0].slice(2), ['0','2×']);
+      assert.equal(section.entries.length,pools.length);
+    }
     const expected = cardSections.get(toolId);
     assert.ok(model.view?.headline, toolId + ' leads with an explanation');
     assert.ok(model.view?.sections.some(({ title }) => title === expected), toolId + ' renders ' + expected);

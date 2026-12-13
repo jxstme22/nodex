@@ -15,7 +15,7 @@ const cwd = fileURLToPath(new URL('../', import.meta.url));
 test('REST: a test agent key asks Guard, a person approves, and anyone can verify the approval', { timeout: 20_000 }, async (t) => {
   const directory = await mkdtemp(join(tmpdir(), 'nodex-agent-http-'));
   const path = join(directory, 'gateway.sqlite');
-  const store = new GatewayStore(path);
+  const store = new GatewayStore(path, { allowTestKeys: true });
   const { session } = store.createRegisteredAccount({ name: 'Desk', email: 'desk@example.test', passwordHash: 'fixture-only', monthlyLimit: 100 });
   const workspace = session.id;
   const ops = store.createIntegrationKey(workspace, { label: 'ops' });
@@ -23,7 +23,7 @@ test('REST: a test agent key asks Guard, a person approves, and anyone can verif
     label: 'demo agent', kind: 'agent', mode: 'test', dailyActionLimitMicros: 100_000_000, approvalAboveMicros: 50_000_000,
   });
   t.after(async () => { store.close(); await rm(directory, { recursive: true, force: true }); });
-  const child = spawn(process.execPath, ['src/server.mjs'], {
+  const child = spawn(process.execPath, ['src/server.mjs', '--local-test-fixtures'], {
     cwd, stdio: ['ignore', 'pipe', 'inherit'],
     env: {
       ...process.env, HOST: '127.0.0.1', PORT: '0', CRYPTONODE_GATEWAY_DB: path, CRYPTONODE_CATALOG: 'compatibility',

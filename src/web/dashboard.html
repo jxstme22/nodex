@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/dashboard.css">
   <link rel="stylesheet" href="/agent-setup.css">
   <link rel="stylesheet" href="/tool-catalog.css">
-  <script type="module" src="/dashboard.js?v=2026-12-12-session"></script>
+  <script type="module" src="/dashboard.js?v=2026-12-12-desks"></script>
 </head>
 <body class="dashboard-body">
   <a class="skip-link" id="skip-dashboard" href="#dashboard-main">Skip to dashboard</a>
@@ -514,7 +514,6 @@
           <label><input type="radio" name="key-kind" value="secret" checked><span><strong>Secret key</strong><small>Full access, for your own scripts and servers.</small></span></label>
           <label><input type="radio" name="key-kind" value="agent"><span><strong>Agent key</strong><small>Runs Playbooks and Agent Guard only. Cannot change settings.</small></span></label>
         </fieldset>
-        <label class="dash-switch" for="key-test"><input id="key-test" type="checkbox"><span>Test key: free runs on recorded data, never touches live providers</span></label>
         <div id="agent-limits" class="dash-agent-limits" hidden>
           <label for="key-daily">Daily action limit (USD)<input id="key-daily" type="text" inputmode="decimal" maxlength="24" placeholder="100.00"></label>
           <label for="key-approval">Ask a person above (USD)<input id="key-approval" type="text" inputmode="decimal" maxlength="24" placeholder="25.00"></label>
@@ -544,7 +543,6 @@
           <label><input type="radio" name="oauth-kind" value="agent" checked><span><strong>An agent key</strong><small>Runs Playbooks and Agent Guard. Cannot change settings.</small></span></label>
           <label><input type="radio" name="oauth-kind" value="secret"><span><strong>A secret key</strong><small>Full access to your workspace, including its settings.</small></span></label>
         </fieldset>
-        <label class="dash-switch" for="oauth-test"><input id="oauth-test" type="checkbox"><span>Test key: free runs on recorded data</span></label>
         <div id="oauth-limits" class="dash-agent-limits">
           <label for="oauth-daily">Daily action limit (USD)<input id="oauth-daily" type="text" inputmode="decimal" maxlength="24" value="25.00"></label>
           <label for="oauth-approval">Ask a person above (USD)<input id="oauth-approval" type="text" inputmode="decimal" maxlength="24" value="10.00"></label>

@@ -1,4 +1,8 @@
 const iconPaths = {
+  trenching: 'M3 18h18 M4 14l4-6 4 5 5-9 3 6',
+  meteora: 'M4 5v14 M9 9v10 M14 4v15 M19 11v8 M2 19h20',
+  decisions: 'M4 5h6v5H4z M14 14h6v5h-6z M10 7h7v4 M7 10v6h4',
+  guard: 'M12 3l8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6z M8 11l3 3 5-5',
   playbooks: 'M9 6h11 M9 12h11 M9 18h11 M3.5 6l1.5 1.5L7.5 5 M3.5 12l1.5 1.5L7.5 11 M3.5 18l1.5 1.5L7.5 17',
   all: 'M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z',
   search: 'M16 16l4 4 M17.5 11a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0Z',
@@ -68,7 +72,7 @@ export function toolNotes(tool, catalog = []) {
       : `Tool · one source: ${sources.join(' + ')}`;
   notes.push(element('p', 'catalog-note catalog-note-kind', kind));
   if (tool.requiresWorkspaceKey?.includes('coingecko')) {
-    notes.push(element('p', 'catalog-note', 'Live runs use your own CoinGecko key. Add it under Controls in the dashboard. Test keys run it free on recorded data.'));
+    notes.push(element('p', 'catalog-note', 'Live runs use your own CoinGecko key. Add it under Controls in the dashboard.'));
   }
   const nameOf = (id) => catalog.find((entry) => (entry.id ?? entry.toolId) === id)?.name ?? id;
   if (tool.supersededBy) {
@@ -114,14 +118,23 @@ export function bindToolPreview() {
   };
 }
 
+// Use the server's desk order on both the public shelf and the signed-in catalog.
+// Retain the full catalog entries when search results carry only discovery metadata.
+export function forPlaybookShelf(tools, desks) {
+  if (!desks?.length) return tools;
+  const order = new Map(desks.map(({id}, i) => [id, i]));
+  return tools.map(tool => ({ ...tool, category: tool.desk }))
+    .sort((a, b) => (order.get(a.desk) ?? desks.length) - (order.get(b.desk) ?? desks.length));
+}
+
 export function matchesCatalogTool(tool, search) {
-  const words = [tool.id ?? tool.toolId, tool.name, tool.description, ...(tool.tags ?? []), tool.provider, ...(tool.sourceProviders ?? [])]
+  const words = [tool.id ?? tool.toolId, tool.name, tool.description, tool.desk ?? '', ...(tool.tags ?? []), tool.provider, ...(tool.sourceProviders ?? [])]
     .join(' ').toLowerCase();
   return search.trim().toLowerCase().split(/\s+/).every((term) => words.includes(term));
 }
 
-export function renderToolFilters(container, categories, tools, selectedCategory, onSelect) {
-  const availableCategories = [{ id: '', name: 'All skills' }, ...categories];
+export function renderToolFilters(container, categories, tools, selectedCategory, onSelect, allLabel = 'All skills') {
+  const availableCategories = [{ id: '', name: allLabel }, ...categories];
   let rail = container.querySelector('.tool-catalog-filter-list');
   let select = container.querySelector('.tool-catalog-select');
   if (!rail || rail.childElementCount !== availableCategories.length || availableCategories.some(({ id }, index) => rail.children[index]?.dataset.category !== id)) {

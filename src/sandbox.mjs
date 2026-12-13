@@ -1,3 +1,9 @@
+import { OFFERED_TOOLS } from './registry.mjs';
+import { RESEARCH_IDS } from './playbook-desks.mjs';
+import { trenchSandbox } from './playbooks/trench-sandbox.mjs';
+import { walletTapeSandbox } from './playbooks/wallet-tape-sandbox.mjs';
+import { withDlmmSandbox } from './playbooks/dlmm-sandbox.mjs';
+import { lpHistorySandbox } from './playbooks/lp-history-sandbox.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { CoinGeckoClient } from './coingecko-client.mjs';
@@ -74,7 +80,7 @@ const DEMO_TRANSACTION = demoTransaction();
 
 // What an integration can name in test mode. Anything else answers "not found", like a real empty result.
 export const SANDBOX_WORLD = Object.freeze({
-  note: 'Test keys run against this recorded world. Runs are free and never touch the network.',
+  note: 'Test keys use recorded and simulated examples. Runs are free and never touch the network.',
   nativeBitcoinExample: { toolId: 'pb.solana.market_outlook', arguments: { coinId: 'bitcoin' } },
   coinMarketExample: { toolId: 'pb.solana.market_outlook', arguments: { coinId: 'dogecoin' } },
   jupTimeframeExample: { toolId: 'pb.solana.market_outlook', arguments: { coinId: 'jupiter-exchange-solana', timeframe: '15m' } },
@@ -86,6 +92,7 @@ export const SANDBOX_WORLD = Object.freeze({
     { address: RUG_AUTHORITY, label: 'The scam token deployer' },
   ],
   playbookExamples: [
+    ...OFFERED_TOOLS.filter(tool => RESEARCH_IDS.includes(tool.id)).map(tool => ({ toolId: tool.id, arguments: tool.examples[0] })),
     { toolId: 'pb.solana.token_safety', arguments: { tokenAddress: BONK } },
     { toolId: 'pb.solana.pre_trade_check', arguments: { inputMint: SOL, outputMint: BONK, amount: '1000000000' } },
     { toolId: 'pb.solana.launch_triage', arguments: { maxAgeHours: 24, minLiquidityUsd: 1000 } },
@@ -507,5 +514,6 @@ export function createSandbox() {
     },
     raydium: { configured: true, getPoolsByMint: (mint, options) => raw.raydium.getPoolsByMint(mint, options) },
   };
-  return { world: SANDBOX_WORLD, clientForRun: () => client };
+  const extended = withDlmmSandbox(lpHistorySandbox(walletTapeSandbox(trenchSandbox(client))));
+  return { world: SANDBOX_WORLD, clientForRun: () => extended };
 }

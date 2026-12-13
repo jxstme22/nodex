@@ -2,6 +2,7 @@ import { AppError } from '../errors.mjs';
 import { boundedInteger, validateTokenAddress } from '../validation.mjs';
 
 export const POOL_MEGAFILTER_SORT = 'h24_tx_count_desc';
+export const POOL_MEGAFILTER_SORTS = Object.freeze([POOL_MEGAFILTER_SORT, 'm5_trending', 'reserve_in_usd_desc', 'pool_created_at_desc']);
 const DEX_ID_PATTERN = '^[a-z0-9][a-z0-9_-]{0,63}$';
 const DEX_ID = new RegExp(DEX_ID_PATTERN);
 

@@ -113,6 +113,9 @@ test('playbooks are registered as quotable tools with their own catalog category
     'pb.solana.price_sanity', 'pb.solana.peg_health', 'pb.solana.yield_check', 'pb.solana.pool_move_explain',
     'pb.solana.transfer_preflight', 'pb.solana.tx_preflight', 'pb.solana.exit_check', 'pb.solana.wallet_health',
     'pb.solana.lst_health', 'pb.solana.token_safety_batch', 'pb.solana.guard', 'pb.solana.market_outlook',
+    'pb.solana.check_call', 'pb.solana.second_wave', 'pb.solana.still_in', 'pb.solana.price_exit', 'pb.solana.replay_trade',
+    'pb.solana.fee_pools', 'pb.solana.compare_ranges', 'pb.solana.lp_session', 'pb.solana.reset_or_wait', 'pb.solana.fees_vs_hold',
+    'pb.solana.keep_up', 'pb.solana.trade_or_lp', 'pb.solana.what_changed',
   ]);
   assert.ok(playbooks.every((playbook) => playbook.class === 'playbook' && playbook.sourceProviders.length >= 2));
   assert.ok(TOOL_DEFINITIONS.filter(({ kind }) => kind !== 'playbook').every(({ kind }) => kind === 'tool'));
@@ -292,13 +295,16 @@ test('REST lists playbooks with the shared output contract', { timeout: 5000 }, 
     'pb.solana.price_sanity', 'pb.solana.peg_health', 'pb.solana.yield_check', 'pb.solana.pool_move_explain',
     'pb.solana.transfer_preflight', 'pb.solana.tx_preflight', 'pb.solana.exit_check', 'pb.solana.wallet_health',
     'pb.solana.lst_health', 'pb.solana.token_safety_batch', 'pb.solana.guard', 'pb.solana.market_outlook',
+    'pb.solana.check_call', 'pb.solana.second_wave', 'pb.solana.still_in', 'pb.solana.price_exit', 'pb.solana.replay_trade',
+    'pb.solana.fee_pools', 'pb.solana.compare_ranges', 'pb.solana.lp_session', 'pb.solana.reset_or_wait', 'pb.solana.fees_vs_hold',
+    'pb.solana.keep_up', 'pb.solana.trade_or_lp', 'pb.solana.what_changed',
   ].map((id) => [id, 'playbook', 'playbooks']));
   assert.equal(body.contract.revision, 2);
   assert.ok(body.contract.schema.properties.checks);
   const catalog = await (await fetch(`${baseUrl}/v1/tools`)).json();
   assert.equal(catalog.categories[0].id, 'playbooks');
   const onlyPlaybooks = await (await fetch(`${baseUrl}/v1/tools?kind=playbook`)).json();
-  assert.ok(onlyPlaybooks.tools.length === 15 && onlyPlaybooks.tools.every(({ kind, class: type }) => kind === 'playbook' && type === 'playbook'));
+  assert.ok(onlyPlaybooks.tools.length === 28 && onlyPlaybooks.tools.every(({ kind, class: type }) => kind === 'playbook' && type === 'playbook'));
   const onlyTools = await (await fetch(`${baseUrl}/v1/tools?kind=tool`)).json();
   assert.equal(onlyTools.tools.length, catalog.counts.tools + catalog.counts.superseded);
   assert.ok(onlyTools.tools.every(({ kind, class: type }) => kind === 'tool' && ['source', 'computed'].includes(type)));
@@ -468,4 +474,55 @@ test('token safety reports cross-source checks for authorities, liquidity, and h
   const disagree = await tokenSafety.prepare({ tokenAddress: TOKEN })(fakeClient({ jupiterToken: { ...JUPITER_BONK, audit: { ...JUPITER_BONK.audit, freezeAuthorityDisabled: false } } }));
   assert.equal(disagree.data.checks.find(({ field }) => field === 'freezeAuthority').agree, false);
   assert.equal(data.playbook.revision, 2);
+});
+
+test('trenching picks across the source page before enrichment and keeps each risk grade', async () => {
+  assert.equal(discoverTools('trenching').playbooks[0].toolId, launchTriage.id);
+  assert.throws(() => launchTriage.prepare({ focus:'constructor' }), { code:'INVALID_ARGUMENT' });
+  assert.throws(() => prepareTool('cg.onchain.pool_megafilter',{sort:'bad'}), { code:'INVALID_ARGUMENT' });
+  const first = pool('PooLRisky11111111111111111111111111111111111', { ageHours:0.25 });
+  const second = pool('PooLCLean11111111111111111111111111111111111', { ageHours:3, reserve:'60000' });
+  first.attributes.transactions.h24.buys = 3000;
+  first.attributes.volume_usd = {m5:'500',h1:'501'};
+  second.attributes.transactions.m5 = { buys:42, sells:7, buyers:8, sellers:5, unique_traders:11 };
+  second.attributes.price_change_percentage.m5 = '-1.2';
+  second.attributes.volume_usd = {m5:'200',h1:'1300'};
+  for (const [focus,sort,expected] of [
+    ['pace','m5_trending',second], ['traders5m','m5_trending',second], ['volume5m','m5_trending',first],
+    ['liquidity','reserve_in_usd_desc',first], ['newest','pool_created_at_desc',first],
+  ]) {
+    const client=fakeClient({ megafilter:[first,second], mints:{[TOKEN]:{mintAuthority:AUTH}} });
+    const get=client.get;
+    let order;
+    client.get = (path,query) => {
+      if (path.endsWith('/megafilter')) order=query.sort;
+      return get(path,query);
+    };
+    const {data} = await launchTriage.prepare({focus,limit:1})(client);
+    assert.equal(order,sort);
+    assert.equal(data.subject.policy.focus,focus);
+    assert.equal(data.subject.policy.sort,sort);
+    assert.equal(data.summary.scannedPoolCount,2);
+    assert.equal(client.calls.length,3);
+    const [p]=data.summary.shortlist;
+    assert.equal(p.poolAddress,expected.attributes.address);
+    assert.equal(p.createdAt,expected.attributes.pool_created_at);
+    assert.equal(p.riskLevel,'high');
+    if (expected===second) {
+      assert.deepEqual(p.activity,{volume5mUsd:200,volume1hUsd:1300,volumePace:2,priceChange5mPct:-1.2,
+        buys5m:42,sells5m:7,buyers5m:8,sellers5m:5,traders5m:11});
+    } else {
+      assert.equal(p.activity.volumePace,null);
+      assert.equal(p.activity.traders5m,null);
+    }
+  }
+});
+
+test('trenching never infers pace from missing, negative or overlapping zero baselines',async()=>{
+  for (const [m5,h1,expected] of [[0,100,0],[100,100,null],[200,100,null],[null,100,null],[-1,100,null],['',10,null]]) {
+    const p=pool('PooLRisky11111111111111111111111111111111111',{ageHours:2});
+    p.attributes.volume_usd={m5,h1};
+    const {data}=await launchTriage.prepare({focus:'pace'})(fakeClient({megafilter:[p]}));
+    assert.equal(data.summary.shortlist[0].activity.volumePace,expected);
+  }
 });

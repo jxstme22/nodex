@@ -220,3 +220,78 @@ test('jupiter client decodes a recorded live quote whose route omits fee fields'
   assert.equal(data.priceImpactPct, 0);
   assert.deepEqual([data.route[0].label, data.route[0].feeAmount, data.route[0].percent], ['Hadron', null, 100]);
 });
+
+test('workspace quotes and prices share the operator request budget and each attempt is metered once', async () => {
+  const times = [], attempts = [];
+  const jupiter = new JupiterClient({
+    apiKey:'fixture', requestsPerSecond:10,
+    fetchImpl: async url => {
+      times.push(performance.now());
+      return Response.json(url.pathname.endsWith('/quote') ? jupiterBody() : {});
+    },
+  });
+  const gateway = createGateway({
+    client:{jupiter}, access:{jupiter:{enabled:true,configured:true}},
+    store:{
+      reserveCall(row) { attempts.push(row); return row; },
+      finishCall(row,{status}) { row.status=status; },
+    },
+  });
+  const quote = { inputMint:SOL, outputMint:USDC, amount:'100000000', slippageBps:50 };
+  await Promise.all([
+    gateway.clientForRun('a','1').jupiter.getQuote(quote,{toolId:'sale'}),
+    gateway.clientForRun('b','2').jupiter.getPrices([SOL],{toolId:'price'}),
+    gateway.clientForRun('a','1').jupiter.getQuote(quote,{toolId:'sale'}),
+  ]);
+  assert.deepEqual(attempts.map(a=>[a.runId,a.operation,a.status]),[
+    ['1','sale','success'],['2','price','success'],['1','sale','success'],
+  ]);
+  assert.equal(times.length,3);
+  assert.ok(times.at(-1)-times[0]>=190);
+});
+
+test('Jupiter cooldown rejects queued calls before quota reservation and does not invent a missing route',async()=>{
+  let calls=0, reservations=0;
+  const jupiter = new JupiterClient({
+    apiKey:'fixture', requestsPerSecond:1, timeoutMs:2500,
+    fetchImpl: async () => {
+      calls++;
+      return new Response('{}',{status:429,headers:{'Retry-After':'60'}});
+    },
+  });
+  const gateway=createGateway({
+    client:{jupiter}, access:{jupiter:{enabled:true,configured:true}},
+    store:{ reserveCall(){ reservations++; }, finishCall(){} },
+  });
+  const client=gateway.clientForRun('a','1').jupiter;
+  const results=await Promise.allSettled([
+    client.getQuote({inputMint:SOL,outputMint:USDC,amount:'100000000',slippageBps:50}),
+    client.getToken(SOL), client.getLendTokens(), client.getPrices([SOL]),
+  ]);
+  assert.equal(calls,1);
+  assert.equal(reservations,1);
+  for(const result of results)assert.equal(result.reason.code,'JUPITER_RATE_LIMITED');
+});
+
+test('direct local Jupiter calls also share the cooldown without a workspace gateway',async()=>{
+  let calls=0;
+  const direct=new JupiterClient({
+    apiKey:'fixture',requestsPerSecond:1,
+    fetchImpl:async()=>{calls++;return new Response('{}',{status:429,headers:{'Retry-After':'30'}});},
+  });
+  await assert.rejects(direct.getPrices([SOL]),{code:'JUPITER_RATE_LIMITED'});
+  await assert.rejects(direct.getQuote({inputMint:SOL,outputMint:USDC,amount:'100000000',slippageBps:50}),{code:'JUPITER_RATE_LIMITED'});
+  assert.equal(calls,1);
+});
+
+test('unknown Jupiter error codes cannot echo a key or provider body', async () => {
+  const client = new JupiterClient({
+    apiKey:'private-fixture',
+    fetchImpl: async()=>Response.json({errorCode:'private-fixture'},{status:401}),
+  });
+  await assert.rejects(client.getQuote({inputMint:SOL,outputMint:USDC,amount:'100000000',slippageBps:50}),error=>{
+    assert.equal(error.code,'JUPITER_AUTH_ERROR');
+    assert.doesNotMatch(JSON.stringify(error)+error.message,/private-fixture/);
+    return true;
+  });
+});

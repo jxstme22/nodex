@@ -1,6 +1,6 @@
 import { AppError } from '../errors.mjs';
 import { POOL_FILTER_SCHEMA } from '../tools/pool-policy.mjs';
-import { prepareSolanaPoolScout, runSolanaPoolScout, SCOUT_MAX_CANDIDATES } from '../workflows/solana-pool-scout.mjs';
+import { POOL_FOCUS, prepareSolanaPoolScout, runSolanaPoolScout, SCOUT_MAX_CANDIDATES } from '../workflows/solana-pool-scout.mjs';
 import { compareValues, ensureKeys, playbookResult, readFormat, riskLevel, signal, sortSignals, FORMAT_SCHEMA } from './contract.mjs';
 import { TOKEN_SAFETY_THRESHOLDS } from './token-safety.mjs';
 
@@ -68,8 +68,8 @@ export const LAUNCH_TRIAGE = {
   kind: 'playbook',
   playbookVersion: 1,
   name: 'Launch Triage',
-  description: 'Screen recent Solana pools, check each base token’s on-chain authorities and holder concentration, and return a shortlist ranked by risk level, then activity.',
-  tags: ['playbook', 'solana', 'launch', 'new', 'pools', 'triage', 'screen', 'scout', 'memecoin', 'pump', 'shortlist', 'new tokens'],
+  description: 'Find new Solana pools by trading activity, volume pace, liquidity or age. Check token permissions and holder concentration. The default screen ranks risk first.',
+  tags: ['playbook', 'solana', 'launch', 'new', 'pools', 'triage', 'screen', 'scout', 'memecoin', 'pump', 'shortlist', 'new tokens', 'trenching', 'discovery'],
   provider: 'cryptonode',
   sourceProviders: ['coingecko', 'solana'],
   requiredSourceProviders: ['coingecko'],
@@ -78,6 +78,7 @@ export const LAUNCH_TRIAGE = {
   required: [],
   input: {
     ...Object.fromEntries(FILTERS.map((name) => [name, 'optional pool filter'])),
+    focus: 'optional selection order within the first page: traders5m, volume5m, pace, liquidity or newest',
     limit: `integer 1–${SCOUT_MAX_CANDIDATES} (optional, default ${SCOUT_MAX_CANDIDATES})`, format: 'compact (default) or full',
   },
   examples: [{ maxAgeHours: 24, minLiquidityUsd: 25000, limit: 5 }],
@@ -85,6 +86,7 @@ export const LAUNCH_TRIAGE = {
     type: 'object',
     properties: {
       ...POOL_FILTER_SCHEMA,
+      focus: { type: 'string', enum: Object.keys(POOL_FOCUS) },
       limit: { type: 'integer', minimum: 1, maximum: SCOUT_MAX_CANDIDATES, default: SCOUT_MAX_CANDIDATES },
       format: FORMAT_SCHEMA,
     },
@@ -93,28 +95,33 @@ export const LAUNCH_TRIAGE = {
   composes: ['cg.onchain.pool_megafilter', 'cg.onchain.token_info', 'solana.rpc.mint'],
   estimateProviderCalls: ({ limit = SCOUT_MAX_CANDIDATES } = {}) => 1 + 2 * limit,
   prepare(input = {}) {
-    ensureKeys(input, [...FILTERS, 'limit', 'format']);
-    const { format, ...filters } = input;
+    ensureKeys(input, [...FILTERS, 'limit', 'format', 'focus']);
+    const { format, focus, ...filters } = input;
+    if (focus !== undefined && (typeof focus !== 'string' || !Object.hasOwn(POOL_FOCUS, focus))) {
+      throw new AppError('Unknown pool focus.', { code: 'INVALID_ARGUMENT', status: 400 });
+    }
     const scout = prepareSolanaPoolScout({ ...filters, enrich: true });
     const output = readFormat(format);
     return async (client) => {
-      const report = await runSolanaPoolScout(scout, client);
+      const report = await runSolanaPoolScout(scout, client, { withActivity: true, focus });
       const tokens = [...new Set(report.candidates.flatMap((candidate) => candidate.baseToken ? [candidate.baseToken.address] : []))];
       const mints = new Map(await Promise.all(tokens.map(async (address) => [address, await readMint(address, client)])));
-      const shortlist = report.candidates.map((candidate) => {
+      const screened = report.candidates.map((candidate) => {
         const mint = candidate.baseToken ? mints.get(candidate.baseToken.address) : null;
         const signals = assessCandidate(candidate, mint);
         return {
           poolAddress: candidate.address, name: candidate.name, dex: candidate.dex,
           baseToken: candidate.baseToken, quoteToken: candidate.quoteToken,
-          ageHours: candidate.ageHours, liquidityUsd: candidate.liquidityUsd, volume24hUsd: candidate.volume24hUsd,
+          ageHours: candidate.ageHours, createdAt: candidate.createdAt, liquidityUsd: candidate.liquidityUsd, volume24hUsd: candidate.volume24hUsd,
           transactions24h: candidate.transactions24h,
+          ...(candidate.activity && { activity: candidate.activity }),
           riskLevel: riskLevel(signals),
           signals: output === 'full' ? signals : signals.filter(({ severity }) => ['critical', 'warning', 'unknown'].includes(severity)),
         };
-      }).sort((a, b) => RISK_ORDER.indexOf(a.riskLevel) - RISK_ORDER.indexOf(b.riskLevel)
-        || (b.transactions24h ?? -1) - (a.transactions24h ?? -1) || b.liquidityUsd - a.liquidityUsd)
-        .map((entry, index) => ({ rank: index + 1, ...entry }));
+      });
+      if (!focus) screened.sort((a, b) => RISK_ORDER.indexOf(a.riskLevel) - RISK_ORDER.indexOf(b.riskLevel)
+        || (b.transactions24h ?? -1) - (a.transactions24h ?? -1) || b.liquidityUsd - a.liquidityUsd);
+      const shortlist = screened.map((entry, index) => ({ rank: index + 1, ...entry }));
       // On-chain authority versus CoinGecko's report for each shortlisted base token.
       const state = (value) => (value === 'yes' ? 'active' : value === 'no' ? 'revoked' : null);
       const checks = report.candidates.flatMap((candidate) => {
@@ -147,7 +154,10 @@ export const LAUNCH_TRIAGE = {
         coverage,
         caveats: [
           ...report.caveats,
-          'Ranking puts lower risk levels first, then more 24-hour transactions. It is a screening order, not a recommendation.',
+          'Volume pace compares the last 5 minutes with the average 5-minute volume in the preceding 55 minutes. An incomplete hour or missing baseline has no ratio.',
+          'A new pool can trade an older token. Address counts cannot establish unique people or organic demand.',
+          focus ? `Ranked by ${focus} within the sampled page, missing values last. High-risk pools can rank first.`
+            : 'Ranking puts lower risk levels first, then more 24-hour transactions. It is a screening order, not a recommendation.',
           'Signals for each pool describe its base token. Rug-check the token with the Token Safety Check before trading.',
         ],
         details: { candidates: report.candidates },

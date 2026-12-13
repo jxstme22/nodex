@@ -197,7 +197,7 @@ export function createAgentsView({ accountApi, copyText, getEpoch, onChange = ()
       ? `Saved ${when.format(new Date(key.updatedAt))}. Live runs that read CoinGecko use this key, and your CoinGecko plan limits apply.`
       : managed.coingecko
         ? 'Live runs use NodeX’s CoinGecko access, so you do not need a key. Add one only to use your own CoinGecko plan instead.'
-        : 'Add your CoinGecko API key to run CoinGecko skills live. Test keys run them free on recorded data.';
+        : 'Add your CoinGecko API key to run CoinGecko skills live.';
     $('provider-key-label').textContent = key ? 'Replace the key' : 'CoinGecko API key';
     $('provider-key-submit').textContent = key ? 'Replace key' : 'Save key';
     $('provider-key-remove').hidden = !key;

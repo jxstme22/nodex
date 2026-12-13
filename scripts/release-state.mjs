@@ -60,6 +60,11 @@ export function assertQuiescent(gateway, profile, now = new Date().toISOString()
   try {
     const running = db.prepare("SELECT COUNT(*) AS count FROM gateway_paid_runs WHERE status = 'running'").get().count;
     assert.equal(running, 0, 'A run still has an active reservation. Let it settle or recover it before release.');
+    // An MCP task can be between Playbook runs, with no active reservation.
+    if (hasTable(db, 'gateway_mcp_tasks')) {
+      const { count: tasks } = db.prepare("SELECT COUNT(*) AS count FROM gateway_mcp_tasks WHERE status = 'working' AND expires_ms > ?").get(Date.parse(now));
+      assert.equal(tasks, 0, 'MCP tasks are still working. Let them finish or expire before release.');
+    }
     if (profile === 'playbooks') {
       const { count: quotes } = db.prepare(`
         SELECT COUNT(*) AS count FROM gateway_quotes AS q

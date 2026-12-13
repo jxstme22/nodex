@@ -5,7 +5,8 @@ import { CATALOG_MODE, RETIRED_TOOL_IDS, getToolDefinition, isOffered, notOffere
 import { persistRunAttestation } from './attestations.mjs';
 import { evaluatePolicy, getPolicy, guardDecision } from './policies.mjs';
 import { DEFAULT_GUARD_RULES, GUARD_ID } from './playbooks/guard.mjs';
-import { recordSnapshot } from './run-history.mjs';
+import { recordSnapshot, latestObservation } from './run-history.mjs';
+import { RECHECK_ID } from './playbooks/recheck.mjs';
 import { requireScope, runScope } from './key-scopes.mjs';
 import { SANDBOX_PRICING_VERSION } from './gateway-store.mjs';
 import { LOW_BALANCE_MICROS } from './webhooks.mjs';
@@ -101,6 +102,12 @@ export function parseRateCard(raw) {
 export function createPayPerUse({ store, gateway, rateCard, attestor = null, sandbox = null, agentControls = null, emit = () => {}, onError = () => {} }) {
   const accessFor = (keyId) => gateway.accessFor?.(keyId) ?? gateway.access;
 
+  function validateRecheckPrice(input) {
+    if (rateCard.prices.get(input.playbookId) !== 0) {
+      throw invalid('Only free, priced research Playbooks can be repeated.');
+    }
+  }
+
   function requireAccess({ providers, mode }, definition, access) {
     if (definition.requiredCapability && !gateway.capabilities?.[definition.requiredCapability]) {
       throw new AppError('The service required by this tool is unavailable.', { code: 'TOOL_CAPABILITY_UNAVAILABLE', status: 503 });
@@ -114,7 +121,7 @@ export function createPayPerUse({ store, gateway, rateCard, attestor = null, san
     // NodeX does not resell CoinGecko data: when the operator's key is not licensed for it, a live run
     // that needs CoinGecko uses the workspace's own key.
     if (!allowed && gateway.providerKeys && providers.includes('coingecko') && !enabled(access.coingecko)) {
-      throw new AppError('Add your CoinGecko API key in the dashboard to run this live. Test keys run it free on recorded data.', {
+      throw new AppError('Add your CoinGecko API key in the dashboard to run this live.', {
         code: 'COINGECKO_KEY_REQUIRED', status: 409,
       });
     }
@@ -191,6 +198,10 @@ export function createPayPerUse({ store, gateway, rateCard, attestor = null, san
       throw invalid('NodeX returns the compact Playbook answer. Omit format or set it to compact.');
     }
     const prepared = prepareTool(toolId, input);
+    if (toolId === RECHECK_ID) {
+      if (credential) requireScope(credential, 'runs:read');
+      validateRecheckPrice(input);
+    }
     const { definition, maxProviderCalls, requirements } = prepared;
     const livePrice = rateCard.prices.get(toolId);
     if (livePrice === undefined) throw new AppError('This tool has no managed price.', { code: 'TOOL_NOT_PRICED', status: 404 });
@@ -230,7 +241,11 @@ export function createPayPerUse({ store, gateway, rateCard, attestor = null, san
     const quoted = getToolDefinition(quote.toolId);
     if (quoted && !isOffered(quoted)) throw notOfferedError(quoted);
     const sandboxed = quote.pricingVersion === SANDBOX_PRICING_VERSION;
+    if (sandboxed && !sandbox) {
+      throw new AppError('Create a new quote with a live NodeX API key.', { code: 'TEST_KEYS_DISABLED', status: 409 });
+    }
     const isGuard = quote.toolId === GUARD_ID;
+    if (quote.toolId === RECHECK_ID && credential) requireScope(credential, 'runs:read');
     if (credential) {
       requireScope(credential, runScope(quoted, GUARD_ID));
       if (credential.mode === 'test' && !sandboxed) {
@@ -245,12 +260,15 @@ export function createPayPerUse({ store, gateway, rateCard, attestor = null, san
       keyId, quoteId, inputHash, idempotencyKey, authorization,
       guardPrincipal: isGuard ? guardPrincipal(credential) : null,
       beforeReserve(currentQuote) {
+        // A settled retry still returns its original receipt if pricing has since changed.
+        if (currentQuote.toolId === RECHECK_ID) validateRecheckPrice(input);
         if (authorization === undefined) {
           assertWorkspaceActive(store, keyId);
           if (credential?.integrationKeyId) {
             const active = store.getScheduledCredential(keyId, credential.integrationKeyId);
             if (!active) throw new AppError('The watch’s API key is inactive.', { code: 'INVALID_GATEWAY_KEY', status: 401 });
             requireScope(active, runScope(quoted, GUARD_ID));
+            if (quote.toolId === RECHECK_ID) requireScope(active, 'runs:read');
           }
         }
         if (CATALOG_MODE !== 'playbooks' || rateCard.prices.get(currentQuote.toolId) !== 0) return;
@@ -275,11 +293,15 @@ export function createPayPerUse({ store, gateway, rateCard, attestor = null, san
       const { definition, requirements, run } = prepared;
       if (sandboxed) requireSandbox(definition);
       else requireAccess(requirements, definition, access);
-      result = await run(sandboxed ? sandbox.clientForRun(keyId, reservation.id) : gateway.clientForRun(keyId, reservation.id, access));
+      const client = sandboxed ? sandbox.clientForRun(keyId, reservation.id) : gateway.clientForRun(keyId, reservation.id, access);
+      result = await run(quote.toolId === RECHECK_ID
+        ? { ...client, previousObservation: subject => latestObservation(store, keyId, sandboxed, subject) }
+        : client);
       if (sandboxed && result && typeof result === 'object') result = { ...result, sandbox: true };
       outcome = resultOutcome(result);
       if (definition.kind === 'playbook') {
         const toolIds = [quote.toolId, result?.data?.guard?.delegate?.id].filter(Boolean);
+        if (quote.toolId === RECHECK_ID) toolIds.push(result.data.subject.playbookId);
         const policy = evaluatePolicy(getPolicy(store, keyId), toolIds, result);
         if (policy) result = { ...result, policy };
         if (isGuard) {
@@ -365,8 +387,12 @@ export function createPayPerUse({ store, gateway, rateCard, attestor = null, san
 
     // A Playbook in one call: quote, then run at the quoted price. A retry with the same idempotency key returns the
     // first run. Without a key each call is a new run. Agent Guard keeps its own route because it returns a decision.
-    runPlaybook(authorization, idempotencyKey, { toolId, arguments: args, maxCostMicros } = {}) {
+    runPlaybook(authorization, idempotencyKey, { toolId, arguments: args, maxCostMicros, expectedMode } = {}) {
       const credential = store.authenticateCredential(authorization);
+      // A host may reopen a saved widget with a different key. Never switch its data mode.
+      if (expectedMode !== undefined && expectedMode !== (credential.mode ?? 'live')) {
+        throw new AppError('This Playbook needs a key in the same mode as the original run.', { code: 'MODE_MISMATCH', status: 409 });
+      }
       const definition = getToolDefinition(toolId);
       if (!definition) throw new AppError('Playbook not found. Call list_playbooks for the IDs.', { code: 'UNKNOWN_TOOL', status: 404 });
       if (definition.kind !== 'playbook') {

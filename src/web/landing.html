@@ -31,7 +31,7 @@
         <div class="hero-body">
           <div class="hero-card">
             <h1 id="hero-title">Power up your agent</h1>
-            <p>Give your AI assistant {{playbook-count}} crypto Playbooks to research markets, check tokens, review your wallet and spot risks before you sign.</p>
+            <p>Give your AI assistant {{playbook-count}} crypto Playbooks to find new pools, research tokens, track markets and spot risks before you sign.</p>
             <div class="hero-actions">
               <a class="button" href="/playbooks">Explore {{playbook-count}} Playbooks</a>
               <a class="replay-link" href="/investigate">Try the demo</a>
@@ -73,7 +73,7 @@
           <div class="sec-h" data-r>
             <h2 id="flow-title">Ask a question. Get a clear answer.</h2>
             <div class="sec-side">
-              <p>You don’t need to read charts or blockchain data. Your AI assistant asks NodeX, NodeX checks several sources, and you get the answer in plain words. Each ready-made check is called a Playbook.</p>
+              <p>Ask your assistant to find a new market, explain a price move or check your wallet. Each research task it can run for you is called a Playbook.</p>
               <a class="sec-link" href="/playbooks">Explore {{playbook-count}} Playbooks</a>
             </div>
           </div>
@@ -94,14 +94,14 @@
           <li class="step framed">
             <span class="step-n">03</span>
             <span class="stk"><span class="nd nd-mk"><img src="/brand/coingecko.png" alt="" width="28" height="28"></span><span class="nd nd-mk"><img src="/brand/solana.svg" alt="" width="28" height="28"></span><span class="nd nd-mk"><img src="/brand/jupiter.svg" alt="" width="20" height="20"></span></span>
-            <h3>NodeX checks</h3>
-            <p>It asks two or more data sources the same thing and compares their answers.</p>
+            <h3>NodeX investigates</h3>
+            <p>For a new token, your agent can find where it trades, see who controls it and test a sale.</p>
           </li>
           <li class="step framed">
             <span class="step-n">04</span>
             <span class="nd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2v-17Z"/><path d="M9 8.5h6M9 12h6"/></svg></span>
             <h3>You get the answer</h3>
-            <p>A simple card with the risk, the reasons, and which sources agreed, plus a signed receipt.</p>
+            <p>See the findings, what’s missing and where the numbers came from. Every run has a signed receipt.</p>
           </li>
         </ol>
         <div class="run framed" data-r>
@@ -181,16 +181,17 @@
         <div class="sec-top">
           <p class="sec-idx" data-r><span class="sec-n">02</span><span>What you can ask</span><span class="sec-meta">{{playbook-count}} Playbooks</span></p>
           <div class="sec-h" data-r>
-            <h2 id="powerups-title">Five kinds of questions.</h2>
+            <h2 id="powerups-title">What do you want to know?</h2>
             <div class="sec-side">
-              <p>A Playbook is a check your agent can run for you. Each one compares at least two sources. Your agent can combine checks to answer a bigger question.</p>
+              <p>Follow a tip, see which wallets are still holding, or find out whether your pool earned more than keeping your coins.</p>
               <a class="sec-link" href="/login">Get started</a>
             </div>
           </div>
         </div>
         <ol class="pu-grid">
+          <!-- research-groups -->
           <li class="feat framed" data-r>
-            <div class="frame-heading"><h3 class="fh-t">Check a token</h3><span class="mono-label">01</span></div>
+            <div class="frame-heading"><h3 class="fh-t">Check a token</h3><span class="mono-label">04</span></div>
             <div class="feat-in">
               <p class="pu-lead">Is this coin safe to buy?</p>
               <p>Can someone create more of it or freeze yours? Do a few wallets own most of it? Is there enough trading money to sell it later?</p>
@@ -202,7 +203,7 @@
             </div>
           </li>
           <li class="feat framed" data-r>
-            <div class="frame-heading"><h3 class="fh-t">Before a trade</h3><span class="mono-label">02</span></div>
+            <div class="frame-heading"><h3 class="fh-t">Before a trade</h3><span class="mono-label">05</span></div>
             <div class="feat-in">
               <p class="pu-lead">Is the price fair, and can I sell later?</p>
               <p>Compares the price you’re offered with market prices, and shows what selling your amount would cost.</p>
@@ -214,7 +215,7 @@
             </div>
           </li>
           <li class="feat framed" data-r>
-            <div class="frame-heading"><h3 class="fh-t">Before it signs</h3><span class="mono-label">03</span></div>
+            <div class="frame-heading"><h3 class="fh-t">Before it signs</h3><span class="mono-label">06</span></div>
             <div class="feat-in">
               <p class="pu-lead">Should my assistant go ahead?</p>
               <p>Agent Guard checks a swap, transfer, or transaction first and answers allow, review, or deny, with the reasons.</p>
@@ -226,7 +227,7 @@
             </div>
           </li>
           <li class="feat framed" data-r>
-            <div class="frame-heading"><h3 class="fh-t">Read the market</h3><span class="mono-label">04</span></div>
+            <div class="frame-heading"><h3 class="fh-t">Read the market</h3><span class="mono-label">07</span></div>
             <div class="feat-in">
               <p class="pu-lead">Why did the price move?</p>
               <p>The trend and key price levels on a chart, what moved a trading pool, and whether a stablecoin still holds $1.</p>
@@ -238,7 +239,7 @@
             </div>
           </li>
           <li class="feat framed" data-r>
-            <div class="frame-heading"><h3 class="fh-t">Wallets and yield</h3><span class="mono-label">05</span></div>
+            <div class="frame-heading"><h3 class="fh-t">Wallets and yield</h3><span class="mono-label">08</span></div>
             <div class="feat-in">
               <p class="pu-lead">Is my wallet safe, and is that interest real?</p>
               <p>Apps you’ve allowed to move your tokens, whether staked-SOL coins are fully backed, and whether lending interest can be withdrawn.</p>
@@ -258,6 +259,7 @@
           </div>
           <div class="case-actions">
             <a class="button button-dark" href="/investigate">Replay the investigation</a>
+            <a class="sec-link" href="/investigate?live=1&amp;mode=trench">Find new pools</a>
             <a class="sec-link" href="/investigate?live=1">Run a fresh check</a>
           </div>
         </article>
@@ -269,9 +271,9 @@
         <div class="sec-top">
           <p class="sec-idx" data-r><span class="sec-n">03</span><span>Why several sources</span><span class="sec-meta">4 sources</span></p>
           <div class="sec-h" data-r>
-            <h2 id="bento-title">Checked against each other.</h2>
+            <h2 id="bento-title">Where the answers come from.</h2>
             <div class="sec-side">
-              <p>Any one website can be wrong or out of date. NodeX compares its sources, shows where they agree, and tells you where they don’t.</p>
+              <p>A busy market can still be hard to sell in. Your agent can look at recent trades, check the funds in a pool and ask for a quote at your size.</p>
               <a class="sec-link" href="/playbooks">See {{playbook-count}} Playbooks</a>
             </div>
           </div>
@@ -318,7 +320,7 @@
               <div class="tile-in">
                 <div class="bc">
                   <h3>Real sources, named on every answer.</h3>
-                  <p>CoinGecko for prices, Solana for the blockchain’s own records, and Jupiter and Raydium, where Solana coins are traded. Every answer says where its data came from.</p>
+                  <p>CoinGecko finds new pools and counts active traders. Solana records who can create or freeze tokens. Jupiter quotes a sale. Raydium shows how much money sits in its pools and how much is locked.</p>
                 </div>
                 <div class="marks">
                   <span class="m" title="CoinGecko"><img src="/brand/coingecko.png" alt="CoinGecko" width="44" height="44"></span>
@@ -361,9 +363,9 @@
           </div>
         </div>
         <div class="verdicts framed" data-r>
-          <div class="frame-heading"><p class="fh-t">Four recorded test runs</p><span class="mono-label">Free with a test key</span></div>
+          <div class="frame-heading"><p class="fh-t">Four recorded examples</p><span class="mono-label">Demo</span></div>
           <table class="vt" role="table">
-            <caption class="visually-hidden">Agent Guard answers for four actions, run with a test key</caption>
+            <caption class="visually-hidden">Recorded Agent Guard answers for four actions</caption>
             <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Action</th><th scope="col" role="columnheader">Check used</th><th scope="col" role="columnheader">Answer</th><th scope="col" role="columnheader">Why</th></tr></thead>
             <tbody role="rowgroup">
               <tr role="row"><th scope="row" role="rowheader">Send 20 USDC to a wallet</th><td role="cell" class="vt-check">Transfer Preflight</td><td role="cell"><span class="grade">Allow</span></td><td role="cell" class="vt-why">No warning signs.</td></tr>
@@ -377,15 +379,15 @@
           <article class="feat framed" data-r>
             <div class="frame-heading"><h3 class="fh-t">Works with your assistant</h3><span class="mono-label">Setup</span></div>
             <div class="feat-in">
-              <div class="scopes" aria-label="Main NodeX MCP tools"><span><i>1</i><b>list_playbooks</b></span><span><i>2</i><b>run_playbook</b></span><span><i>3</i><b>guard_action</b></span><span><i>4</i><b>get_run_receipt</b></span><span><i>5</i><b>get_test_world</b></span></div>
+              <div class="scopes" aria-label="Main NodeX MCP tools"><span><i>1</i><b>list_playbooks</b></span><span><i>2</i><b>run_playbook</b></span><span><i>3</i><b>guard_action</b></span><span><i>4</i><b>get_run_receipt</b></span></div>
               <p>Connect NodeX to Claude, Codex or another compatible assistant. Ask questions in the chat you already use.</p>
             </div>
           </article>
           <article class="feat framed" data-r>
-            <div class="frame-heading"><h3 class="fh-t">Try it free</h3><span class="mono-label">$0 per run</span></div>
+            <div class="frame-heading"><h3 class="fh-t">Live data</h3><span class="mono-label">API key</span></div>
             <div class="feat-in">
-              <div class="route lift"><span class="nd nd-dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 18l-5-9V3"/><path d="M7.5 15h9"/></svg></span><span class="ln"><b></b></span><span class="nd nd-mk"><img src="/brand/nodex.svg" alt="" width="28" height="28"></span><span class="ln late"><b></b></span><span class="nd price">$0</span></div>
-              <p>Test keys use recorded practice data, so you can try every Playbook before anything touches live markets.</p>
+              <div class="route lift"><span class="nd nd-dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="16" cy="8" r="4"/><path d="m13 11-8 8v-4l2-2h3"/></svg></span><span class="ln"><b></b></span><span class="nd nd-mk"><img src="/brand/nodex.svg" alt="" width="28" height="28"></span><span class="ln late"><b></b></span><span class="nd price">{{price-from}}</span></div>
+              <p>Create a NodeX API key in your dashboard to run checks on live data.</p>
             </div>
           </article>
           <article class="feat framed" data-r>
@@ -442,7 +444,6 @@
             <p>NodeX gives information, not financial advice. It never holds your money or signs anything. You and your assistant decide what to do.</p>
             <p>{{pricing-note}}</p>
             <p>Data comes from CoinGecko, Solana RPC, Jupiter, and Raydium, shown as returned. NodeX can’t guarantee third-party data. {{coingecko-key-copy}}</p>
-            <p>Test keys are free and limited to a set number of runs a day.</p>
           </div>
           <div class="foot-legal">
             <p>© 2026 NodeX</p>

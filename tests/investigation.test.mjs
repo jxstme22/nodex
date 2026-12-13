@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { defaults, ids, classify, compareSize, recorded, investigate, liveRunner } from '../src/web/investigation-agent.js';
+import { scoutPools, inspectPool, defaults, ids, classify, compareSize, recorded, investigate, liveRunner } from '../src/web/investigation-agent.js';
 import { sample } from '../src/web/investigation-sample.js';
 
 test('recorded investigation stops at two mints and one activity check, and reprices both sizes',async()=>{
@@ -79,4 +79,33 @@ test('zero-cap live runner checks identity, receipt, mode and freshness',async()
   valid=true;generatedAt='2020-01-01';await assert.rejects(execute(),/too old/);
   mint='other';await assert.rejects(execute(),/inputs/);
   mode='test';await assert.rejects(execute(),/simulated/);
+});
+
+test('pool discovery runs one screen, inspects only the chosen pool and separates unavailable evidence', async()=>{
+  const calls=[];
+  const input={maxAgeHours:6,minLiquidityUsd:10000,minVolume24hUsd:0,focus:'newest',dexId:'raydium'};
+  const pool={poolAddress:'pool',baseToken:{address:'base'}};
+  const run=async(id,args)=>{
+    calls.push([id,args]);
+    if(id===ids.discover) return {status:'partial',summary:{shortlist:[pool]}};
+    if(id===ids.activity) return {summary:{pool:{baseTokenAddress:'base'}}};
+    if(id===ids.exit) throw Error('missing receipt');
+    return {summary:{authorities:{mint:'active'}}};
+  };
+  const scan=await scoutPools(input,run);
+  assert.deepEqual(calls,[[ids.discover,{...input,limit:5}]]);
+  await assert.rejects(inspectPool(scan,'other',1000,run),/known token/);
+  await assert.rejects(inspectPool(scan,'pool',0,run),/size/);
+  const row=await inspectPool(scan,'pool',1000,run);
+  assert.equal(row.exit,null);
+  assert.equal(row.safety.summary.authorities.mint,'active');
+  assert.deepEqual(calls.slice(1),[[ids.safety,{tokenAddress:'base'}],[ids.activity,{poolAddress:'pool',lookbackHours:1}],
+    [ids.exit,{tokenAddress:'base',exitTo:'USDC',sizeUsd:1000}]]);
+  await assert.rejects(inspectPool(scan,'pool',1000,async()=>({summary:{pool:{baseTokenAddress:'other'}}})),/disagree/);
+  pool.createdAt=new Date().toISOString();
+  calls.length=0;
+  const fresh=await inspectPool(scan,'pool',1000,run);
+  assert.equal(fresh.activity,undefined);
+  assert.deepEqual(calls.map(([id])=>id),[ids.safety,ids.exit]);
+  await assert.rejects(scoutPools(input,async()=>({status:'failed'})),/unavailable/);
 });

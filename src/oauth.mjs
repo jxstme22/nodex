@@ -204,8 +204,10 @@ export function createOAuth({ store, now = () => store.now() }) {
         SELECT id, client_id AS clientId, redirect_uri AS redirectUri, code_challenge AS codeChallenge, state FROM gateway_oauth_requests WHERE id = ? AND expires_at > ?
       `).get(id, now().toISOString());
       if (!request) throw new AppError('This sign-in request expired. Start again from your MCP client.', { code: 'OAUTH_REQUEST_NOT_FOUND', status: 404 });
-      db.prepare('DELETE FROM gateway_oauth_requests WHERE id = ?').run(id);
       if (input.decision === 'deny') {
+        if (!db.prepare('DELETE FROM gateway_oauth_requests WHERE id = ?').run(id).changes) {
+          throw new AppError('This sign-in request expired. Start again from your MCP client.', { code: 'OAUTH_REQUEST_NOT_FOUND', status: 404 });
+        }
         return { redirect: withParams(request.redirectUri, { error: 'access_denied', error_description: 'The person declined the connection.', state: request.state }) };
       }
       const grant = {
@@ -214,6 +216,9 @@ export function createOAuth({ store, now = () => store.now() }) {
       };
       // Validate the key settings now, so a bad choice fails on the consent screen instead of at the token endpoint.
       store.validateIntegrationKeySettings(grant);
+      if (!db.prepare('DELETE FROM gateway_oauth_requests WHERE id = ?').run(id).changes) {
+        throw new AppError('This sign-in request expired. Start again from your MCP client.', { code: 'OAUTH_REQUEST_NOT_FOUND', status: 404 });
+      }
       const code = randomBytes(32).toString('base64url');
       db.prepare(`
         INSERT INTO gateway_oauth_codes (code_hash, client_id, key_id, redirect_uri, code_challenge, grant_json, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -241,10 +246,13 @@ export function createOAuth({ store, now = () => store.now() }) {
         throw oauthError('invalid_grant', 'client_id or redirect_uri does not match the authorization.');
       }
       if (sha256(verifier) !== row.codeChallenge) throw oauthError('invalid_grant', 'code_verifier does not match the code challenge.');
+      const grant = JSON.parse(row.grantJson);
+      if (!store.supportsKeyMode(grant.mode ?? 'live')) {
+        throw oauthError('invalid_grant', 'Start a new connection to authorize a live key.');
+      }
       const claimed = db.prepare('UPDATE gateway_oauth_codes SET used_at = ? WHERE code_hash = ? AND used_at IS NULL').run(at.toISOString(), row.codeHash);
       if (claimed.changes !== 1) throw oauthError('invalid_grant', 'The code was already used.');
       const client = getClient(row.clientId);
-      const grant = JSON.parse(row.grantJson);
       const key = store.createIntegrationKey(row.keyId, {
         label: `${client?.name ?? 'MCP client'} (MCP)`, expiresInDays: OAUTH_LIMITS.keyDays, oauthClientId: row.clientId,
         kind: grant.kind, mode: grant.mode,

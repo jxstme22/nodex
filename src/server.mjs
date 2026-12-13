@@ -32,6 +32,7 @@ import { RaydiumClient } from './raydium-client.mjs';
 import { createGateway } from './gateway.mjs';
 import { createPayPerUse, parseRateCard } from './pay-per-use.mjs';
 import { CATALOG_CATEGORIES, catalogCategory, usageRankings } from './catalog.mjs';
+import { DESKS, deskFor, researchGroups } from './playbook-desks.mjs';
 import { buildPlaybookSkill, PLAYBOOK_CONTRACT } from './playbooks/index.mjs';
 import { createCustomerAccount, CUSTOMER_SESSION_COOKIE, CUSTOMER_SESSION_MAX_AGE } from './customer-account.mjs';
 import { getCustomerBudgets, setCustomerBudgets } from './customer-controls.mjs';
@@ -44,8 +45,8 @@ const coinGecko = new CoinGeckoClient({
 });
 const client = {
   get: coinGecko.get.bind(coinGecko),
-  solana: new SolanaClient({ rpcUrl: config.solanaRpcUrl }),
-  jupiter: new JupiterClient({ apiKey: config.jupiterApiKey, baseUrl: config.jupiterBaseUrl }),
+  solana: new SolanaClient({ rpcUrl: config.solanaRpcUrl, publicFallback: config.solanaPublicFallback }),
+  jupiter: new JupiterClient({ apiKey: config.jupiterApiKey, baseUrl: config.jupiterBaseUrl, requestsPerSecond: config.jupiterRequestsPerSecond }),
   raydium: new RaydiumClient({ enabled: config.raydiumEnabled }),
 };
 const providerAccess = {
@@ -65,6 +66,8 @@ let watches = null;
 let webhooks = null;
 let agentControls = null;
 let sandbox = null;
+let researchTasks = null;
+let eventFeed = null;
 let oauth = null;
 let privyBrowserModule;
 const poolWatchStore = CATALOG_MODE === 'compatibility' && config.poolWatchDb
@@ -87,6 +90,12 @@ if (config.signupCreditMicros && (!config.privyAppId || !config.rateCardJson)) {
   throw new Error('Signup credit requires Privy and prepaid billing.');
 }
 const rateCard = config.rateCardJson ? parseRateCard(config.rateCardJson) : null;
+// Repository harnesses start a disposable server on an ephemeral loopback port.
+const localTestFixtures = process.argv.includes('--local-test-fixtures');
+if (localTestFixtures && (!['127.0.0.1', '::1'].includes(config.host) || config.port !== 0 ||
+    config.publicOrigin || config.customerAccounts || config.privyAppId || config.fundingNetwork)) {
+  throw new Error('Local test fixtures require an ephemeral loopback server without public accounts or payments.');
+}
 const paidManagedCoinGecko = rateCard && providerAccess.coingecko.configured && providerAccess.coingecko.enabled
   && OFFERED_TOOLS.some(({ id, supersededBy }) => !supersededBy && rateCard.prices.get(id) > 0);
 if (paidManagedCoinGecko && config.publicOrigin && !config.allowPaidManagedCoinGecko) {
@@ -94,7 +103,9 @@ if (paidManagedCoinGecko && config.publicOrigin && !config.allowPaidManagedCoinG
 }
 if (config.gatewayDb) {
   const { GatewayStore } = await import('./gateway-store.mjs');
-  const store = new GatewayStore(config.gatewayDb, { resultTtlSeconds: config.resultTtlSeconds });
+  const store = new GatewayStore(config.gatewayDb, {
+    resultTtlSeconds: config.resultTtlSeconds, allowTestKeys: localTestFixtures,
+  });
   // Workspace CoinGecko keys belong to customer accounts, which add them from the dashboard.
   if (config.customerAccounts && CATALOG_MODE !== 'compatibility') {
     const { createProviderKeys, loadOrCreateSecret } = await import('./provider-keys.mjs');
@@ -127,12 +138,27 @@ if (config.gatewayDb) {
     // Approvals and agent-key limits are V2. In V1 (the Playbooks catalog) Agent Guard only returns its verdict and
     // card; the agent and its owner decide what to do, and NodeX opens no approval requests.
     if (CATALOG_MODE !== 'playbooks') agentControls = createAgentControls({ store, attestor, emit: webhooks.emit });
-    sandbox = createSandbox();
+    if (localTestFixtures) sandbox = createSandbox();
     if (config.customerAccounts && config.privyAppId) oauth = createOAuth({ store });
     billing = createPayPerUse({
       store, gateway, rateCard, attestor, sandbox, agentControls,
       emit: webhooks.emit, onError: logInternalError,
     });
+  }
+  // Keep expiring earlier reports after a profile or pricing change without
+  // exposing the extension or creating new tables on a non-beta database.
+  const enableResearch = CATALOG_MODE === 'playbooks' && freeRuns();
+  if (enableResearch) {
+    const { createEventFeed } = await import('./mcp-events.mjs');
+    eventFeed = createEventFeed(store, attestor);
+  }
+  if (enableResearch || store.db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='gateway_mcp_tasks'").get()) {
+    const { createMcpTasks } = await import('./mcp-tasks.mjs');
+    const tasks = createMcpTasks({ store });
+    if (enableResearch) researchTasks = tasks;
+    setInterval(() => {
+      try { tasks.purge(); } catch (error) { logInternalError(error); }
+    }, 60_000).unref();
   }
   if (billing) {
     const purge = () => {
@@ -308,6 +334,7 @@ function renderPage(buffer, path, searchParams) {
     : header;
   return buffer.toString('utf8')
     .replace('<!-- site-header -->', markedHeader)
+    .replace('<!-- research-groups -->', () => path === '/' ? researchGroups(getToolDefinition) : '')
     .replaceAll('{{tool-count}}', String(catalogCounts().tools))
     .replaceAll('{{playbook-count}}', String(catalogCounts().playbooks))
     .replaceAll('{{skill-count}}', String(catalogCounts().tools + catalogCounts().playbooks))
@@ -318,8 +345,8 @@ function renderPage(buffer, path, searchParams) {
     .replace('{{landing-start-copy}}', freeRuns()
       ? 'Live Playbook runs are free during the beta. You don’t need a wallet or any crypto to try it.'
       : config.signupCreditMicros === 1_000_000
-        ? 'New accounts get $1 in credit and free test keys. Ask your first question in minutes.'
-        : 'Free test keys run every Playbook on recorded data. Ask your first question in minutes.')
+        ? 'New accounts get $1 in credit. Create a key and ask your first question in minutes.'
+        : 'Create a NodeX key and connect your assistant to ask your first question.')
     .replace('{{workspace-title}}', path === '/login' ? 'Sign in' : 'Dashboard');
 }
 
@@ -345,7 +372,7 @@ function pricingCopy() {
       'pricing-label': 'Beta', 'pricing-heading': 'Free during the beta.',
       'pricing-copy': 'Live Playbook runs cost $0 while NodeX is in beta. Every run is still quoted first and signed after.',
       'price-lead': 'every run', 'price-unit': 'during the beta', 'price-stat-label': 'Price per run', 'price-stat': 'Free',
-      'pricing-note': 'Every run starts with a quote that shows its price. During the beta, live Playbook runs cost $0 and count toward a monthly provider-call allowance for each workspace. Test keys run on recorded data and never call live sources.',
+      'pricing-note': 'Live Playbook runs cost $0 during the beta and count toward your workspace’s monthly provider-call allowance.',
     };
   }
   return {
@@ -474,6 +501,7 @@ function setSessionCookie(response, origin, token = '') {
 
 function describeProvider(tool) {
   tool = { ...tool, category: catalogCategory(tool.id ?? tool.toolId) };
+  if (CATALOG_MODE === 'playbooks' && tool.kind === 'playbook') tool.desk = deskFor(tool.id ?? tool.toolId);
   const providers = tool.sourceProviders ?? [tool.provider];
   // With workspace keys, CoinGecko is ready for any workspace that adds its own key, and the entry says so.
   const ownCoinGecko = Boolean(providerKeys) && providers.includes('coingecko') && !providerAccess.coingecko.enabled;
@@ -556,10 +584,11 @@ function authorizeRequest(request, scope) {
 }
 
 function describeKeyTypes() {
+  const modes = localTestFixtures ? KEY_MODES : ['live'];
   return {
-    kinds: KEY_KINDS, modes: KEY_MODES,
+    kinds: KEY_KINDS, modes,
     scopes: ALL_SCOPES.map((scope) => ({ scope, description: SCOPES[scope] })),
-    grantable: Object.fromEntries(KEY_KINDS.flatMap((kind) => KEY_MODES.map((mode) => [`${mode}:${kind}`, grantableScopes(kind, mode)]))),
+    grantable: Object.fromEntries(KEY_KINDS.flatMap((kind) => modes.map((mode) => [`${mode}:${kind}`, grantableScopes(kind, mode)]))),
   };
 }
 
@@ -695,7 +724,6 @@ function buildLlmsTxt(publicOrigin) {
       ? `- [Playbooks](${publicOrigin}/v1/tools): JSON list with input schemas, sources, and prices.`
       : `- [Skills and Playbooks](${publicOrigin}/v1/tools): JSON catalog with schemas, sources, prices, and whether a skill needs your own CoinGecko key.`,
     `- [Playbook contract](${publicOrigin}/v1/playbooks): the shared result contract and each Playbook's guide.`,
-    `- [Test-key sandbox](${publicOrigin}/v1/sandbox): tokens, wallets, and an example for every Playbook that run free with a test key.`,
     `- [Key types and scopes](${publicOrigin}/v1/keys/types)`,
     ...(v1 ? [] : [`- [Webhook events](${publicOrigin}/v1/webhooks/events)`]),
     `- [Signing keys](${publicOrigin}/.well-known/nodex-attestation.json): verify receipts at POST /v1/attestations/verify${v1 ? '' : ' and approvals at POST /v1/approvals/verify'}.`,
@@ -720,7 +748,7 @@ async function serveMcp(request, response, origin) {
     response.writeHead(204, {
       ...(origin ? { 'access-control-allow-origin': origin, vary: 'Origin' } : {}),
       'access-control-allow-methods': 'GET,POST,DELETE,OPTIONS',
-      'access-control-allow-headers': 'content-type,authorization,mcp-protocol-version',
+      'access-control-allow-headers': 'content-type,authorization,mcp-protocol-version,mcp-method,mcp-name',
     });
     response.end();
     return;
@@ -740,7 +768,7 @@ async function serveMcp(request, response, origin) {
     }
   }
   const headers = new Headers();
-  for (const name of ['accept', 'content-type', 'mcp-protocol-version', 'mcp-session-id', 'last-event-id']) {
+  for (const name of ['accept', 'content-type', 'mcp-protocol-version', 'mcp-method', 'mcp-name', 'mcp-session-id', 'last-event-id']) {
     if (typeof request.headers[name] === 'string') headers.set(name, request.headers[name]);
   }
   const { handleMcpHttp } = await import('./mcp-http.mjs');
@@ -752,6 +780,9 @@ async function serveMcp(request, response, origin) {
     authorization,
     catalog: CATALOG_MODE,
     billing: anonymous ? ANONYMOUS_MCP_BILLING : billing,
+    researchTasks,
+    eventFeed,
+    authorizeResearch: () => anonymous ? keyRequired() : customerStore.authorize(authorization, 'playbooks:run'),
     listTools: () => OFFERED_TOOLS.map(describeProvider),
     inspectTool: (id) => {
       const tool = getToolDefinition(id);
@@ -875,6 +906,9 @@ async function route(request, response) {
         ? '### Agent-key limits and approvals\n\nUse `get_allowance` to read the key’s limits. If Guard returns an approval request, wait for the owner to decide in the dashboard. Call `get_approval` with its ID and proceed only when the matching request is approved.'
         : 'NodeX returns the check. Ask your user before proceeding on a review.')
       : contents;
+    const served = file === 'SKILL.md' || file === 'PLAYBOOK-CARDS.md'
+      ? body.toString('utf8').replace(/<!-- beta-desks -->([\s\S]*?)<!-- end-beta-desks -->/g, CATALOG_MODE === 'playbooks' ? '$1' : '')
+      : body;
     const workspacePage = file === 'dashboard.html';
     // The dashboard and the landing page both show the real run card in a sandboxed frame.
     const showsRunCard = workspacePage || file === 'landing.html';
@@ -887,7 +921,7 @@ async function route(request, response) {
       'content-security-policy': `default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'${privyConnect};${images} media-src 'self';${showsRunCard ? " frame-src 'self';" : ''} base-uri 'none'; frame-ancestors 'none'; form-action 'self'`,
       'x-content-type-options': 'nosniff',
     });
-    response.end(body);
+    response.end(served);
     return;
   }
 
@@ -946,8 +980,9 @@ async function route(request, response) {
     return;
   }
 
-  if (sandbox && request.method === 'GET' && url.pathname === '/v1/sandbox') {
-    sendJson(response, 200, sandbox.world, origin);
+  if (request.method === 'GET' && url.pathname === '/v1/sandbox') {
+    if (sandbox) sendJson(response, 200, sandbox.world, origin);
+    else sendJson(response, 410, { error: { code: 'TEST_KEYS_DISABLED', message: 'Create a live NodeX API key in your dashboard.' } }, origin);
     return;
   }
 
@@ -965,6 +1000,7 @@ async function route(request, response) {
     const tools = OFFERED_TOOLS.filter((tool) => kind === null || tool.kind === kind);
     sendJson(response, 200, {
       categories: CATALOG_CATEGORIES,
+      ...(CATALOG_MODE === 'playbooks' && { desks: DESKS.map(({id,name}) => ({id,name})) }),
       counts: catalogCounts(),
       tools: tools.map(describeProvider),
     }, origin);
@@ -1247,7 +1283,7 @@ async function route(request, response) {
     if (billing && request.method === 'POST' && url.pathname === '/v1/playbooks/run') {
       const body = await readJson(request);
       const result = await billing.runPlaybook(authorization(), request.headers['idempotency-key'], {
-        toolId: body?.playbookId, arguments: body?.arguments, maxCostMicros: body?.maxCostMicros,
+        toolId: body?.playbookId, arguments: body?.arguments, maxCostMicros: body?.maxCostMicros, expectedMode: body?.expectedMode,
       });
       response.setHeader('x-cryptonode-run-id', result.run.id);
       if (result.replayed) response.setHeader('idempotency-replayed', 'true');

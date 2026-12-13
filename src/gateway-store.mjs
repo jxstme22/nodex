@@ -121,13 +121,15 @@ function runRecord(row) {
 export class GatewayStore {
   #sessionAuthorizations = new WeakMap();
   #lastAuthAttemptCleanup = -Infinity;
+  #allowTestKeys;
 
-  constructor(path, { now = () => new Date(), resultTtlSeconds = 0 } = {}) {
+  constructor(path, { now = () => new Date(), resultTtlSeconds = 0, allowTestKeys = false } = {}) {
     if (path !== ':memory:') {
       mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
       closeSync(openSync(path, 'a', 0o600));
     }
     this.now = now;
+    this.#allowTestKeys = allowTestKeys === true;
     this.resultTtlSeconds = resultTtlSeconds;
     this.db = new DatabaseSync(path);
     try {
@@ -377,6 +379,7 @@ export class GatewayStore {
     `).get(hash, nowIso);
     if (integration) {
       const { lastUsedAt, scopesJson, pausedAt, ...credential } = integration;
+      if (!this.supportsKeyMode(credential.mode)) throw invalidKey();
       if (pausedAt) {
         throw new AppError('This API key is paused. Resume it from the dashboard.', { code: 'KEY_PAUSED', status: 403, details: { pausedAt } });
       }
@@ -597,19 +600,22 @@ export class GatewayStore {
     return this.db.prepare(`
       SELECT count(*) AS total FROM gateway_integration_keys
       WHERE key_id = ? AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > ?)
-    `).get(keyId, this.now().toISOString()).total;
+        AND (mode = 'live' OR ?)
+    `).get(keyId, this.now().toISOString(), Number(this.#allowTestKeys)).total;
   }
 
   listIntegrationKeys(keyId) {
     if (!this.isRegisteredAccount(keyId)) throw invalidSession();
     return this.db.prepare(`
-      SELECT ${INTEGRATION_KEY_COLUMNS} FROM gateway_integration_keys WHERE key_id = ?
+      SELECT ${INTEGRATION_KEY_COLUMNS} FROM gateway_integration_keys WHERE key_id = ? AND (mode = 'live' OR ?)
       ORDER BY (revoked_at IS NULL AND (expires_at IS NULL OR expires_at > ?)) DESC, created_at DESC, rowid DESC LIMIT ?
-    `).all(keyId, this.now().toISOString(), MAX_RETAINED_INTEGRATION_KEYS).map(integrationKeyRecord);
+    `).all(keyId, Number(this.#allowTestKeys), this.now().toISOString(), MAX_RETAINED_INTEGRATION_KEYS).map(integrationKeyRecord);
   }
 
   getIntegrationKey(keyId, id) {
-    return integrationKeyRecord(this.db.prepare(`SELECT ${INTEGRATION_KEY_COLUMNS} FROM gateway_integration_keys WHERE key_id = ? AND id = ?`).get(keyId, id));
+    return integrationKeyRecord(this.db.prepare(`
+      SELECT ${INTEGRATION_KEY_COLUMNS} FROM gateway_integration_keys WHERE key_id = ? AND id = ? AND (mode = 'live' OR ?)
+    `).get(keyId, id, Number(this.#allowTestKeys)));
   }
 
   getScheduledCredential(keyId, integrationKeyId) {
@@ -654,8 +660,15 @@ export class GatewayStore {
     });
   }
 
+  supportsKeyMode(mode) {
+    return mode === 'live' || (mode === 'test' && this.#allowTestKeys);
+  }
+
   // Checks a key's type, mode, scopes, and agent limits without creating anything.
   validateIntegrationKeySettings({ kind = 'secret', mode = 'live', scopes, dailyActionLimitMicros, approvalAboveMicros } = {}) {
+    if (mode === 'test' && !this.supportsKeyMode(mode)) {
+      throw new AppError('Create a live NodeX API key for this connection.', { code: 'TEST_KEYS_DISABLED', status: 400 });
+    }
     const grantedScopes = normalizeScopes(scopes, { kind, mode });
     const dailyLimit = checkOptionalMicros(dailyActionLimitMicros, 'dailyActionLimitMicros');
     const approvalAbove = checkOptionalMicros(approvalAboveMicros, 'approvalAboveMicros');
@@ -697,11 +710,11 @@ export class GatewayStore {
         kind, mode, JSON.stringify(grantedScopes), dailyLimit, approvalAbove, oauthClientId);
       this.db.prepare(`
         DELETE FROM gateway_integration_keys WHERE id IN (
-          SELECT id FROM gateway_integration_keys WHERE key_id = ?
+          SELECT id FROM gateway_integration_keys WHERE key_id = ? AND (mode = 'live' OR ?)
           ORDER BY (revoked_at IS NULL AND (expires_at IS NULL OR expires_at > ?)) DESC, created_at DESC, rowid DESC
           LIMIT -1 OFFSET ?
         )
-      `).run(keyId, record.createdAt, MAX_RETAINED_INTEGRATION_KEYS);
+      `).run(keyId, Number(this.#allowTestKeys), record.createdAt, MAX_RETAINED_INTEGRATION_KEYS);
       return { ...this.getIntegrationKey(keyId, record.id), token };
     });
   }

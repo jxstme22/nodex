@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NodeX · Research preview</title>
+<style>
+  *{box-sizing:border-box}
+  body{max-width:760px;margin:26px auto 60px;padding:0 16px;color:#171717;background:#fafafa;font:14px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+  header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+  header{margin:0 2px 22px}header strong{font-size:17px}
+  h1,h2,h3,p,ul,dl{margin:0}h1,h2{font-size:19px;letter-spacing:-.025em}h3{font-size:15px}
+  p,small,dt,ul,header span{color:#616161}small,header span{font-size:13px}
+  a{color:inherit;text-underline-offset:3px}
+  section,article{background:white;border:1px solid #e0e0e0;border-radius:14px;padding:20px;margin-bottom:14px;box-shadow:0 1px 2px #00000005}
+  p{margin:5px 0 14px}section>:last-child,article>:last-child{margin-bottom:0}
+  fieldset{padding:0;margin:0;border:0;min-width:0}
+  .fields{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:10px}
+  label{font-size:13px;font-weight:550}
+  select,button{background:white;border:1px solid #dcdcdc;border-radius:8px;font:inherit;font-size:14px;font-weight:500;color:inherit;padding:8px 12px;min-height:40px;cursor:pointer}
+  select{display:block;width:100%;margin-top:4px}
+  button:hover,select:hover{background:#f5f5f5}button.primary{color:white;background:#191919;border-color:#191919}button.primary:hover{background:#333}
+  button:disabled,select:disabled{opacity:.6;cursor:default}
+  :focus-visible{outline:2px solid #286add;outline-offset:3px}
+  .compare{display:flex;align-items:center;gap:8px;margin:12px 0 16px;font-weight:400}
+  input{accent-color:#171717;margin:0;width:16px;height:16px}
+  .actions{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+  [role=status]{font-size:13px;color:#606060}
+  #state.error{color:#b02828}
+  .tag{font-size:12px;font-weight:550;background:#f3f4f5;border-radius:6px;padding:3px 8px}
+  .tag.complete{background:#edf8f0;color:#16613b}.tag.partial{background:#fff5df;color:#865100}
+  .address,code,pre{font:12px/1.6 ui-monospace,monospace}
+  .address{margin:5px 0 14px}
+  dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px;margin:14px 0}
+  dt{font-size:13px}dd{font-size:18px;font-weight:600;margin:1px 0 0;font-variant-numeric:tabular-nums}
+  ul{padding-left:19px;font-size:13px;margin:8px 0}li+li{margin-top:4px}
+  details,.boundary{border-top:1px solid #ececec;padding-top:12px;margin-top:12px}
+  summary{font-weight:550;cursor:pointer;font-size:13px;list-style:none;display:flex;align-items:center;justify-content:space-between}
+  summary::-webkit-details-marker{display:none}summary::after{content:'+';font:18px system-ui;color:#555}details[open] summary::after{content:'−'}
+  details p{margin:8px 0 0;font-size:13px}details code{display:block}
+  pre{white-space:pre-wrap;overflow:auto;max-height:350px;padding:14px;border-radius:8px;background:#f7f7f7;margin-bottom:0}
+  #skill{max-width:100%;width:auto;flex:0 1 auto;margin:0}
+  @media(max-width:560px){
+    body{padding:0 10px;margin-top:16px}section,article{padding:15px}
+    .fields,dl{grid-template-columns:repeat(2,minmax(0,1fr))}.fields label:first-child{grid-column:1/-1}
+    #skill{width:100%}select{padding:7px;font-size:16px}select,button{min-height:44px}
+  }
+</style>
+</head>
+<body>
+<header><strong>NodeX</strong><span>Local sandbox · Sample data · $0</span><a href="/">Playbook cards</a></header>
+<main>
+  <section aria-labelledby="title">
+    <h1 id="title">Wallet research</h1>
+    <p id="intro">Compare liquidity fees with holding the same tokens. See which positions stayed open after a delay.</p>
+    <form>
+      <fieldset id="inputs">
+        <div class="fields">
+          <label>Sample<select id="sample"><option value="lp">Meteora LP</option><option value="trader">BONK trader</option></select></label>
+          <label>History<select id="limit"><option value="8">Up to 8</option><option value="4">Up to 4</option><option value="2">Up to 2</option></select></label>
+          <label>Delay<select id="delay"><option value="60">60 sec</option><option value="130">130 sec</option><option value="300">5 min</option></select></label>
+        </div>
+        <label class="compare"><input type="checkbox" id="compare">Include the other sample wallet for comparison</label>
+      </fieldset>
+      <div class="actions">
+        <button class="primary" id="start">Run research</button>
+        <button id="cancel" type="button" hidden>Cancel</button>
+        <button id="resume" type="button" hidden>Check again</button>
+        <button id="forget" type="button" hidden>Forget task</button>
+        <span role="status" id="state">Two free checks per wallet</span>
+      </div>
+    </form>
+  </section>
+  <div id="results"></div>
+  <section aria-labelledby="events">
+    <div class="row"><h2 id="events">Follow a safety check</h2><span class="tag">MCP Events</span></div>
+    <p>Start with a sample Token Safety report. Run it again to see a new receipt arrive. Checking for updates uses no provider calls.</p>
+    <div class="actions">
+      <button type="button" class="primary" id="observe">Start sample</button>
+      <button type="button" id="poll" disabled>Check for updates</button>
+      <button type="button" id="stop" hidden>Stop</button>
+    </div>
+    <p role="status" id="tracking">No sample running</p>
+    <ol id="activity" hidden></ol>
+    <details><summary>Available alerts</summary><ul id="event-types"></ul></details>
+  </section>
+  <section aria-labelledby="skills-title">
+    <div class="row"><h2 id="skills-title">Agent skills</h2><select id="skill" aria-label="Choose a skill" disabled></select></div>
+    <p id="description">Loading skills…</p>
+    <div class="actions">
+      <button id="read" disabled>Read instructions</button>
+      <span role="status" id="verified"></span>
+    </div>
+    <pre id="source" tabindex="0" aria-label="Skill instructions" hidden></pre>
+  </section>
+</main>
+<script type="module">
+const el = id => document.getElementById(id);
+const sample = el('sample'), skill = el('skill'), state = el('state');
+const start = el('start'), cancel = el('cancel'), resume = el('resume');
+const lp = 'vjyJ2fX8UKJyNZu8ZM9dvzdzjKdsHFGsYVNuDarnhYR';
+const trader = 'CRnkKQTxctQ7LHVN3yssdgJyEksBJeBrDdwZAxBtsJoZ';
+const tokenAddress = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263';
+const names = {'pb.solana.lp_session':'LP Session Replay','pb.solana.replay_trade':'Replay My Trade','pb.solana.keep_up':'Can I Keep Up?'};
+let seq = 0;
+async function rpc(method, params = {}) {
+  const id = ++seq;
+  const response = await fetch('/research/mcp', {
+    method:'POST', headers:{'Content-Type':'application/json'}, signal:AbortSignal.timeout(15000),
+    body:JSON.stringify({jsonrpc:'2.0', id, method, params}),
+  });
+  const reply = await response.json();
+  if (!response.ok || reply.error || reply.id !== id || !reply.result) {
+    throw new Error(reply.error?.message || 'The local server did not return a valid result.');
+  }
+  return reply.result;
+}
+function add(parent, tag, text, className) {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (className) node.className = className;
+  parent.append(node);
+  return node;
+}
+function list(parent, lines) {
+  const ul = add(parent, 'ul');
+  for (const line of lines) add(ul,'li',line);
+}
+let subscription, pollTimer;
+const follow = el('observe'), check = el('poll'), stop = el('stop'), tracking = el('tracking');
+async function observe(runCheck) {
+  clearTimeout(pollTimer);
+  follow.disabled = check.disabled = stop.disabled = true;
+  try {
+    if (runCheck) {
+      const result = await rpc('tools/call',{name:'run_playbook',arguments:{idempotencyKey:crypto.randomUUID()}});
+      const run = result.structuredContent?.run;
+      if (run?.mode !== 'test' || !run.attestation || run.billing.chargedMicros !== 0) throw Error('Sample unavailable.');
+      subscription ??= {name:'playbook.completed',arguments:{runId:run.id}};
+    }
+    const first = !subscription.cursor;
+    const batch = await rpc('events/poll',subscription);
+    subscription.cursor = batch.cursor;
+    for (const event of batch.events) {
+      const row = document.createElement('li');
+      row.textContent = 'Token Safety · ' + event.data.status + ' · ' + event.data.runId.slice(0,8);
+      el('activity').prepend(row);
+      el('activity').hidden = false;
+    }
+    tracking.textContent = batch.truncated ? 'A check was missed. Review the latest report.' :
+      first ? 'Following the sample. Run another check to see the next receipt.' :
+      batch.events.length ? 'New sample received' : 'Up to date. No new receipts.';
+    pollTimer = setTimeout(()=>observe(false),batch.hasMore ? 0 : batch.nextPollMs);
+  } catch (error) { tracking.textContent = error.message; }
+  finally {
+    follow.textContent = subscription ? 'Run another check' : 'Start sample';
+    follow.disabled = stop.disabled = false;
+    check.disabled = stop.hidden = !subscription;
+  }
+}
+follow.onclick = ()=>observe(true);
+check.onclick = ()=>observe(false);
+stop.onclick = ()=>{
+  clearTimeout(pollTimer);
+  subscription = undefined;
+  el('activity').replaceChildren();
+  el('activity').hidden = check.disabled = stop.hidden = true;
+  follow.textContent = 'Start sample';
+  tracking.textContent = 'Stopped following the sample';
+};
+rpc('events/list').then(({events})=>{
+  for (const item of events) add(el('event-types'),'li',item.title + ' · ' + item.description);
+}).catch(()=>{tracking.textContent = 'Event discovery unavailable.';});
+const figure = new Intl.NumberFormat('en-US',{maximumFractionDigits:8});
+const usd = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumSignificantDigits:4});
+const money = number => Number.isFinite(number) ? usd.format(number) : 'Unknown';
+const sol = number => Number.isFinite(number) ? figure.format(number) + ' SOL' : 'Unknown';
+function showReport(value) {
+  if (value?.dataMode !== 'test' || value.chargedMicros !== 0 || !value.report) throw new Error('Expected a free sandbox report.');
+  const report = value.report;
+  const title = report.mode === 'lp' ? 'Meteora LP' : 'BONK trader';
+  const results = el('results');
+  results.replaceChildren();
+  for (const row of report.wallets) {
+    const card = add(results,'article');
+    const heading = add(card,'div',null,'row');
+    add(heading,'h2',title + ' · ' + row.wallet.slice(0,5) + '…' + row.wallet.slice(-4));
+    add(heading,'span',row.status === 'no_data' ? 'No data' : row.status[0].toUpperCase() + row.status.slice(1),'tag ' + row.status);
+    add(card,'p',row.wallet,'address');
+    const stats = add(card,'dl');
+    function metric(label, value) {
+      const group = add(stats,'div');
+      add(group,'dt',label);
+      add(group,'dd',value ?? 'Unknown');
+    }
+    const {session, comparison, trade, timing} = row;
+    if (session) {
+      metric('Positions',session.positionsObserved);
+      metric('Quick reopens',session.quickReopens);
+      metric('Transactions checked',session.inspected);
+      metric('Claimed fees',money(comparison?.claimedFeesUsd));
+      metric('Network fees',money(comparison?.networkFeesUsd));
+      metric('LP vs holding',money(comparison?.vsHoldUsd));
+      if (session.openingPatterns.length) {
+        add(card,'h3','Verified openings','boundary');
+        const choices = session.openingPatterns.map(({pool,openings,shape,bins,fundingSide,laterChanges}) =>
+          pool.slice(0,5) + '…' + pool.slice(-4) + ' · ' + openings + ' × ' + shape + ' · ' + bins +
+          ' bins · ' + (fundingSide === 'both' ? 'both tokens' : 'token ' + fundingSide) +
+          (laterChanges ? ' · ' + laterChanges + ' changed later' : ''));
+        list(card, choices);
+      }
+    }
+    if (trade) {
+      metric('Buys',trade.buys);
+      metric('Sells',trade.sells);
+      metric('Failed attempts',trade.failedAttempts);
+      metric('Wallet change',sol(trade.walletChangeSol));
+      metric('Network fees',sol(trade.networkFeesSol));
+      metric('Transactions checked',trade.inspected);
+    }
+    if (timing) {
+      add(card,'h3','After ' + timing.seconds + ' seconds','boundary');
+      add(card,'p',timing.stillOpen + ' still open · ' + timing.closed + ' closed · ' + timing.unknown + ' unknown');
+    }
+    if (row.gaps.length) {
+      add(card,'h3','Evidence gaps','boundary');
+      list(card,row.gaps);
+    }
+    const details = add(card,'details');
+    add(details,'summary','Evidence and receipts');
+    for (const receipt of row.receipts) {
+      add(details,'p',(names[receipt.toolId] ?? receipt.toolId) + ' · ' + receipt.status.replace('_',' ') + (receipt.asOf ? ' · ' + receipt.asOf : ''));
+      add(details,'code',receipt.runId ?? 'No matching receipt');
+    }
+    const raw = add(details,'pre',JSON.stringify(row,null,2));
+    raw.tabIndex = 0;
+  }
+  const scope = add(results,'section');
+  add(scope,'h3','How to read the sample');
+  list(scope,report.notes);
+}
+
+// Persist the exact sandbox request before sending it. Only a manual recovery
+// can resubmit it. A page refresh can only poll a known task.
+const storageKey = 'nodex.preview.research';
+const forget = el('forget');
+let pending, timer, generation = 0;
+function request(idempotencyKey) {
+  const mode = sample.value;
+  const wallets = mode === 'lp' ? [lp,trader] : [trader,lp];
+  if (!el('compare').checked) wallets.pop();
+  return {name:'investigate_wallets',arguments:{
+    mode,wallets,...(mode === 'trader' && {tokenAddress}),limit:Number(el('limit').value),delaySeconds:Number(el('delay').value),
+    expectedMode:'test',maxCostMicros:0,idempotencyKey,
+  }};
+}
+function active(job) {
+  pending = job;
+  start.disabled = el('inputs').disabled = !!job;
+  cancel.hidden = !job?.taskId;
+  cancel.disabled = false;
+  resume.hidden = forget.hidden = true;
+  state.className = '';
+  try {
+    if (job) sessionStorage.setItem(storageKey,JSON.stringify(job));
+    else sessionStorage.removeItem(storageKey);
+  } catch {}
+}
+function unavailable(message) {
+  state.className = 'error';
+  state.textContent = message;
+  if (!pending) return;
+  resume.textContent = pending.taskId ? 'Check again' : 'Recover task';
+  resume.hidden = forget.hidden = cancel.disabled = false;
+}
+function toolError(result) {
+  const text = result?.content?.find(item => item.type === 'text')?.text;
+  return result?.structuredContent?.error?.message ||
+    (text && !result?.structuredContent ? text.slice(0,200) : 'No usable research was returned. Check evidence gaps and access.');
+}
+function schedule(task) {
+  state.textContent = task.statusMessage || 'Running…';
+  const delay = task.status === 'working' ? Math.max(500, task.pollIntervalMs || 2000) : 0;
+  timer = setTimeout(() => refresh(false),delay);
+}
+async function refresh(stop) {
+  clearTimeout(timer);
+  const current = ++generation;
+  const {taskId} = pending;
+  resume.hidden = forget.hidden = true;
+  state.className = '';
+  if (stop) {
+    cancel.disabled = true;
+    state.textContent = 'Cancelling…';
+  }
+  try {
+    if (stop) await rpc('tasks/cancel',{taskId});
+    const task = await rpc('tasks/get',{taskId});
+    if (current !== generation) return;
+    if (task.taskId !== taskId) throw new Error('Task ID changed.');
+    if (task.status === 'working') {
+      cancel.disabled = false;
+      return schedule(task);
+    }
+    if (task.status === 'completed') {
+      if (!task.result?.isError || task.result.structuredContent?.report) showReport(task.result?.structuredContent);
+      active(null);
+      if (task.result?.isError) return unavailable('Research failed. ' + toolError(task.result));
+    } else if (task.status === 'failed' || task.status === 'cancelled') {
+      active(null);
+      if (task.status === 'failed') return unavailable('Research failed. ' + (task.statusMessage || 'Please try again.'));
+    } else throw new Error('Unexpected task status.');
+    state.textContent = task.statusMessage || task.status;
+  } catch (error) {
+    if (current === generation) unavailable('Could not confirm task status. ' + error.message);
+  }
+}
+sample.onchange = () => {
+  el('intro').textContent = sample.value === 'lp'
+    ? 'Compare liquidity fees with holding the same tokens. See which positions stayed open after a delay.'
+    : 'Replay BONK buys and sells. See what the wallet held after a delay and how much it paid in fees.';
+};
+async function launch(job) {
+  clearTimeout(timer);
+  ++generation;
+  active(job);
+  el('results').replaceChildren();
+  state.textContent = 'Starting research…';
+  try {
+    const task = await rpc('tools/call',job.request);
+    if (task.isError) {
+      active(null);
+      return unavailable('Research did not start. ' + toolError(task));
+    }
+    if (task.resultType !== 'task' || !task.taskId) throw new Error('No task ID received.');
+    active({...job,taskId:task.taskId});
+    schedule(task);
+  } catch (error) {
+    unavailable('Start unconfirmed. Recover with the same request. ' + error.message);
+  }
+}
+document.querySelector('form').onsubmit = event => {
+  event.preventDefault();
+  if (!pending) launch({request:request(crypto.randomUUID())});
+};
+cancel.onclick = () => refresh(true);
+resume.onclick = () => pending.taskId ? refresh(false) : launch(pending);
+forget.onclick = () => {
+  active(null);
+  state.textContent = 'Task forgotten locally. Any pending checks may still finish.';
+};
+function restore() {
+  const saved = JSON.parse(sessionStorage.getItem(storageKey));
+  if (!saved) return;
+  const {mode,limit,delaySeconds,wallets,idempotencyKey} = saved.request.arguments;
+  sample.value = mode;
+  el('limit').value = limit;
+  el('delay').value = delaySeconds;
+  el('compare').checked = wallets.length > 1;
+  const uuid = /^[0-9a-f-]{36}$/;
+  if (!uuid.test(idempotencyKey) || (saved.taskId && !uuid.test(saved.taskId)) || !sample.value || !el('limit').value || !el('delay').value ||
+    JSON.stringify(saved.request) !== JSON.stringify(request(idempotencyKey))) throw new Error('Invalid saved request.');
+  sample.onchange();
+  active(saved);
+  if (!saved.taskId) return unavailable('Start unconfirmed. Recovery can start a new task if the server restarted.');
+  state.textContent = 'Checking previous task…';
+  refresh(false);
+}
+try { restore(); } catch {
+  active(null);
+  document.querySelector('form').reset();
+  sample.onchange();
+}
+
+// Display only the text of the requested skill after checking its advertised digest.
+const source = el('source'), read = el('read'), verified = el('verified');
+let entries;
+skill.onchange = () => {
+  source.hidden = true;
+  verified.textContent = '';
+  el('description').textContent = entries.find(item => item.uri === skill.value).frontmatter.description;
+  read.textContent = 'Read instructions';
+};
+read.onclick = async () => {
+  if (!source.hidden) {
+    source.hidden = true;
+    read.textContent = 'Read instructions';
+    return;
+  }
+  const uri = skill.value;
+  skill.disabled = read.disabled = true;
+  verified.textContent = 'Checking this skill…';
+  try {
+    const {skill:entry} = await rpc('skills/get',{uri});
+    const {contents} = await rpc('resources/read',{uri});
+    const meta = entry.resources.find(item => item.uri === uri);
+    if (entry.uri !== uri || !meta || contents[0]?.uri !== uri || typeof contents[0].text !== 'string') throw new Error('Unexpected skill.');
+    const bytes = new TextEncoder().encode(contents[0].text);
+    const hash = await crypto.subtle.digest('SHA-256',bytes);
+    const hex = Array.from(new Uint8Array(hash),byte => byte.toString(16).padStart(2,'0')).join('');
+    if (meta.size !== bytes.length || meta.digest !== 'sha256:' + hex) throw new Error('Skill changed. Reload and try again.');
+    source.textContent = contents[0].text;
+    source.hidden = false;
+    read.textContent = 'Hide instructions';
+    verified.textContent = 'SHA-256 matches · ' + bytes.length + ' bytes';
+  } catch (error) { verified.textContent = error.message; }
+  finally { skill.disabled = read.disabled = false; }
+};
+try {
+  entries = (await rpc('skills/list')).skills;
+  for (const {uri,frontmatter} of entries) {
+    const label = frontmatter.name.replace(/^nodex-/,'').split('-').map(w => w === 'lp' ? 'LP' : w[0].toUpperCase() + w.slice(1)).join(' ');
+    skill.add(new Option(label,uri, false,frontmatter.name === 'nodex-wallet-detective'));
+  }
+  skill.onchange();
+  skill.disabled = read.disabled = false;
+} catch (error) { el('description').textContent = error.message; }
+</script>
+</body>
+</html>

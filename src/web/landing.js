@@ -119,15 +119,17 @@ function countUp(element) {
   requestAnimationFrame(step);
 }
 
-// Play once while visible. Reduced-motion visitors see the poster.
+// Play once per visit to the hero. Reduced-motion visitors see the poster.
 function mountHeroVideo() {
   const film = document.querySelector('#hero-film');
   if (!film) return;
   // Keep the video and its poster inert on phones, including landscape.
-  const compact = window.matchMedia('(max-width: 768px), (max-width: 932px) and (pointer: coarse)');
+  const compact = window.matchMedia('(max-width: 520px), (max-width: 960px) and (pointer: coarse)');
   let video;
-  let onScreen = true;
+  let onScreen = !('IntersectionObserver' in window);
+  let retry;
   const sync = () => {
+    retry?.abort();
     if (compact.matches) {
       if (video) {
         video.remove();
@@ -139,19 +141,32 @@ function mountHeroVideo() {
     }
     if (!video) {
       video = document.importNode(film.content.querySelector('video'), true);
+      video.defaultMuted = true;
       video.muted = true;
       film.after(video);
     }
-    if (!video.ended && !reduceMotion.matches && onScreen && !document.hidden) {
-      video.preload = 'auto';
-      video.play()?.catch(() => {});
-    } else if (!video.paused) {
+    if (reduceMotion.matches || !onScreen || document.hidden) {
       video.pause();
+      return;
     }
+    if (!video.paused) return;
+    if (video.ended) video.currentTime = 0;
+    const current = video;
+    current.preload = 'auto';
+    current.play()?.catch(error => {
+      if (error.name !== 'NotAllowedError' || video !== current || !onScreen || document.hidden || reduceMotion.matches) return;
+      // Some browsers require a trusted gesture even on muted media.
+      retry?.abort();
+      retry = new AbortController();
+      for (const event of ['pointerdown', 'keydown']) {
+        document.addEventListener(event, sync, { once: true, signal: retry.signal });
+      }
+    });
   };
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; sync(); }).observe(film.closest('.hero'));
   }
+  window.addEventListener('pageshow', sync);
   compact.addEventListener('change', sync);
   document.addEventListener('visibilitychange', sync);
   reduceMotion.addEventListener('change', sync);

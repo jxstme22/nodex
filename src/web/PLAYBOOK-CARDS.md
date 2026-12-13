@@ -8,11 +8,31 @@ Show a card in the same turn after each NodeX Playbook has a settled result. Res
 
 Build a card from `run.result.data`, `run.status`, and `run.billing.chargedMicros`. Show the Playbook name, subject, decision or risk where applicable, and the key facts below. Include material warnings, disagreed checks, missing sources, the actual charge, and whether a receipt is signed. If a run has limited evidence, show that status. If an error prevents a result, show the error and any available receipt link.
 
-For a host-rendered widget, use a light surface, put the answer and key figures first, and group supporting checks and sources under **Show details and sources**. Keep material warnings visible. Compact tiny prices for display when there are three or more zeros after the decimal and before the first significant digit. Keep the first zero visible and show the number of remaining zeros as a subscript, for example `$0.0₂3` for `$0.0003`. Make the full decimal available in the accessible value and on hover or tap. Use the original numbers for charts and comparisons.
+For a host-rendered widget, use a light surface, put the answer and key figures first, and group supporting checks and sources under **Details and sources**. Use a plus or minus for the disclosure. Keep material warnings visible. Compact tiny prices for display when there are three or more zeros after the decimal and before the first significant digit. Keep the first zero visible and show the number of remaining zeros as a subscript, for example `$0.0₂3` for `$0.0003`. Make the full decimal available in the accessible value and on hover or tap. Use the original numbers for charts and comparisons.
 
-| Playbook | Show first |
+<!-- beta-desks -->## Continue from a card
+
+- **Trenching Terminal.** Start with Launch Triage or Find a Second Wave. Let the user pick a mint before checking holders, safety, sale sizes or a chart. Keep exclusions and missing evidence visible.
+- **Meteora LP Workbench.** Start with Find Fee-Paying Pools. Carry the chosen pool into Compare Ranges or Trade, LP or Pass? Show the budget, range, price move and costs used for each result. Editing the inputs does not change a saved receipt.
+
+When the host advertises `hostCapabilities.serverTools`, a user can start a supported follow-up through the host's `tools/call` bridge. Use `run_playbook` with the chosen inputs, `maxCostMicros: 0`, the original receipt's `expectedMode` (`test` or `live`) and a fresh idempotency key. Reuse that key for a retry of the same request. Keep credentials with the host. Never run a follow-up on open or turn a test result into a live request. Without tool access, offer the question to copy.
+
+<!-- end-beta-desks -->| Playbook | Show first |
 | --- | --- |
-| Token Safety Check | Token, risk, mint and freeze authority states, top 10 holder share, and `summary.market.priceUsd` when available |
+<!-- beta-desks -->| Check This Call | Mint match, launch state, buyer sample and sell quote |
+| Find a Second Wave | Buys in each interval, new buyers, verified balances and exclusions, grouped by mint |
+| Who’s Still In? | Wallet role, bought and sold units, current balance and missing reads |
+| Price My Exit | Independent sale sizes, SOL quotes, minimums, impact, routes and times |
+| Replay My Trade | Confirmed wallet change, fees, transfers and trade timeline |
+| Find Fee-Paying Pools | Two-way activity, volume, active liquidity and exit result by pool |
+| Compare Ranges | Down, flat and up values in SOL, range edges, inventory and costs |
+| LP Session Replay | Opens, closes, reopens and funding assets |
+| Reset or Wait? | Range status, swap costs and fee requirements to break even |
+| Did Fees Beat Holding? | After-cost difference vs holding, or the missing data that prevents comparison |
+| Can I Keep Up? | Open, missed and unknown entries at each delay |
+| Trade, LP or Pass? | Identical SOL budget across scenarios before future fees |
+| What Changed? | Baseline time, comparable fields and changes in coverage |
+<!-- end-beta-desks -->| Token Safety Check | Token, risk, mint and freeze authority states, top 10 holder share, and `summary.market.priceUsd` when available |
 | Batch Token Safety | Risk per token and the most important reason per row |
 | Launch Triage | Ranked candidates with risk and activity |
 | Pre-trade Check | Route, quoted value, price impact and received-token risks |

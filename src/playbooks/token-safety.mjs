@@ -1,6 +1,5 @@
 import { AppError } from '../errors.mjs';
 import { validateTokenAddress } from '../validation.mjs';
-import { runSolanaTokenProfile } from '../workflows/solana-token-profile.mjs';
 import { compareNumbers, compareValues, coverageStatus, ensureKeys, number, playbookResult, readFormat, round, signal, FORMAT_SCHEMA } from './contract.mjs';
 import { readDammV2Pools } from '../onchain-readers.mjs';
 import { readOnchain } from './sources.mjs';
@@ -232,6 +231,7 @@ export function jupiterSignals(jupiter, mint) {
 }
 
 export async function assessTokenSafety(tokenAddress, client) {
+  const { runSolanaTokenProfile } = await import('../workflows/solana-token-profile.mjs');
   const [profile, jupiterSource, raydiumSource] = await Promise.all([
     runSolanaTokenProfile({ tokenAddress }, client),
     readJupiterToken(tokenAddress, client),

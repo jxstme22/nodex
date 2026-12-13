@@ -2,97 +2,79 @@
 
 ## Power up your agent
 
-NodeX is a **crypto intelligence layer for AI agents**. Give the assistant you already use 15 free Playbooks to investigate market moves, check tokens and trades, review wallets and yield, and flag risks before you sign.
+NodeX gives AI agents **28 free crypto research Playbooks**. Find new Solana pools, check a sale at your size, compare Meteora liquidity positions, or follow changes in a market. Results show what the sources agree on, where evidence is partial, and what NodeX signed for the run.
 
-Ask “Why did this pool move?” or “What could this transaction take from my wallet?” Each Playbook compares independent sources and returns an answer with its evidence, disagreements and missing information. A live run includes a signed receipt. Your agent can combine the answers and ask a follow-up. You decide what happens next.
+[Try the investigation](https://nodex.wrektz.fun/investigate) · [Mintlify docs](https://nodex.wrektz.fun/docs) · [Browse all 28 Playbooks](https://nodex.wrektz.fun/playbooks) · [Captioned walkthrough](docs/nodex-demo.mp4)
 
-[Explore all 15 Playbooks](https://nodex.wrektz.fun/playbooks) · [Connect your agent](https://nodex.wrektz.fun/agent-guide) · [Try the investigation](https://nodex.wrektz.fun/investigate) · [Powered by CoinGecko API](https://www.coingecko.com/en/api)
+## Try the demo
 
-## Five ways to use NodeX
+*If I held $1,000 of these recently launched Solana tokens, what could I actually sell them for?*
 
-| Group | Question | Playbooks |
-| --- | --- | --- |
-| Check a token | Is it safe to touch? | Token Safety Check, Batch Token Safety, Launch Triage |
-| Before a trade | Is the price fair, and can I get out? | Pre-trade Check, Price Sanity Check, Exit Check |
-| Before it signs | Allow, review, or deny? | Agent Guard, Transaction Preflight, Transfer Preflight |
-| Read the market | Why did it move, and what next? | Market Outlook, Pool Move Explainer, Stablecoin Peg Health |
-| Wallets and yield | Is it healthy, and is the yield real? | Wallet Health, Liquid Staking Health, Yield Check |
+1. Open the [recorded investigation](https://nodex.wrektz.fun/investigate). It screened a page of 20 pools and took two tokens into deeper checks. Neither cleared. No account or API key is needed to replay it.
+2. Open TOWN and select **Try one tenth of the size**. In a separate pair of quotes, reducing the quantity narrowed the quote gap from **4.50% to 0.80%**. The safety warning stayed.
+3. Open **Sources and checks** to see which trades were sampled and what the follow-up could verify. For fresh quotes and observations, open the [live investigation](https://nodex.wrektz.fun/investigate?live=1) and sign in with Privy.
 
-The beta is read-only. NodeX does not sign or submit transactions. Compatible chat apps can render interactive cards. Other assistants can explain the same results in text.
+![The recorded shortlist showing two deeper investigations and their decisions](docs/screening.png)
 
-![Five questions agents can answer with the NodeX Playbooks](docs/playbooks.png)
+![Two sale sizes for the same token with the original warning still visible](docs/size-check.png)
 
-## Flagship demo · Would the shortlist hold up at your size?
+## What NodeX can check
 
-Ask your agent “If I had $1,000 of each of these new Solana tokens, what would I get back?” **Launch Triage** finds leads, **Exit Check** requests sell quotes and **Token Safety Check** looks for warnings. A warning about activity can trigger **Pool Move Explainer**. A smaller order can improve the quote while leaving a warning intact.
+| Desk | Playbooks |
+| --- | --- |
+| Trenching | Check This Call, Find a Second Wave, Who’s Still In?, Price My Exit, Replay My Trade |
+| Meteora LP | Find Fee-Paying Pools, Compare Ranges, LP Session Replay, Reset or Wait?, Did Fees Beat Holding? |
+| Follow a wallet | Can I Keep Up?, Trade, LP or Pass?, What Changed? |
+| Token checks | Token Safety Check, Batch Token Safety, Launch Triage |
+| Trade checks | Pre-trade Check, Price Sanity Check, Exit Check |
+| Before signing | Agent Guard, Transaction Preflight, Transfer Preflight |
+| Markets | Market Outlook, Pool Move Explainer, Stablecoin Peg Health |
+| Wallets and yield | Wallet Health, Liquid Staking Health, Yield Check |
 
-[Watch the captioned demo](docs/nodex-demo.mp4) · [Run a live check](https://nodex.wrektz.fun/investigate?live=1) · [Hackathon pitch](docs/pitch.md)
+All 28 Playbooks are free during the hosted V1 beta. They run read-only checks and return results with signed receipts. Clients that support MCP Apps can render interactive cards. Compatible clients can also discover six Skills, run background wallet comparisons with MCP Tasks, and poll eight MCP Events feeds when new observations settle. [Playbook catalog and IDs](https://nodex-d6533481.mintlify.site/playbooks/catalog) · [Live API catalog](https://nodex.wrektz.fun/v1/playbooks)
 
-## Try it in one minute
+## Connect your agent
 
-1. Open the [recorded check](https://nodex.wrektz.fun/investigate). It needs no login or keys. The initial screen found three leads. Two went to deeper checks.
-2. Under TOWN, select **Try one tenth of the size**. The gap fell from 4.50% to 0.80% on a separate pair of quotes. The token warning remained.
-3. Open **Sources and checks**. Follow the partial sample of trades, then compare the two observations for NBR. The later check still found both warnings.
-4. For fresh results, choose **Check new pools**, sign in with Privy, choose an amount, pool age and minimum pool value, and run. You can open the individual receipts in your account. A wallet, deposit and trade are unnecessary. All 15 Playbooks are free in the beta.
+Use [the Mintlify setup guide](https://nodex-d6533481.mintlify.site/mcp/connect) or give your assistant this instruction:
 
-![Initial shortlist from the recorded Solana investigation](docs/screening.png)
+```text
+Set up NodeX using https://nodex.wrektz.fun/SKILL.md
+```
+
+Clients with MCP sign-in can connect to `https://nodex.wrektz.fun/mcp/oauth`. For bearer-key setup, use Streamable HTTP at `https://nodex.wrektz.fun/mcp` and a live key from your [dashboard](https://nodex.wrektz.fun/dashboard#keys). Keep the key in your client’s secret settings. [REST quickstart](https://nodex-d6533481.mintlify.site/api/playbooks)
 
 ## Run locally
 
-Use Node.js 22.13+ and npm. The recorded case works without credentials and the CLI replay makes no network calls.
+Install Node.js 22.13 or newer. The recorded replay needs no keys and makes no provider requests.
 
 ```sh
 git clone https://github.com/jxstme22/nodex.git
 cd nodex
 npm ci
-npm run check
-npm test
 node scripts/investigate.mjs --replay 1000 --compare
 npm start
 ```
 
-Open [the local replay](http://127.0.0.1:8787/investigate). Change `PORT` if needed. Local defaults serve the replay without account services.
+Open the [local investigation](http://127.0.0.1:8787/investigate) while the server is running. The CLI and browser share the same investigation runner. For fresh data through the CLI, create a live key in the hosted dashboard, set `NODEX_API_KEY` privately, then run `node scripts/investigate.mjs --live 1000 --compare`.
 
-To run the CLI against the hosted beta, create a **live** API key in your [dashboard](https://nodex.wrektz.fun/dashboard#keys). Supply it privately through `NODEX_API_KEY` in your environment. A test key produces simulated responses and cannot power this live workflow.
+If you’re self-hosting with live data, copy [`.env.example`](.env.example) to `.env` and fill in your permitted provider credentials. Keep the gateway database and signing key private. Run the syntax checks, test suite, and disposable 28-Playbook REST and MCP verification with:
 
 ```sh
-node scripts/investigate.mjs --live 1000 --compare
+npm run check
+npm test
+npm run test:playbooks
 ```
-
-For a self-hosted live browser deployment, copy [.env.example](.env.example) to `.env`. The relevant settings are a dedicated `CRYPTONODE_GATEWAY_DB`, the `playbooks` catalog, the contents of [the free rate card](config/rate-card-v1.json) as `CRYPTONODE_RATE_CARD`, server-side Privy app ID and secret, a Solana RPC URL, and your own permitted CoinGecko and Jupiter access. Use managed CoinGecko access only with appropriate rights. Configure the browser origin in Privy. The CLI's live mode always targets the hosted beta. Keep all keys and database files private.
-
-## What the agent does
-
-Ask a connected assistant “Check new Solana pools under 48 hours old with at least $25,000 in liquidity. What holds up if I sell $1,000?” The [agent instructions](src/web/SKILL.md) describe the same workflow as the [browser and CLI runner](src/web/investigation-agent.js). A connected assistant can interpret the request and explain the evidence. The standalone runner uses deterministic checks and needs no model key.
-
-- **Screen** one page of up to 20 pools and enrich at most three. Select at most two distinct low-risk base mints.
-- **Challenge** each lead with an Exit Check and Token Safety Check. Compare the full sale with a small probe. A 3% price gap or 2% size penalty warrants review. A missing route differs from a failed quote request.
-- **Investigate** the first suspicious or low-organic-activity flag with one Pool Move Explainer. The main workflow ends after at most six Playbook runs. Each live run uses a zero price cap, a fresh idempotency key and signed receipt verification. The runner gives the initial investigation 60 seconds.
-- **Decide** using the individual evidence. Critical signals exclude a token. Missing, conflicting or partial evidence can prevent qualification. A passing result means a candidate for further research. NodeX never trades.
-- **Revisit** a flagged token on request. Comparing sizes requests two more quotes using token quantities. A one-time safety watch needs an active live workspace key and can be cancelled while pending. After 15 minutes, refresh the recheck panel to compare with the previous safety check for that mint. It stops after one attempt, including on failure.
-
-![Two comparable token quantities and the underlying warning](docs/size-check.png)
 
 ## How CoinGecko API is used
 
-[Powered by CoinGecko API](https://www.coingecko.com/en/api). [Megafilter](https://docs.coingecko.com/reference/pools-megafilter) supplies the initial Solana market sample. [Token Info](https://docs.coingecko.com/reference/token-info-contract-address) and [pools](https://docs.coingecko.com/reference/top-pools-contract-address) provide reported controls, concentration, liquidity and pool age. [Onchain token prices](https://docs.coingecko.com/reference/onchain-simple-price) cross-check the listed price and supply it when Jupiter lacks a price. Jupiter supplies executable quote estimates. NodeX also uses [trades](https://docs.coingecko.com/reference/pool-trades-contract-address-range), candles and [liquidity events](https://docs.coingecko.com/reference/pool-liquidity-events-contract-address) where coverage exists. The selected sample is not exhaustive. A missing last-trade timestamp remains unknown.
+CoinGecko Megafilter supplies the initial Solana pool sample. Token Info, onchain token prices, and pool trades add holder, pricing, and market activity evidence. Market Outlook uses CoinGecko candles where available. Jupiter quotes the proposed sale at the requested size, and NodeX compares the estimated proceeds with the reference price. CoinGecko data drives discovery and the comparisons behind the investigation. [Data by CoinGecko API](https://www.coingecko.com/en/api/) · [Endpoint overview](https://docs.coingecko.com/reference/endpoint-overview)
 
 ## How Solana is used
 
-The Playbooks read Solana mint accounts to cross-check issuance and freeze controls and inspect token extensions. The pool follow-up uses Solana RPC to check finality for a sample of trade signatures. Eight of eight sampled transactions were finalized in the recorded TOWN case. This tells us about settlement. It cannot establish organic demand or unique ownership.
+NodeX reads Solana mint accounts to verify issuance and freeze controls, inspects token extensions, and checks sampled trade signatures for finality. The Meteora Playbooks read onchain pool and position accounts. Quotes estimate proceeds. The research workflow sends no transactions.
 
-![Second observation of NBR with unchanged warnings](docs/follow-up.png)
+![The recorded later safety observation for NBR showing the warnings that persisted](docs/follow-up.png)
 
-## Work built from 1 December 2026
+## What we built for Long Tail
 
-The **Long Tail AI Agents** demo centers on the investigation feature built on 12 December. NodeX already provided a workspace, provider clients, Playbooks, signed receipts and recurring watches. This entry connects discovery, conditional follow-up, two-size comparison, individual evidence and a one-time safety recheck into one task. It adds a credential-free replay, a shared CLI and browser runner, updated agent instructions, and per-pool screening counts on the MCP card. The [replay](src/web/investigation-sample.js) contains selected display fields from actual December 12 runs, including a manual later safety check. It contains no customer receipts. Live results can change. The [tests](tests/investigation.test.mjs) cover incomplete inputs, replay math, decision boundaries and receipt validation.
-
-## Research preview
-
-[Product direction and evidence](docs/intelligence-layer.md) · [Two runnable experiments](labs/README.md)
-
-Run `node labs/try.mjs --replay` to compare two recorded JUP quotes for the same quantity. The wallet sample and fixed-quantity comparison live in the research folder. The production catalog still has 15 Playbooks.
-
-[Research notes and next Playbook candidates](docs/research.md) · [All Playbooks](https://nodex.wrektz.fun/playbooks)
-
-This is a research tool. Quotes can change and do not guarantee a fill. No token check guarantees safety.
+On December 12, 2026, we built the investigation workflow for the Long Tail AI Agents track on top of the existing NodeX workspace, Playbooks, and signed receipts. It screens recent pools, checks up to two tokens with **Exit Check** and **Token Safety Check**, and follows up on a warning with **Pool Move Explainer**. You can compare sale sizes or request one later safety recheck. The public replay and shared browser and CLI runner were built for this entry. [Hackathon pitch](docs/pitch.md) · [AI Agents track](https://superteam.fun/earn/listing/long-tail-ai-agents-with-coingecko-data/)

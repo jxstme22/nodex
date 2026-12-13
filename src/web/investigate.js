@@ -1,7 +1,8 @@
-import { client, investigate, liveRunner, recorded, compareSize, reference, ids } from './investigation-agent.js';
+import { client, scoutPools, inspectPool, investigate, liveRunner, recorded, compareSize, reference, ids } from './investigation-agent.js';
 
 const $ = id => document.getElementById(id);
 const live = new URLSearchParams(location.search).get('live') === '1';
+const trench = live && new URLSearchParams(location.search).get('mode') === 'trench';
 const form = $('settings');
 const money = n => Number.isFinite(n) ? n.toLocaleString('en-US',{style:'currency',currency:'USD'}) : '—';
 const gap = n => Number.isFinite(n) ? (n/100).toFixed(2)+'%' : '—';
@@ -166,6 +167,132 @@ function display(report, run) {
   if (scheduled && investigated) root.append(p('Rechecks require an active live key. They check token safety once and stop. You can cancel a pending check below.'));
 }
 
+function facts(entries) {
+  const list = el('dl',null,'pool-facts');
+  for (const [name,value] of entries) {
+    const item = box('');
+    item.append(el('dt',name),el('dd',value ?? '—'));
+    list.append(item);
+  }
+  return list;
+}
+const briefUsd = value => Number.isFinite(value) && Math.abs(value)>=1000
+  ? value.toLocaleString('en-US',{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:2,minimumFractionDigits:0})
+  : money(value);
+const pct = value => Number.isFinite(value) ? value.toLocaleString('en-US',{maximumFractionDigits:2})+'%' : '—';
+const multiple = value => Number.isFinite(value) ? value+'×' : '—';
+const pair = (a,b) => (a ?? '—')+' / '+(b ?? '—');
+
+function renderPoolEvidence(row) {
+  const {safety,activity,exit} = row;
+  const {holders,authorities,jupiter,lpLock} = safety?.summary ?? {};
+  const {trades,liquidity,window:period} = activity?.summary ?? {};
+  const quote = exit?.summary.exit;
+  const details = box('pool-reading');
+  const warnings = [safety,activity,exit].flatMap(run=>run?.signals.filter(s=>['critical','warning'].includes(s.severity)) ?? []);
+  const checks = [safety,exit,...(activity===undefined?[]:[activity])];
+  const incomplete = checks.filter(run=>run?.status !== 'complete').length;
+  details.append(el('h3','Token and sale checks'));
+  if (activity===undefined) details.append(p('This pool opened during the current hour. Check back after the hour closes for trade flow.'));
+  if (incomplete) details.append(p(incomplete+' of '+checks.length+' checks incomplete. Missing figures are shown as dashes.'));
+  const warning = warnings.find(s=>s.severity==='critical') ?? warnings[0];
+  if (warning) details.append(el('p',warning.title,'decision Review'));
+  details.append(facts([
+    ['Jupiter sell quote',money(quote?.receivedUsd)],['Quote gap',gap(quote?.costBps)],
+    ['Top 10 holders',pct(holders?.top10Pct)],['Jupiter organic score',Number.isFinite(jupiter?.organicScore)?jupiter.organicScore+'/100':null],
+    ['Mint authority',authorities?.mint],['Freeze authority',authorities?.freeze],
+    ['Locked liquidity',pct(lpLock?.lockedPct)],['Lock coverage',pct(lpLock?.coveragePct)],
+  ]));
+  if (quote?.route?.length) details.append(p('Quote for '+money(exit.summary.position?.notionalUsd)+' of the token across '+quote.route.join(', ')+'. Routes may use other pools.'));
+  else details.append(p('No verified sale route shown. No funds moved.'));
+  const first = Date.parse(jupiter?.firstPoolCreatedAt);
+  if (Number.isFinite(first)) {
+    const hours = (Date.parse(row.pool.createdAt)-first)/3600000;
+    details.append(p('Jupiter first saw a pool for this token on '+time(first)+'.'+(hours>=1?' That was about '+Math.round(hours)+' hours before this pool opened.':'')));
+  }
+  details.append(p('Lock checks cover measured Raydium and Meteora DAMM v2 pools for the token. Top holders can include exchange and pool accounts.'));
+  if (trades && period) {
+    details.append(el('h3','Selected pool · last closed hour'));
+    details.append(p(time(period.startInclusive)+' to '+time(period.endExclusive)+' · '+(trades.complete?'Reported trades':'Partial trade sample')+' · up to 50 events per source.'));
+    details.append(facts([
+      ['Trades seen',trades.trades],['Buy volume',briefUsd(trades.buyUsd)],['Sell volume',briefUsd(trades.sellUsd)],
+      ['Largest trade share',pct(trades.largestTradeSharePct)],
+      ['Liquidity added',briefUsd(liquidity?.addedUsd)],['Liquidity removed',briefUsd(liquidity?.removedUsd)],
+    ]));
+  }
+  details.append(evidence(row));
+  return details;
+}
+
+function displayScan(discovery,sizeUsd) {
+  const {scannedPoolCount,shortlist} = discovery.summary;
+  const area = box('framed');
+  const heading = box('bar');
+  heading.append(el('h2',shortlist.length+' shortlisted · '+(scannedPoolCount ?? '—')+' pools scanned'),receipt('Launch Triage',discovery));
+  area.append(heading);
+  if (!shortlist.length) {
+    area.append(p('No pools matched this sample. Try a longer window or a lower minimum.'));
+  } else {
+    const focus = form.elements.focus.selectedOptions[0].textContent;
+    const sample = {m5_trending:'5-minute trending',pool_created_at_desc:'newest',reserve_in_usd_desc:'largest by reserves'};
+    area.append(p(focus+' · CoinGecko’s first page ('+(sample[discovery.subject.policy.sort] ?? '24-hour trade count')+'). A new pool can trade an older token. A high rank can still carry high risk.'));
+    const help = el('details');
+    help.append(el('summary','How to read the figures'),p('Traders are addresses, and one person can use many. Buys and sells are trades in the last 5 minutes. Buyers and sellers are the addresses behind them. Dashes mean data is unavailable.'),
+      p('Pace compares the last 5 minutes of volume with an average 5 minutes in the preceding 55. A small baseline can inflate it. Pools under an hour old have no pace. Reported reserves do not guarantee a sale.'));
+    area.append(help);
+    if (discovery.status!=='complete') area.append(p('Partial scan. Some fields or checks were unavailable.'));
+  }
+  const root = $('report');
+  root.replaceChildren(area);
+  for (const pool of shortlist) {
+    const a = pool.activity ?? {};
+    const card = el('article',null,'framed detail');
+    const title = box('bar');
+    const name = pool.name || pool.baseToken?.symbol || short(pool.poolAddress);
+    title.append(el('h3',pool.rank+'. '+name),el('span','Initial risk · '+pool.riskLevel,'pool-risk risk-'+pool.riskLevel));
+    const age = pool.ageHours < 1 ? Math.round(pool.ageHours*60)+' min' : pool.ageHours.toFixed(1)+' h';
+    card.append(title,p((pool.dex || 'Unknown exchange')+' · Opened '+age+' ago · '+briefUsd(pool.liquidityUsd)+' in pool'));
+    card.append(facts([
+      ['Traders · 5 min',a.traders5m],['Volume · 5 min',briefUsd(a.volume5mUsd)],['Volume pace',multiple(a.volumePace)],['Price · 5 min',pct(a.priceChange5mPct)],
+      ['Buys / buyers',pair(a.buys5m,a.buyers5m)],['Sells / sellers',pair(a.sells5m,a.sellers5m)],
+      ['Volume · 1 h',briefUsd(a.volume1hUsd)],['Volume · 24 h',briefUsd(pool.volume24hUsd)],
+    ]));
+    if (a.traders5m===0) card.append(el('p','No traders reported in the last 5 minutes. Check whether a sale is possible.','decision Review'));
+    const flags = pool.signals.filter(s=>['critical','warning','unknown'].includes(s.severity));
+    for (const flag of flags) {
+      const title = flag.id==='top10_holder_concentration' && Number.isFinite(flag.value)
+        ? 'The top 10 holders account for '+pct(flag.value)+' of reported supply.' : flag.title;
+      card.append(el('p',title,flag.severity==='critical'?'decision Excluded':'muted'));
+    }
+    const addresses = el('details');
+    addresses.append(el('summary','Pool and token addresses'),p('Pool · '+pool.poolAddress),p('Base token · '+(pool.baseToken?.address ?? 'Unknown')),p('Quote token · '+(pool.quoteToken?.address ?? 'Unknown')));
+    card.append(addresses);
+    if (pool.baseToken?.address) {
+      const controls = box('actions');
+      const results = box('');
+      results.setAttribute('aria-live','polite');
+      const check = action('Inspect pool',async button=>{
+        button.textContent='Checking…';
+        try {
+          const run = liveRunner(client('',account,AbortSignal.timeout(60000)));
+          const row = await inspectPool(discovery,pool.poolAddress,sizeUsd,run);
+          results.replaceChildren(renderPoolEvidence(row));
+          button.textContent='Check again';
+        } catch (error) {
+          results.replaceChildren();
+          button.textContent='Retry check';
+          throw error;
+        }
+      });
+      check.setAttribute('aria-label','Inspect '+name+' on '+(pool.dex || 'Solana'));
+      controls.append(check,p('Up to 3 Playbooks · '+money(sizeUsd)+' test sale · $0 charged'));
+      card.append(controls,results);
+    }
+    root.append(card);
+  }
+}
+
+
 async function refreshWatches() {
   const {watches} = await request('/v1/watches');
   const once = watches.filter(w=>w.once && w.toolId===ids.safety);
@@ -198,11 +325,24 @@ const status = text => $('status').textContent = text;
 $('refresh').onclick = () => refreshWatches().catch(e=>status(e.message));
 form.onsubmit = async event => {
   event.preventDefault();
-  const input = Object.fromEntries([...new FormData(form)].map(([key,value])=>[key,Number(value)]));
+  const input = Object.fromEntries([...new FormData(form)]
+    .filter(([key,value])=>value !== '' && !form.elements.namedItem(key).closest('[hidden]'))
+    .map(([key,value])=>[key,['dexId','focus'].includes(key) ? value : Number(value)]));
+  if (input.focus==='pace' && input.maxAgeHours <= 1) {
+    status('Choose a window longer than one hour to measure volume pace.');
+    return;
+  }
   const execute = liveRunner(client('',account,AbortSignal.timeout(60000)));
   $('report').replaceChildren();
   for (const field of form.elements) field.disabled = true;
   try {
+    if (trench) {
+      status('Looking for new pools and checking token permissions…');
+      const discovery = await scoutPools(input,execute);
+      displayScan(discovery,input.sizeUsd);
+      status('Scanned at '+time(discovery.generatedAt)+' · $0 charged');
+      return;
+    }
     const report = await investigate(input,execute,status);
     display(report,liveRunner(request));
     status('Checked at '+time(report.discovery.generatedAt)+' · $0 charged');
@@ -221,6 +361,24 @@ async function init() {
   $('switch').href='/investigate';
   $('switch').textContent='Replay a real check';
   $('mode').textContent='SOLANA / NEW CHECK';
+  if (trench) {
+    document.title='Find new pools · NodeX';
+    $('mode').textContent='SOLANA / TRENCHING';
+    $('scout').href='/investigate?live=1';
+    $('scout').textContent='Compare sales';
+    document.querySelector('.intro h1').textContent='Find new pools';
+    document.querySelector('.intro > p').textContent='See where trading is picking up on Solana. Pick a pool to check the token, review trades and test a sale at your size. No money moves.';
+    form.classList.add('trench');
+    for (const label of form.querySelectorAll('[data-trench]')) label.hidden=false;
+    form.elements.maxAgeHours.value='24';
+    form.elements.focus.onchange = () => {
+      const pace = form.elements.focus.value === 'pace';
+      form.elements.maxAgeHours.options[0].disabled=pace;
+      if (pace && form.elements.maxAgeHours.value==='1') form.elements.maxAgeHours.value='6';
+    };
+    form.querySelector('button').textContent='Scan pools';
+    $('login').querySelector('a').href='/login?tool=trench';
+  }
   const guest = client('',{'X-CryptoNode-Client':'dashboard'});
   const {customer} = await guest('/v1/customer/session');
   form.hidden = false;
@@ -233,7 +391,7 @@ async function init() {
   if (!features.freeRuns || !features.attestations) throw Error('Free signed runs are unavailable here. Try the recorded check.');
   account = {'X-CryptoNode-Client':'dashboard','X-CryptoNode-Account':customer.id};
   request = client('',account);
-  scheduled = features.watches;
+  scheduled = !trench && features.watches;
   form.querySelector('button').disabled=false;
   if (scheduled) await refreshWatches().catch(()=>status('Scheduled checks unavailable.'));
 }

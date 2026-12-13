@@ -5,6 +5,7 @@
 import { mountOutlookChart, outlookCandleTime, outlookChartPrices, outlookUsd } from './mcp-app-chart.mjs';
 import { compactDecimal, exactUsd, fullDecimal } from './mcp-app-numbers.mjs';
 import { OUTLOOK_TIMEFRAMES } from './playbooks/market-outlook-timeframes.mjs';
+import { mountChain } from './widget-chain.mjs';
 
 export const TOKEN_SAFETY_ID = 'pb.solana.token_safety';
 export const UI_PROTOCOL_VERSION = '2026-01-26';
@@ -160,6 +161,7 @@ const items = (value) => Array.isArray(value) ? value.filter(isObject) : [];
 const names = (value) => Array.isArray(value) ? value.filter(text).join(' · ') || null : null;
 const metrics = (...pairs) => pairs.map(([label, value]) => ({ label, value: value ?? 'Unavailable' }));
 const table = (title, columns, entries, detail = false) => ({ title, columns, entries, detail });
+const hasRecentTrades = pool => [pool.activity?.volume5mUsd, pool.activity?.traders5m, pool.activity?.volumePace].some(Number.isFinite);
 const lines = (title, entries, detail = false) => ({ title, lines: entries.filter(text), detail });
 const bar = (label, value, amount, tone) => ({ label, value, amount, tone });
 const bars = (title, entries, scale) => ({ title, scale, bars: entries.filter(({ amount }) => finite(amount) !== null && amount >= 0) });
@@ -285,7 +287,218 @@ function outlookView({ subject, summary, details }) {
   };
 }
 
+// Research cards are descriptive. A low severity observation is not a safety endorsement.
+// Retain copy-only suggestions for receipts without eligible interactive controls.
+function researchPrompts(toolId, data) {
+  const subject = data.subject ?? {};
+  const summary = data.summary ?? {};
+  const address = value => typeof value === 'string' && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value) ? value : null;
+  const token = address(subject.tokenAddress);
+  const wallet = address(subject.wallet ?? subject.walletAddress);
+  const pool = address(subject.poolAddress);
+  const position = address(subject.position);
+  const amount = typeof subject.amountRaw === 'string' && /^[1-9]\d{0,19}$/.test(subject.amountRaw) ? subject.amountRaw : null;
+  if (!['complete','partial'].includes(data.status)) return [];
+  const prompts = [];
+  function ask(label, question) { prompts.push({label,prompt:'Use NodeX. ' + question}); }
+  if (toolId === 'pb.solana.check_call' && token && summary.resolution === 'mint_matched') {
+    if (amount) ask('Check my exit', 'Price My Exit for mint ' + token + ' with amountRaw ' + amount + '. Compare a quarter, half and all of it.');
+    else ask('Check holders', 'Who’s Still In? Sample the buyers of mint ' + token + ' and verify their balances.');
+    ask('Find its pools', 'Find Fee-Paying Pools for mint ' + token + ' on Meteora. Show missing data.');
+  }
+  if (toolId === 'pb.solana.second_wave' && items(summary.pools).some(row => row.accepted)) {
+    const matches = items(summary.pools).filter(row => row.accepted && address(row.mint));
+    if (matches.length === 1) ask('Check the match', 'Check This Call for mint ' + matches[0].mint + '.');
+  }
+  if (toolId === 'pb.solana.lp_session' && wallet) {
+    const args = ' for wallet ' + wallet + (position ? ', position ' + position : '') +
+      (address(subject.pool) ? ', pool ' + subject.pool : '');
+    ask('Compare with holding', 'Run Did Fees Beat Holding?' + args +
+      (Number.isInteger(subject.limit) ? ', limit ' + subject.limit : '') + '. Explain any gaps.');
+    ask('Check a 60s delay', 'Run Can I Keep Up? in LP mode' + args + '. Count missed entries after 60 seconds.');
+  }
+  if (['pb.solana.still_in','pb.solana.replay_trade'].includes(toolId) && token && wallet) {
+    ask('Check a 60s delay', 'Run Can I Keep Up? for mint ' + token + ' and wallet ' + wallet + ' at a 60-second delay.');
+  }
+  if (['pb.solana.trade_or_lp','pb.solana.compare_ranges'].includes(toolId) && pool) {
+    const label = toolId.endsWith('compare_ranges') ? 'Trade, LP or Pass?' : 'Compare Ranges';
+    const inputs = ['capitalSol','widthPct','movePct','costBps'].filter(k=>Number.isFinite(subject[k]))
+      .map(k => k + ' ' + subject[k]);
+    ask(label, 'Run ' + label + ' for pool ' + pool + ' with ' + inputs.join(', ') + '. Show costs separately.');
+  }
+  return prompts;
+}
+
+
+function researchCard(data, headline, ...sections) {
+  const empty = data.status === 'failed' || data.status === 'no_data';
+  const decision = !empty && data.riskLevel === 'low'
+    ? {label: data.status === 'partial' ? 'Partial' : 'Observed', tone:'muted'} : undefined;
+  const highlights = items(data.summary.highlights).flatMap(({label,value}) => {
+    if (!text(label) || value == null || !['string','number'].includes(typeof value)) return [];
+    const shown = String(value);
+    const numeric = shown.match(/^(-?\d+\.\d{5,})( SOL| USD)?$/);
+    const formatted = numeric ? units(Number(numeric[1]), numeric[2]) : shown;
+    return [{ label, value: formatted ?? shown, ...(formatted !== shown && {exact:shown}) }];
+  });
+  return { decision, headline: empty ? 'There was too little evidence to answer this question.' : headline,
+    metrics: highlights, sections };
+}
+
+const researchUtc = value => typeof value === 'string' && Number.isFinite(Date.parse(value))
+  ? new Date(value).toISOString().slice(5,19).replace('T',' ') : null;
+const quotedSol = value => text(value) && /^\d+(\.\d+)?$/.test(value) ? compactDecimal(value) : null;
+function scenarioCard(data, title, headline, ranges = false) {
+  const s = data.summary;
+  const move = percent(s.movePct);
+  const rows = items(ranges ? s.ranges : s.options);
+  const card = researchCard(data, headline,
+    table(title, [ranges ? 'Shape' : 'Choice', move ? '−' + move : 'Lower', 'Flat', move ? '+' + move : 'Higher'],
+      rows.map(row => [text(ranges ? row.shape : row.action), units(row.downSol), units(row.flatSol), units(row.upSol)])),
+    ranges && table('Range boundaries', ['Shape','Lower bin','Upper bin','Width'], rows.map(row =>
+      [text(row.shape),units(row.lowerBin),units(row.upperBin),percent(row.widthPct)]),true));
+  if (ranges) card.sections.push(table('Inventory beyond the range',['Shape','Below · tokens','Above · SOL'],rows.map(row =>
+    [text(row.shape),units(row.belowRangeToken),units(row.aboveRangeSol)]),true));
+  const costs = [['LP vs SOL',s.lpFeesToMatchSol],['LP vs buying',s.lpFeesToMatchSpotSol],['Reset vs wait',s.resetFeesToMatchWaitSol]];
+  card.sections.push(table('Fees needed to break even in SOL',['Comparison','Lower','Flat','Higher'],
+    costs.filter(([,cost])=>cost).map(([name,cost])=>[name,units(cost.downSol),units(cost.flatSol),units(cost.upSol)]),true));
+  if (card.decision?.label === 'Observed') card.decision.label = 'Scenario';
+  return card;
+}
+function positionTable(s) {
+  return table('Position history',['Position','Opened UTC','Closed UTC','Bins'],items(s.positions).map(row => [
+    shortAddress(row.position), researchUtc(row.openedAt), researchUtc(row.closedAt),
+    Number.isInteger(row.lowerBin) && Number.isInteger(row.upperBin) ? row.lowerBin + ' to ' + row.upperBin : null,
+  ]));
+}
+function comparisonTable(s) {
+  const c = s.comparison;
+  if (!c?.comparable) return lines('Why the comparison is incomplete', Array.isArray(c?.reasons) ? c.reasons : []);
+  return table('LP compared with holding',['At current prices','Value'],[
+    ['Original deposits if held',usd(c.holdUsd)],['Claimed fees',usd(c.claimedFeesUsd)],
+    ['Inventory change',usd(c.inventoryDriftUsd)],['Network costs',usd(c.networkFeesUsd)],
+    ['Difference after costs',usd(c.vsHoldUsd)],
+  ]);
+}
+
+function researchField(label) {
+  const key = text(label) ?? '';
+  if (key.endsWith(' agreement')) return checkLabel(key.slice(0,-10)) + ' · sources agree';
+  if (key.length >= 32 && /^[1-9A-HJ-NP-Za-km-z]+$/.test(key)) return shortAddress(key);
+  if (key.includes(' · ')) return key.split(' · ').map(part => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(part) ? shortAddress(part) : part).join(' · ');
+  if (key.includes(' ')) return key;
+  return checkLabel(key);
+}
+
+function measured(value) {
+  const shown = text(value);
+  if (!shown) return null;
+  const signal = shown.match(/^(ok|info|warning|critical|unknown) · (.+)$/);
+  if (signal) return signal[2].startsWith('{') || signal[2].startsWith('[')
+    ? capitalize(signal[1]) : capitalize(signal[1]) + ' · ' + measured(signal[2]);
+  if (shown === 'true' || shown === 'false') return shown === 'true' ? 'Yes' : 'No';
+  if (/^-?\d+\.\d+(e[+-]?\d+)?$/i.test(shown) || /^-?\d+e[+-]?\d+$/i.test(shown)) return units(Number(shown));
+  if (/^-?\d{4,}$/.test(shown)) return BigInt(shown).toLocaleString('en-US');
+  if (/^[a-z_]+$/.test(shown)) return capitalize(shown);
+  return shown;
+}
+
+function pairName(row) {
+  return [text(row.label),shortAddress(row.mint)].filter(Boolean).join(' · ');
+}
+
+const RESEARCH_CARDS = {
+  'pb.solana.check_call': data => {
+    const s = data.summary;
+    return researchCard(data, s.resolution === 'mint_matched'
+      ? 'The mint matches. A balance today does not prove the buyer held the whole time.'
+      : 'Confirm the exact mint before relying on a token name.',
+      table('Candidate pools',['Pair','Mint','Venue','Liquidity'],items(s.candidates).map(row =>
+        [text(row.label),shortAddress(row.mint),text(row.venue),finite(row.reserveUsd) === null ? null : briefUsd.format(row.reserveUsd)])),
+      table('Observed activity',['Pool','Buys','Sells','Price change'],items(s.windows).map(row =>
+        [shortAddress(row.poolAddress),units(row.buys),units(row.sells),percent(row.observedChangePct)])),
+      s.launch?.curve && table('Launch details',['Check','Result'],[
+        ['Creator',shortAddress(s.launch.curve.creator)],['Mayhem mode',bool(s.launch.curve.mayhemEnabled,'Yes','No')],
+        ['Migration pool',shortAddress(s.launch.migrationPool)],
+      ],true),
+      s.exit && table('Sell check',['Quote','SOL'],[['Estimate',quotedSol(s.exit.solOut)],['Minimum',quotedSol(s.exit.minimumSol)]]));
+  },
+  'pb.solana.second_wave': data => researchCard(data,
+    'These three windows show whether buying returned after a lull. Only sampled pools are included.',
+    table('Buying activity',['Mint','Buys','New buyers','Match'],items(data.summary.pools).map(row =>
+      [shortAddress(row.mint),Array.isArray(row.buyCounts) ? row.buyCounts.join(' / ') : null,units(row.newBuyers),
+        bool(row.accepted,'Yes','No')])),
+    lines('Pool checks',items(data.summary.pools).map(row => text(row.reason) && pairName(row) + ' · ' + row.reason)),
+    table('Buyer follow-up',['Mint','Returning','Balances found','SOL quote'],items(data.summary.pools).map(row =>
+      [shortAddress(row.mint),units(row.returningBuyers),units(row.retainedBuyers),quotedSol(row.exit?.solOut)]),true)),
+  'pb.solana.still_in': data => researchCard(data,
+    'Buys and sales cover the sample. Current balances can also include transfers.',
+    table('Observed token balances',['Wallet','Bought','Sold','Balance'],items(data.summary.owners).map(row =>
+      [[capitalize(row.role),shortAddress(row.walletAddress)].filter(Boolean).join(' · '),units(row.bought),units(row.sold),units(row.remaining)]))),
+  'pb.solana.price_exit': data => researchCard(data,
+    'These are separate quotes for selling part or all of the position. The amount can change before a sale.',
+    table('Estimated proceeds',['Share','SOL quoted','Minimum SOL','Impact'],items(data.summary.quotes).map(row =>
+      [percent(row.percent),quotedSol(row.solOut) ?? text(row.status),quotedSol(row.minimumSol),percent(row.priceImpactPct)])),
+    table('Quote details',['Share','Route','Time UTC'],items(data.summary.quotes).map(row =>
+      [percent(row.percent),names(row.route),researchUtc(row.fetchedAt)]),true)),
+  'pb.solana.replay_trade': data => researchCard(data,
+    'Wallet changes include costs and account deposits. They can differ from trading profit.',
+    table('Trade history',['Time UTC','Action','Tokens','Wallet SOL'],items(data.summary.trades).map(row =>
+      [researchUtc(row.at),text(row.kind),units(row.tokenChange),units(row.walletSol)])),
+    table('Costs and deposits',['Item','SOL'],[
+      ['Network fees',units(data.summary.accounting?.networkFeesSol)],['Known tips',units(data.summary.accounting?.knownTipsSol)],
+      ['Account deposits',units(data.summary.accounting?.accountDepositSol)],
+    ],true)),
+  'pb.solana.fee_pools': data => researchCard(data,
+    'Look for trading in both directions. Pool fees are shared among active positions.',
+    table('Recent pool activity',['Pool','Swaps','Volume','Base fees est.'],items(data.summary.pools).map(row =>
+      [text(row.name),units(row.swaps),moneyAmount(row.volumeUsd),usd(row.baseFeeEstimateUsd)])),
+    table('Active liquidity',['Pool','Bin step','Two-way windows','Active SOL value'],items(data.summary.pools).map(row =>
+      [shortAddress(row.poolAddress),units(row.binStep,' bps'),units(row.twoWayWindows),units(row.activeLiquiditySol)])),
+    table('Sell check',['Pool','Status','SOL out','Minimum SOL'],items(data.summary.pools).map(row =>
+      [shortAddress(row.poolAddress),capitalize(row.exit?.status),units(row.exit?.solOut),units(row.exit?.minimumSol)]),true)),
+  'pb.solana.compare_ranges': data => scenarioCard(data,'Range outcomes in SOL',
+    'See how each range changes the value of your deposit. Future fees are excluded.',true),
+  'pb.solana.lp_session': data => researchCard(data,
+    'Follow opens and closes by position. A missing time means the event was not observed.',
+    positionTable(data.summary),
+    table('Quick reopens',['From','To','Change','Elapsed'],items(data.summary.resets).map(row =>
+      [shortAddress(row.closedPosition),shortAddress(row.nextPosition),capitalize(row.change),units(row.seconds,'s')])),
+    comparisonTable(data.summary)),
+  'pb.solana.reset_or_wait': data => scenarioCard(data,'Position outcomes in SOL',
+    'Compare keeping the current range with moving it. These scenarios exclude future fees.'),
+  'pb.solana.fees_vs_hold': data => {
+    const c = data.summary.comparison;
+    return researchCard(data,!c?.comparable ? 'There is no reliable comparison for this history.'
+      : c.vsHoldUsd > 0 ? 'The LP position came out ahead of holding at current prices.'
+      : c.vsHoldUsd < 0 ? 'Holding the original tokens was worth more after costs.' : 'Both outcomes were equal after costs.',
+      comparisonTable(data.summary),positionTable(data.summary));
+  },
+  'pb.solana.keep_up': data => researchCard(data,
+    'See how many entries were still open after each delay. A later buyer could get a different price.',
+    table('Timing comparison',['Delay','Still open','Closed','Unknown'],items(data.summary.delays).map(row =>
+      [units(row.seconds,'s'),units(row.stillOpen),units(row.closed),units(row.unknown)])),
+    table('Observed entries',['Owner','Opened UTC','Closed UTC'],items(data.summary.entries).map(row =>
+      [shortAddress(row.owner),researchUtc(row.openedAt),researchUtc(row.closedAt)]),true)),
+  'pb.solana.trade_or_lp': data => scenarioCard(data,'Outcomes in SOL',
+    'Compare holding SOL, buying the token and providing liquidity before future fees.'),
+  'pb.solana.what_changed': data => {
+    const s = data.summary;
+    const headline = {baseline:'This run sets the baseline. Repeat it to see changes.',
+      changed:'These fields changed since the last matching run. Missing data can also cause a change.',
+      unchanged:'The measured fields match the previous run.',history_unavailable:'History is unavailable for this comparison.'};
+    const card = researchCard(data,Object.hasOwn(headline,s.comparison) ? headline[s.comparison] : 'The latest check was incomplete.',
+      table('Changes',['Field','Before','Now'],items(s.changes).map(row => [researchField(row.label),measured(row.before),measured(row.after)])),
+      table('Measured fields',['Field','Latest'],items(s.current).map(row => [researchField(row.label),measured(row.value)]),s.comparison === 'changed'));
+    const last = researchUtc(s.previousAt);
+    if (last) card.caption = 'Compared with ' + last + ' UTC';
+    return card;
+  },
+};
+
+
 const PLAYBOOK_CARDS = {
+  ...RESEARCH_CARDS,
   [TOKEN_SAFETY_ID]: tokenSafetyView,
   'pb.solana.market_outlook': outlookView,
   'pb.solana.pre_trade_check': ({ subject: s, summary: { trade, valuation: v, outputToken: t } }) => ({
@@ -303,12 +516,19 @@ const PLAYBOOK_CARDS = {
     ],
   }),
   'pb.solana.launch_triage': ({ summary: s }) => ({
-    headline: items(s.shortlist).length ? `${items(s.shortlist).filter(pool => pool.riskLevel === 'low').length} of ${items(s.shortlist).length} shortlisted pools passed the first screen. Check each token separately.` : null,
+    headline: items(s.shortlist).length ? `${items(s.shortlist).filter(pool => pool.riskLevel === 'low').length} of ${items(s.shortlist).length} shortlisted pools passed the first screen. Check each token separately.` +
+      (items(s.shortlist).some(hasRecentTrades) ? ' Traders are addresses. Pace compares the last 5 minutes of volume with a typical 5 minutes in the prior 55.' : '') : null,
     metrics: metrics(['Pools checked', units(s.scannedPoolCount)], ['Pools shortlisted', units(items(s.shortlist).length)]),
     sections: [
       table('Shortlisted pools', ['Pool', 'Risk', 'Funds in pool'], items(s.shortlist).map((pool) => [
         text(pool.name) ?? shortAddress(pool.poolAddress), riskCell(pool.riskLevel), moneyAmount(pool.liquidityUsd),
       ])),
+      ...(items(s.shortlist).some(hasRecentTrades) ? [
+        table('Last 5 minutes', ['Pool', 'Volume', 'Traders', 'Pace'], items(s.shortlist).map(pool => [
+          text(pool.name) ?? shortAddress(pool.poolAddress), moneyAmount(pool.activity?.volume5mUsd),
+          units(pool.activity?.traders5m), units(pool.activity?.volumePace, '×'),
+        ])),
+      ] : []),
       table('Trading volume', ['Pool', 'Past 24 hours'], items(s.shortlist).map((pool) => [
         text(pool.name) ?? shortAddress(pool.poolAddress), moneyAmount(pool.volume24hUsd),
       ]), true),
@@ -348,8 +568,8 @@ const PLAYBOOK_CARDS = {
   }),
   'pb.solana.pool_move_explain': ({ subject: s, summary: d }) => ({
     caption: text(d.pool?.name) ?? shortAddress(s.poolAddress),
-    headline: finite(d.price?.changePct) === null ? 'There was no complete price window to compare.' : 'Buy and sell activity shows what happened during the window.',
-    metrics: metrics(['Price change', percent(d.price?.changePct)], ['Price at end', usd(d.price?.endUsd)], ['Funds in the pool', moneyAmount(d.pool?.reserveUsd)]),
+    headline: finite(d.price?.changePct) === null ? 'Price change unavailable for this window.' : 'Price change uses closed hourly candles from this pool.',
+    metrics: metrics(['Price change', percent(d.price?.changePct)], ['Last close', usd(d.price?.endUsd)], ['Reported pool liquidity', moneyAmount(d.pool?.reserveUsd)]),
     sections: [
       bars('Observed trade flow', [
         bar('Buys', moneyAmount(d.trades?.buyUsd), d.trades?.buyUsd, 'ok'),
@@ -448,6 +668,8 @@ const PLAYBOOK_CARDS = {
 const GUARD_GRADES = { allow: { label: 'Allow', tone: 'ok' }, review: { label: 'Review required', tone: 'warn' }, deny: { label: 'Deny', tone: 'bad' } };
 
 const CHECK_LABELS = {
+  dlmm_token_mint: 'DLMM token mint', dlmm_sol_per_token: 'SOL per token', top10_holder_concentration: 'Top 10 holders',
+  lp_lock: 'LP lock', jupiter_verified: 'Jupiter verification', organic_activity: 'Organic activity',
   mintAuthority: 'Mint authority', freezeAuthority: 'Freeze authority', liquidityUsd: 'Liquidity', top10HolderPct: 'Top 10 holders',
   tradeValueUsd: 'Trade value', priceUsd: 'Price', spotPriceUsd: 'Spot price', baseTokenPriceUsd: 'Token price', assetPriceUsd: 'Asset price',
   exchangeSpotPriceUsd: 'Exchange prices', marketSpotVsExchangesUsd: 'Market and exchange prices', btcUsdVsCbBtcProxyUsd: 'BTC price',
@@ -607,6 +829,7 @@ function playbookView(toolId, data, decision, approval) {
   if (checks.length > CHECKS_SHOWN) {
     view.sections.push(table('More cross-checks', ['Field', 'Result'], checks.slice(CHECKS_SHOWN).map(({ label, value }) => [label, value]), true));
   }
+  if (Object.hasOwn(RESEARCH_CARDS,toolId)) view.prompts = researchPrompts(toolId,data);
   view.next = nextStep(toolId, data, decision);
   return view;
 }
@@ -670,10 +893,18 @@ function mount() {
   let lastHeight = 0;
   let activeChart;
 
-  const request = (method, params) => new Promise((resolve, reject) => {
+  const request = (method, params, timeout = 15000) => new Promise((resolve, reject) => {
     const id = nextId++;
-    pending.set(id, { resolve, reject });
+    const timer = setTimeout(() => {
+      pending.delete(id);
+      reject(new Error('No host response', { cause: 'TIMEOUT' }));
+    }, timeout);
+    pending.set(id, { resolve, reject, timer });
     post({ id, method, params });
+  });
+  const chain = mountChain({
+    request, post, unpack: readPayload, draw: result => render(cardModel(result)),
+    node, byId, format: { usd, percent, shortAddress, units },
   });
 
   function applyContext(context) {
@@ -891,7 +1122,8 @@ function mount() {
     dashboard.replaceChildren();
     details.replaceChildren();
     if (!view) return;
-    if (view.metrics.length) {
+    const controls = chain.controls();
+    if (view.metrics.length && !controls?.compact) {
       const list = node('dl', 'tc-metrics');
       for (const { label, value, tone, wide, exact } of view.metrics) {
         const metric = node('div', wide ? 'tc-metric tc-metric-wide' : 'tc-metric');
@@ -900,7 +1132,7 @@ function mount() {
         metric.append(node('dt', null, label), result);
         list.append(metric);
       }
-      dashboard.append(list);
+      (controls?.list ? details : dashboard).append(list);
     }
     if (view.findings.length) {
       const alert = renderSection(lines('What to check', view.findings));
@@ -910,8 +1142,9 @@ function mount() {
     if (view.next) {
       const next = node('p', 'tc-next');
       next.append(node('strong', null, 'What to do'), node('span', null, view.next));
-      dashboard.append(next);
+      (controls?.list ? details : dashboard).append(next);
     }
+    if (controls?.before) dashboard.append(controls.panel);
     if (view.checks?.length) {
       const panel = node('section', 'tc-section');
       panel.append(node('h2', null, 'Cross-checked'));
@@ -922,16 +1155,47 @@ function mount() {
         list.append(item);
       }
       panel.append(list);
-      (view.presentation ? details : dashboard).append(panel);
+      (view.presentation || controls ? details : dashboard).append(panel);
     }
     for (const section of view.sections) {
-      const parent = section.detail ? details : dashboard;
+      const parent = section.detail || controls?.detail(section.title) ? details : dashboard;
       // Attach the chart before mounting so it measures the host's actual width.
       if (section.chart) {
         const panel = node('section', 'tc-section');
         parent.append(panel);
         renderCandles(panel, section.chart, section.title);
       } else parent.append(renderSection(section));
+    }
+    if (controls && !controls.before) dashboard.append(controls.panel);
+    if (!controls && view.prompts?.length) {
+      const panel = node('section','tc-section');
+      const actions = node('div','tc-follow');
+      const output = node('textarea','tc-prompt');
+      output.readOnly = true;
+      output.hidden = true;
+      output.rows = 4;
+      output.setAttribute('aria-label','Copy this question into your agent');
+      const status = node('span','tc-prompt-note');
+      status.setAttribute('role','status');
+      for (const {label,prompt} of view.prompts) {
+        const button = node('button','tc-follow-button', label);
+        button.type = 'button';
+        button.addEventListener('click', async () => {
+          output.value = prompt;
+          output.hidden = false;
+          status.textContent = 'Select and copy this question into your agent.';
+          try {
+            await navigator.clipboard.writeText(prompt);
+            if (output.value === prompt) status.textContent = 'Question copied. Paste it into your agent.';
+          } catch {
+            // Clipboard access can be unavailable in a sandboxed frame.
+            if (output.value === prompt) { output.focus(); output.select(); }
+          }
+        });
+        actions.append(button);
+      }
+      panel.append(node('h2',null,'Ask next'), actions, output, status);
+      dashboard.append(panel);
     }
   }
 
@@ -971,11 +1235,11 @@ function mount() {
   function setDetailsOpen(open) {
     const toggle = byId('details-toggle');
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.textContent = open ? 'Hide details and sources' : 'Show details and sources';
     byId('details-content').hidden = !open;
   }
 
   function waiting(message, busy = false) {
+    chain.reset();
     renderView(null);
     for (const id of ['grade', 'price', 'coverage', 'receipt', 'note']) show(id, null);
     byId('foot').hidden = true;
@@ -988,6 +1252,7 @@ function mount() {
     if (message.id !== undefined && message.method === undefined) {
       const call = pending.get(message.id);
       pending.delete(message.id);
+      if (call) clearTimeout(call.timer);
       if (message.error) call?.reject(message.error);
       else call?.resolve(message.result);
       return;
@@ -998,6 +1263,7 @@ function mount() {
         waiting('Running the check…', true);
         break;
       case 'ui/notifications/tool-result':
+        chain.reset(message.params);
         render(cardModel(message.params));
         break;
       case 'ui/notifications/tool-cancelled':
@@ -1007,6 +1273,12 @@ function mount() {
         applyContext(message.params);
         break;
       case 'ui/resource-teardown':
+        chain.reset();
+        for (const call of pending.values()) {
+          clearTimeout(call.timer);
+          call.reject(new Error('Card closed'));
+        }
+        pending.clear();
         activeChart?.remove();
         activeChart = undefined;
         post({ id: message.id, result: {} });
@@ -1029,10 +1301,11 @@ function mount() {
   });
   new ResizeObserver(reportSize).observe(document.body);
   request('ui/initialize', {
-    appInfo: { name: 'NodeX run card', version: '4.0.0' },
+    appInfo: { name: 'NodeX run card', version: '5.0.0' },
     appCapabilities: { availableDisplayModes: ['inline'] },
     protocolVersion: UI_PROTOCOL_VERSION,
   }).then((result) => {
+    chain.connect(result);
     applyContext(result?.hostContext);
     post({ method: 'ui/notifications/initialized', params: {} });
   }, () => waiting('This app could not connect to the host.'));

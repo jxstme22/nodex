@@ -1,6 +1,7 @@
 import { canonicalJson, sha256Hex } from './canonical.mjs';
 import { AppError } from './errors.mjs';
 import { SANDBOX_PRICING_VERSION } from './gateway-store.mjs';
+import { RECHECK_ID, observations } from './playbooks/recheck.mjs';
 
 // Playbook result history: a compact digest of every settled Playbook run, kept after the full
 // result expires, so the same question can be compared over time ("what changed").
@@ -24,6 +25,8 @@ export function initializeHistory(db) {
       ON gateway_playbook_snapshots(key_id, tool_id, subject_hash, created_at DESC);
     CREATE INDEX IF NOT EXISTS gateway_playbook_snapshots_recent
       ON gateway_playbook_snapshots(key_id, created_at DESC);
+    CREATE INDEX IF NOT EXISTS gateway_quotes_by_question
+      ON gateway_quotes(key_id, tool_id, input_hash);
   `);
 }
 
@@ -54,11 +57,38 @@ export function recordSnapshot(store, { keyId, runId, toolId, result, createdAt 
   const subject = subjectOf(data);
   const subjectJson = canonicalJson(subject);
   const digest = digestPlaybook(data);
+  if (toolId === RECHECK_ID) {
+    digest.observations = data.summary.current;
+    digest.version = data.summary.targetVersion;
+  } else {
+    digest.observations = observations(data);
+    digest.version = data.playbook.version;
+  }
   store.db.prepare(`
     INSERT INTO gateway_playbook_snapshots (run_id, key_id, tool_id, subject_hash, subject_json, status, risk_level, digest_json, created_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (run_id) DO NOTHING
   `).run(runId, keyId, toolId, sha256Hex(`${toolId}\n${subjectJson}`), subjectJson, data.status, digest.riskLevel, JSON.stringify(digest), createdAt);
   return digest;
+}
+
+// Only the authenticated workspace, execution mode and exact question can supply
+// a baseline. Older snapshots without measured values start a new baseline.
+export function latestObservation(store, keyId, sandbox, { playbookId, arguments: args }) {
+  const hash = input => sha256Hex(canonicalJson(input));
+  const repeat = { playbookId, arguments: args };
+  const latest = store.db.prepare(`
+    SELECT s.run_id AS runId, s.created_at AS createdAt, s.digest_json AS digest
+    FROM gateway_quotes q
+    JOIN gateway_paid_runs r ON r.quote_id=q.id AND r.key_id=q.key_id
+    JOIN gateway_playbook_snapshots s ON s.run_id=r.id AND s.key_id=r.key_id AND s.tool_id=q.tool_id
+    WHERE q.key_id=? AND (q.pricing_version=?)=?
+      AND ((q.tool_id=? AND q.input_hash IN (?,?)) OR (q.tool_id=? AND q.input_hash IN (?,?)))
+    ORDER BY s.created_at DESC, s.rowid DESC LIMIT 1
+  `).get(keyId, SANDBOX_PRICING_VERSION, Number(sandbox), playbookId, hash(args), hash({...args,format:'compact'}),
+    RECHECK_ID, hash(repeat), hash({...repeat,format:'compact'}));
+  if (!latest) return null;
+  const {version,observations: rows} = JSON.parse(latest.digest);
+  return Array.isArray(rows) ? {version,observations:rows,runId:latest.runId,createdAt:latest.createdAt} : null;
 }
 
 function snapshotRow(row) {
@@ -85,7 +115,7 @@ export function listSnapshots(store, keyId, { toolId, subjectHash, limit = 20 } 
     filters.push('subject_hash = ?');
     values.push(subjectHash);
   }
-  return store.db.prepare(`SELECT ${COLUMNS} FROM gateway_playbook_snapshots AS snapshot WHERE ${filters.join(' AND ')} ORDER BY created_at DESC, run_id DESC LIMIT ?`)
+  return store.db.prepare(`SELECT ${COLUMNS} FROM gateway_playbook_snapshots AS snapshot WHERE ${filters.join(' AND ')} ORDER BY created_at DESC, snapshot.rowid DESC LIMIT ?`)
     .all(...values, limit).map(snapshotRow).map(({ digest, ...row }) => ({ ...row, signalCounts: countSeverities(digest.signals) }));
 }
 
@@ -108,9 +138,9 @@ export function previousSnapshot(store, keyId, snapshot) {
     JOIN gateway_paid_runs AS reference_run ON reference_run.id = ? AND reference_run.key_id = snapshot.key_id
     JOIN gateway_quotes AS reference_quote ON reference_quote.id = reference_run.quote_id
     WHERE snapshot.key_id = ? AND snapshot.tool_id = ? AND snapshot.subject_hash = ?
-      AND (snapshot.created_at < ? OR (snapshot.created_at = ? AND snapshot.run_id < ?))
+      AND (snapshot.created_at < ? OR (snapshot.created_at = ? AND snapshot.rowid < (SELECT rowid FROM gateway_playbook_snapshots WHERE run_id = ?)))
       AND (prior_quote.pricing_version = ?) = (reference_quote.pricing_version = ?)
-    ORDER BY snapshot.created_at DESC, snapshot.run_id DESC LIMIT 1
+    ORDER BY snapshot.created_at DESC, snapshot.rowid DESC LIMIT 1
   `).get(snapshot.runId, keyId, snapshot.toolId, snapshot.subjectHash, snapshot.createdAt, snapshot.createdAt, snapshot.runId,
     SANDBOX_PRICING_VERSION, SANDBOX_PRICING_VERSION));
 }

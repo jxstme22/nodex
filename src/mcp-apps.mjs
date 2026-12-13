@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildSync } from 'esbuild';
+import { trenchStyles } from './widget-trenching.mjs';
+import { meteoraStyles } from './widget-meteora.mjs';
 
 // MCP Apps (extension io.modelcontextprotocol/ui, stable spec 2026-01-26):
 // https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx
@@ -13,8 +15,8 @@ import { buildSync } from 'esbuild';
 export const MCP_APPS_EXTENSION = 'io.modelcontextprotocol/ui';
 export const MCP_APP_MIME_TYPE = 'text/html;profile=mcp-app';
 // Hosts may cache a template by URI. Change the version in the URI whenever the card changes.
-export const RUN_CARD_URI = 'ui://nodex/run-card-v16.html';
-const COMPATIBLE_CARD_URIS = Array.from({ length: 15 }, (_, index) => `ui://nodex/run-card-v${index + 1}.html`);
+export const RUN_CARD_URI = 'ui://nodex/v1/run-card.html';
+const COMPATIBLE_CARD_URIS = Array.from({ length: 20 }, (_, index) => `ui://nodex/run-card-v${index + 1}.html`);
 
 // The current nested key, plus the flat key that the spec deprecates but older hosts still read. The
 // official ext-apps registerAppTool helper sets both the same way.
@@ -62,7 +64,7 @@ body { padding: 2px; }
 .tc-head { display: grid; grid-template-columns: auto minmax(0, 1fr) fit-content(104px); align-items: start; gap: 12px; }
 .mark { display: block; flex: none; margin-block-start: 2px; }
 .tc-heading { min-width: 0; }
-.tc-head h1 { margin: 0; font-size: 17px; line-height: 1.3; font-weight: 640; overflow-wrap: anywhere; }
+.tc-head h1 { margin: 0; font-size: 18px; line-height: 1.3; font-weight: 600; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .tc-head p { margin: 2px 0 0; color: var(--soft); font-size: 13px; overflow-wrap: anywhere; }
 .tc-head .grade { justify-self: end; text-align: center; }
 .tc-headline { margin: 0; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
@@ -77,18 +79,14 @@ body { padding: 2px; }
 .tc-row span { color: var(--soft); overflow-wrap: anywhere; }
 .tc-row em { min-width: 0; font-style: normal; font-weight: 550; text-align: end; overflow-wrap: anywhere; }
 .tc-metrics {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 118px), 1fr));
-  gap: 12px; margin: 0; padding: 12px; border-radius: 8px; background: var(--panel-inset);
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 108px), 1fr));
+  gap: 12px; margin: 0; padding: 12px 0; border-block: 1px solid var(--line);
 }
 .tc-metric { min-width: 0; }
 .tc-metric-wide { grid-column: 1 / -1; }
 .tc-metric dt { color: var(--soft); font-size: 12px; overflow-wrap: anywhere; }
 .tc-metric dd { margin: 4px 0 0; font-size: 18px; font-weight: 620; line-height: 1.3; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .tcard:is([data-presentation="market-outlook"], [data-presentation="token-safety"]) { gap: 12px; }
-.tcard:is([data-presentation="market-outlook"], [data-presentation="token-safety"]) .tc-metrics {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 104px), 1fr));
-  gap: 8px 12px; padding: 10px 0 12px; border-block: 1px solid var(--line); border-radius: 0; background: none;
-}
 .tcard[data-presentation="token-safety"] .tc-next { border: 1px solid var(--line); background: var(--panel); }
 .tc-section { min-width: 0; }
 .tc-section h2 { margin: 0 0 4px; font-size: 13px; font-weight: 630; }
@@ -158,8 +156,59 @@ body { padding: 2px; }
 .tc-findings { margin: 0; padding-inline-start: 16px; font-size: 13px; overflow-wrap: anywhere; }
 .tc-findings li + li { margin-block-start: 4px; }
 .tc-alert { padding: 12px; border-radius: 8px; color: var(--warn); background: var(--warn-tint); }
-.tc-details { display: grid; gap: 12px; padding-block-start: 16px; border-top: 1px solid var(--line); }
-.tc-details-toggle { justify-self: start; padding: 0; border: 0; color: var(--ink); background: none; font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.tc-follow { display: flex; flex-wrap: wrap; gap: 6px; }
+.nx-workspace { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.nx-workspace h2 { margin: 0; font-size: 14px; font-weight: 600; }
+.nx-action, .nx-back {
+  border-radius: 7px; background: var(--panel); border: 1px solid var(--line);
+  color: var(--ink); font: 500 13px/1.35 var(--sans); cursor: pointer;
+  min-height: 34px; padding: 7px 11px; max-width: 100%; overflow-wrap: anywhere;
+}
+.nx-action:hover { background: var(--panel-inset); }
+.nx-primary { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+.nx-primary:hover { background: var(--accent); }
+.nx-action:disabled { opacity: .6; cursor: default; }
+.nx-workspace :focus-visible, .nx-action:focus-visible, .nx-back:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.nx-trail { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.nx-back { border: none; color: var(--soft); padding: 2px 0; min-height: 28px; text-align: start; }
+.nx-back + .nx-back { flex: none; }
+.nx-back:hover { text-decoration: underline; color: var(--ink); }
+.nx-trail[inert] { opacity: .55; }
+.nx-help { margin: 0; font-size: 12px; color: var(--soft); }
+#action-note { display: grid; gap: 8px; min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
+#action-note p { margin: 0; }
+#action-note:not([hidden]) { border-top: 1px solid var(--line); padding-top: 12px; }
+#title:focus { outline: 0; }
+@media (pointer: coarse) { .nx-action, .nx-back { min-height: 42px; } }
+${trenchStyles}
+${meteoraStyles}
+.nx-workspace select {
+  appearance: none; padding-inline-end: 32px; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 42%, var(--soft) 42% 58%, transparent 58%),
+    linear-gradient(-45deg, transparent 42%, var(--soft) 42% 58%, transparent 58%);
+  background-repeat: no-repeat; background-size: 5px 5px;
+  background-position: right 17px center, right 13px center;
+}
+.nx-workspace select:dir(rtl) { background-position: left 13px center, left 17px center; }
+.nx-workspace select:hover { background-color: var(--panel-inset); }
+.nx-workspace select:disabled { cursor: default; }
+@media (forced-colors: active) { .nx-workspace select { appearance: auto; background-image: none; padding-inline-end: 8px; } }
+.tc-follow-button { padding: 8px 11px; border-radius: 7px; background: var(--panel); border: 1px solid var(--line); color: var(--ink); font: inherit; font-size: 13px; font-weight: 550; cursor: pointer; }
+.tc-follow-button:hover { background: var(--panel-inset); }
+.tc-prompt { resize: vertical; width: 100%; border-radius: 7px; border: 1px solid var(--line); padding: 8px; color: var(--ink); background: var(--panel-inset); font: inherit; font-size: 13px; }
+.tc-prompt-note { font-size: 12px; color: var(--soft); }
+.tc-prompt-note:empty { display: none; }
+.tc-details { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-block-start: 4px; }
+.tc-details-toggle {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px;
+  padding: 4px 8px; margin-inline: -8px; border: 0; border-radius: 6px; color: var(--ink); background: none;
+  font: 550 13px/1.4 var(--sans); text-align: start; cursor: pointer;
+}
+.tc-details-toggle:hover { background: var(--panel-inset); }
+.tc-disclosure-mark { display: grid; place-items: center; inline-size: 16px; block-size: 16px; color: var(--soft); }
+.tc-disclosure-mark::before, .tc-disclosure-mark::after { content: ''; grid-area: 1 / 1; inline-size: 10px; border-top: 1.5px solid; }
+.tc-disclosure-mark::after { transform: rotate(90deg); }
+.tc-details-toggle[aria-expanded="true"] .tc-disclosure-mark::after { display: none; }
 .tc-details-content { display: grid; gap: 12px; }
 .tc-next { margin: 0; display: grid; gap: 2px; padding: 12px; border-radius: 8px; background: var(--panel-inset); font-size: 13px; }
 .tc-next strong { font-weight: 630; }
@@ -172,6 +221,7 @@ body { padding: 2px; }
 .tc-source strong { color: var(--ink); font-weight: 600; }
 .tc-wait { margin: 0; color: var(--soft); font-size: 14px; }
 .tc-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding-block-start: 12px; border-top: 1px solid var(--line); color: var(--soft); font-size: 12px; }
+.tc-details:not([hidden]) + .tc-foot { margin-block-start: -12px; }
 #receipt { margin-inline-start: auto; text-align: end; }
 .grade { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.5; }
 .tone-ok { color: var(--positive); }
@@ -206,13 +256,15 @@ ${canvasLicense}
 </head>
 <body>
 <main id="card" class="tcard" aria-busy="true" aria-live="polite">
-<header class="tc-head">${MARK}<div class="tc-heading"><h1 id="title">NodeX check</h1><p id="caption" hidden></p></div><span id="grade" class="grade" hidden></span></header>
+<nav class="nx-trail" id="trail" aria-label="Playbook history" hidden></nav>
+<header class="tc-head">${MARK}<div class="tc-heading"><h1 id="title" tabindex="-1">NodeX check</h1><p id="caption" hidden></p></div><span id="grade" class="grade" hidden></span></header>
 <p id="headline" class="tc-headline" hidden></p>
 <p id="coverage" class="tc-coverage" hidden></p>
 <div id="dashboard"></div>
+<div id="action-note" role="status" hidden></div>
 <div id="rows"><p class="tc-wait">Waiting for the result…</p></div>
 <section id="details" class="tc-details" aria-label="Details and sources" hidden>
-  <button id="details-toggle" class="tc-details-toggle" type="button" aria-expanded="false" aria-controls="details-content">Show details and sources</button>
+  <button id="details-toggle" class="tc-details-toggle" type="button" aria-expanded="false" aria-controls="details-content">Details and sources<span class="tc-disclosure-mark" aria-hidden="true"></span></button>
   <div id="details-content" class="tc-details-content" hidden></div>
 </section>
 <footer id="foot" class="tc-foot" hidden>
@@ -237,7 +289,7 @@ export function registerRunCard(server) {
   ];
   for (const [name, uri] of resources) {
     server.registerResource(name, uri, {
-      title: 'NodeX run card',
+      title: uri === RUN_CARD_URI ? 'NodeX V1 run card' : 'NodeX run card',
       description: 'Interactive result for a NodeX Playbook or run receipt.',
       mimeType: MCP_APP_MIME_TYPE,
       _meta: RESOURCE_META,

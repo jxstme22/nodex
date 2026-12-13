@@ -1,3 +1,9 @@
+import { RESEARCH_IDS } from '../playbook-desks.mjs';
+import { TRENCH_PLAYBOOKS } from './trench.mjs';
+import { WALLET_TAPE_PLAYBOOKS } from './wallet-tape.mjs';
+import { DLMM_PLAYBOOKS } from './dlmm.mjs';
+import { LP_HISTORY_PLAYBOOKS } from './lp-history.mjs';
+import { recheckDefinition } from './recheck.mjs';
 import { EXIT_CHECK } from './exit-check.mjs';
 import { GUARD } from './guard.mjs';
 import { LAUNCH_TRIAGE } from './launch-triage.mjs';
@@ -25,6 +31,13 @@ export const PLAYBOOK_TOOLS = [
   TOKEN_SAFETY, PRE_TRADE, LAUNCH_TRIAGE, PRICE_SANITY, PEG_HEALTH, YIELD_CHECK, POOL_MOVE_EXPLAIN,
   TRANSFER_PREFLIGHT, TX_PREFLIGHT, EXIT_CHECK, WALLET_HEALTH, LST_HEALTH, TOKEN_SAFETY_BATCH, GUARD, MARKET_OUTLOOK,
 ];
+
+const research = [...TRENCH_PLAYBOOKS, ...WALLET_TAPE_PLAYBOOKS, ...DLMM_PLAYBOOKS, ...LP_HISTORY_PLAYBOOKS];
+research.push(recheckDefinition([...PLAYBOOK_TOOLS, ...research]));
+export const RESEARCH_PLAYBOOKS = RESEARCH_IDS.map(id => research.find(tool => tool.id === id));
+if (research.length !== RESEARCH_IDS.length || RESEARCH_PLAYBOOKS.includes(undefined)) {
+  throw new Error('Invalid research Playbook catalog.');
+}
 
 export const PLAYBOOK_CONTRACT = Object.freeze({
   version: 1,

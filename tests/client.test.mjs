@@ -35,6 +35,7 @@ test('CoinGecko client accepts arrays only for known list endpoints', async () =
   });
   assert.deepEqual((await client.get('/coins/categories')).data, payload);
   assert.deepEqual((await client.get('/insights')).data, payload);
+  assert.deepEqual((await client.get('/derivatives/underlyings')).data, payload);
   await assert.rejects(() => client.get('/ping'), { code: 'COINGECKO_INVALID_RESPONSE' });
 });
 

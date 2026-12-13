@@ -3,6 +3,7 @@ import { createHmac } from 'node:crypto';
 import test from 'node:test';
 import { createAttestor, resultHash, verifyAttestation } from '../src/attestations.mjs';
 import { createGateway } from '../src/gateway.mjs';
+import { createEventFeed } from '../src/mcp-events.mjs';
 import { GatewayStore } from '../src/gateway-store.mjs';
 import { createPayPerUse, parseRateCard } from '../src/pay-per-use.mjs';
 import { evaluatePolicy, getPolicy, setPolicy, validatePolicyRules } from '../src/policies.mjs';
@@ -40,8 +41,8 @@ function upstream(state) {
   };
 }
 
-function setup({ balance = 1_000_000, attestor = createAttestor(), registered = false, now } = {}) {
-  const store = new GatewayStore(':memory:', { now });
+function setup({ balance = 1_000_000, attestor = createAttestor(), registered = false, now, lstPrice = 12_000 } = {}) {
+  const store = new GatewayStore(':memory:', { now, allowTestKeys: true });
   const workspace = registered
     ? store.createRegisteredAccount({ name: 'Desk', email: 'desk@example.test', passwordHash: 'fixture-only', monthlyLimit: 1_000 }).session
     : store.createKey({ name: 'agent', monthlyLimit: 1_000 });
@@ -50,7 +51,7 @@ function setup({ balance = 1_000_000, attestor = createAttestor(), registered = 
   const state = { stale: false };
   const gateway = createGateway({ store, client: upstream(state), access: ACCESS });
   const billing = createPayPerUse({ store, gateway, rateCard: parseRateCard(JSON.stringify({
-    version: 'test', tools: { [LST]: 12_000, 'pb.solana.tx_preflight': 12_000 },
+    version: 'test', tools: { [LST]: lstPrice, 'pb.solana.tx_preflight': 12_000 },
   })), attestor, sandbox: createSandbox() });
   return { store, key, workspace, auth: `Bearer ${key.token}`, state, billing, attestor };
 }
@@ -336,6 +337,28 @@ test('webhook delivery connects only to the pinned address and still verifies th
   const result = await postPinned(new URL(`https://hooks.example.com:${port}/nodex`), pinned, { body: '{"a":1}', headers: { 'x-nodex-signature': 't=1,v1=00' } }, { ca: cert });
   assert.deepEqual([result.status, seen.host, seen.body, seen.signature], [204, `hooks.example.com:${port}`, '{"a":1}', 't=1,v1=00']);
   await assert.rejects(postPinned(new URL(`https://other.example.com:${port}/x`), pinned, { body: '{}', headers: {} }, { ca: cert }), { code: 'ERR_TLS_CERT_ALTNAME_INVALID' });
+});
+
+test('a free scheduled recheck produces a verified Events warning without another run or charge', async t => {
+  const { store, key, billing, auth, attestor, state } = setup({balance:0, lstPrice:0});
+  t.after(()=>store.close());
+  let at = new Date();
+  const watches = createWatches({store,billing,getToolDefinition,prepareTool,now:()=>at});
+  watches.create(key.id,{toolId:LST,arguments:{tokenAddress:JITOSOL},intervalMinutes:15,maxCostMicros:0});
+  const [first] = await watches.runDue();
+  const deps = {authorization:auth,billing,authorizeResearch:()=>store.authorize(auth,'playbooks:run')};
+  const poll = createEventFeed(store,attestor);
+  const request = {name:'playbook.warning',arguments:{runId:first.runId}};
+  const { cursor } = poll(deps,request);
+  state.stale = true;
+  at = new Date(at.getTime()+901000);
+  const [next] = await watches.runDue();
+  const batch = poll(deps,{...request,cursor});
+  assert.equal(batch.events[0].eventId,next.runId);
+  assert.ok(batch.events[0].data.evidence.warnings.some(s=>s.severity==='critical'));
+  assert.deepEqual(poll(deps,{...request,cursor:batch.cursor}).events,[]);
+  assert.equal(store.listPaidRuns(key.id).length,2);
+  assert.deepEqual(store.getBalance(key.id),{currency:'USD',availableMicros:0,reservedMicros:0});
 });
 
 test('a requested recheck waits, claims once across ticks, and can be cancelled', async () => {

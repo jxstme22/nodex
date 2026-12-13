@@ -26,12 +26,31 @@ function parseEnvFile(contents) {
 export function loadEnv() {
   try {
     const values = parseEnvFile(readFileSync(resolve(ROOT, '.env'), 'utf8'));
+    // An explicit RPC override (including a disabled fixture) also replaces its .env failover policy.
+    if (process.env.SOLANA_RPC_URL !== undefined) delete values.SOLANA_RPC_PUBLIC_FALLBACK;
     for (const [key, value] of Object.entries(values)) {
       if (process.env[key] === undefined) process.env[key] = value;
     }
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
   }
+}
+
+// Explicit opt-in keeps a local key from replacing an intentionally disabled or test RPC.
+export function solanaConfig(env) {
+  let solanaRpcUrl = env.SOLANA_RPC_URL || '';
+  const fallback = env.SOLANA_RPC_PUBLIC_FALLBACK ?? 'false';
+  if (!['true', 'false'].includes(fallback)) throw new Error('SOLANA_RPC_PUBLIC_FALLBACK must be true or false.');
+  if (solanaRpcUrl === 'helius') {
+    const key = env.HELIUS_API_KEY?.trim();
+    if (!key || !/^[A-Za-z0-9_-]{1,256}$/.test(key)) throw new Error('Set a valid HELIUS_API_KEY for the Helius mainnet RPC.');
+    const url = new URL('https://mainnet.helius-rpc.com/');
+    url.searchParams.set('api-key', key);
+    solanaRpcUrl = url.href;
+  } else if (fallback === 'true') {
+    throw new Error('Public failover requires SOLANA_RPC_URL=helius.');
+  }
+  return { solanaRpcUrl, solanaPublicFallback: fallback === 'true' };
 }
 
 export function getConfig() {
@@ -44,6 +63,8 @@ export function getConfig() {
     throw new Error('CG_API_BASE_URL must be an HTTPS CoinGecko API URL without credentials, a query, or a fragment.');
   }
   const jupiterBaseUrl = validateJupiterBaseUrl(process.env.JUPITER_API_BASE_URL || JUPITER_DEFAULT_BASE_URL);
+  const jupiterRps = process.env.JUPITER_REQUESTS_PER_SECOND || '1';
+  if (!/^(?:[1-9][0-9]?|100)$/.test(jupiterRps)) throw new Error('JUPITER_REQUESTS_PER_SECOND must be an integer from 1 to 100.');
   const raydiumSetting = (process.env.RAYDIUM_API_ENABLED ?? 'true').trim();
   if (!['true', 'false'].includes(raydiumSetting)) throw new Error('RAYDIUM_API_ENABLED must be true or false.');
   const watchesSetting = (process.env.CRYPTONODE_WATCHES ?? 'true').trim();
@@ -101,9 +122,10 @@ export function getConfig() {
     apiKey: process.env.CG_API_KEY || '',
     apiBaseUrl: parsedBase.toString().replace(/\/$/, ''),
     apiKeyHeader: process.env.CG_API_KEY_HEADER || 'x-cg-pro-api-key',
-    solanaRpcUrl: process.env.SOLANA_RPC_URL || '',
+    ...solanaConfig(process.env),
     jupiterApiKey: process.env.JUPITER_API_KEY?.trim() || '',
     jupiterBaseUrl,
+    jupiterRequestsPerSecond: Number(jupiterRps),
     raydiumEnabled: raydiumSetting === 'true',
     poolWatchDb: process.env.CRYPTONODE_POOL_WATCH_DB || '',
     watchesEnabled: watchesSetting === 'true',

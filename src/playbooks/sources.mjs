@@ -58,11 +58,15 @@ export async function readCoinGeckoPrice(client, address, toolId, id = 'coingeck
 
 export async function readJupiterPrices(client, mints, toolId, id = 'jupiter-price') {
   const identity = { id, provider: 'jupiter', toolId: 'jup.price' };
-  if (!jupiterReady(client)) return skipped(identity, 'not_configured');
-  const result = await attempt(identity, () => client.jupiter.getPrices(mints, { toolId }));
-  if (!result.data) return result;
-  const byMint = new Map(result.data.prices.map((entry) => [entry.mint, entry]));
-  return { ...result, data: byMint };
+  if (!jupiterReady(client) || typeof client.jupiter.getPrices !== 'function') return skipped(identity, 'not_configured');
+  return attempt(identity, async () => {
+    const response = await client.jupiter.getPrices(mints, { toolId });
+    const prices = response?.data?.prices;
+    if (!Array.isArray(prices) || prices.some(entry => !entry || typeof entry.mint !== 'string')) {
+      throw new AppError('Jupiter returned an invalid price list.', { code: 'JUPITER_INVALID_RESPONSE', status: 502 });
+    }
+    return { data: new Map(prices.map(entry => [entry.mint, entry])), meta: response.meta };
+  });
 }
 
 export async function readMint(client, address, toolId, id = 'solana.rpc.mint') {
@@ -74,7 +78,7 @@ export async function readMint(client, address, toolId, id = 'solana.rpc.mint') 
 // Jupiter ExactIn quote. The raw outAmount is converted with the decimals Jupiter or RPC reported.
 export async function readQuote(client, { inputMint, outputMint, amount, slippageBps = 50 }, toolId, id) {
   const identity = { id, provider: 'jupiter', toolId: 'cn.solana.jupiter_quote_check' };
-  if (!jupiterReady(client)) return skipped(identity, 'not_configured');
+  if (!jupiterReady(client) || typeof client.jupiter.getQuote !== 'function') return skipped(identity, 'not_configured');
   return attempt(identity, () => client.jupiter.getQuote({ inputMint, outputMint, amount, slippageBps }, { toolId }), { missingCodes: ['JUPITER_NO_ROUTE'] });
 }
 

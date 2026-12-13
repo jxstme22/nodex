@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { AppError } from './errors.mjs';
+import { ProviderLane } from './provider-lane.mjs';
 
 export const JUPITER_DEFAULT_BASE_URL = 'https://api.jup.ag/swap/v1';
 const ALLOWED_HOSTS = new Set(['api.jup.ag', 'lite-api.jup.ag']);
@@ -201,7 +202,14 @@ function decodeLendTokens(body) {
 }
 
 export class JupiterClient {
-  constructor({ apiKey = '', baseUrl = JUPITER_DEFAULT_BASE_URL, fetchImpl = fetch, timeoutMs = 10_000 } = {}) {
+  #lane;
+
+  constructor({ apiKey = '', baseUrl = JUPITER_DEFAULT_BASE_URL, fetchImpl = fetch, timeoutMs = 10_000, requestsPerSecond } = {}) {
+    if (requestsPerSecond) {
+      this.#lane = new ProviderLane({
+        spacing: Math.ceil(1050 / requestsPerSecond), name: 'Jupiter', code: 'JUPITER_RATE_LIMITED',
+      });
+    }
     this.apiKey = apiKey;
     this.baseUrl = validateJupiterBaseUrl(baseUrl);
     this.keyless = new URL(this.baseUrl).hostname === 'lite-api.jup.ag';
@@ -209,11 +217,26 @@ export class JupiterClient {
     this.timeoutMs = timeoutMs;
   }
 
+  // One key budget for quotes, token metadata, prices and lending. No automatic replay.
+  dispatch(meter, invoke) {
+    if (!this.#lane) return meter(() => invoke(this));
+    return this.#lane.dispatch(performance.now() + this.timeoutMs, remaining => meter(() =>
+      invoke(new JupiterClient({
+        apiKey: this.apiKey, baseUrl: this.baseUrl, timeoutMs: remaining,
+        fetchImpl: async (...args) => {
+          const response = await this.fetchImpl(...args);
+          if (response.status === 429) this.#lane.cool(response.headers?.get?.('retry-after'));
+          return response;
+        },
+      }))));
+  }
+
   get configured() {
     return Boolean(this.apiKey) || this.keyless;
   }
 
   async getToken(mint) {
+    if (this.#lane) return this.dispatch(call => call(), client => client.getToken(mint));
     if (!this.configured) {
       throw new AppError('Jupiter API key is not configured. Add JUPITER_API_KEY to the gateway environment.', {
         code: 'JUPITER_API_KEY_MISSING', status: 503,
@@ -233,6 +256,7 @@ export class JupiterClient {
   }
 
   async getPrices(mints) {
+    if (this.#lane) return this.dispatch(call => call(), client => client.getPrices(mints));
     if (!this.configured) {
       throw new AppError('Jupiter API key is not configured. Add JUPITER_API_KEY to the gateway environment.', {
         code: 'JUPITER_API_KEY_MISSING', status: 503,
@@ -253,6 +277,7 @@ export class JupiterClient {
   }
 
   async getLendTokens() {
+    if (this.#lane) return this.dispatch(call => call(), client => client.getLendTokens());
     if (!this.configured) {
       throw new AppError('Jupiter API key is not configured. Add JUPITER_API_KEY to the gateway environment.', {
         code: 'JUPITER_API_KEY_MISSING', status: 503,
@@ -303,6 +328,7 @@ export class JupiterClient {
   }
 
   async getQuote({ inputMint, outputMint, amount, slippageBps }) {
+    if (this.#lane) return this.dispatch(call => call(), client => client.getQuote({ inputMint, outputMint, amount, slippageBps }));
     if (!this.configured) {
       throw new AppError('Jupiter API key is not configured. Add JUPITER_API_KEY to the gateway environment.', {
         code: 'JUPITER_API_KEY_MISSING', status: 503,
@@ -364,7 +390,7 @@ export class JupiterClient {
             : 'JUPITER_REQUEST_FAILED';
       const status = response.status === 429 ? 429 : 502;
       throw new AppError(`Jupiter returned HTTP ${response.status}.`, {
-        code, status, details: { ...provenance(), ...(upstreamCode ? { upstreamCode } : {}) },
+        code, status, details: { ...provenance(), ...(upstreamCode === 'INVALID_MINT' ? { upstreamCode } : {}) },
       });
     }
 

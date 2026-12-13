@@ -62,3 +62,24 @@
   .investigation .intro { padding-top:28px; }
   .investigation .intro .bar { font-size:13px; }
 }
+
+.investigation .intro nav { display:flex; gap:8px 18px; flex-wrap:wrap; }
+.investigation form.trench { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.investigation .trench .button { grid-column: -2 / -1; }
+.investigation .trench label { min-width:0; grid-template-columns:minmax(0,1fr); }
+.investigation .detail { scroll-margin-top:84px; }
+.investigation .pool-risk { padding:4px 9px; border-radius:6px; background:var(--panel-inset); color:var(--soft); font-size:14px; font-weight:550; }
+.investigation .risk-high { color:var(--negative); background:#fff2f2; }
+.investigation .risk-elevated { color:#834a06; background:#fff7e7; }
+.investigation .pool-facts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin:16px 0; padding:16px 0; border-block:1px solid var(--line); }
+.pool-facts dt { color:var(--soft); font-size:14px; line-height:1.4; }
+.pool-facts dd { font:500 clamp(15px,1.6vw,19px)/1.4 var(--mono); margin:4px 0 0; overflow-wrap:anywhere; }
+.investigation .pool-reading h3 { margin-top:24px; }
+.investigation .pool-reading p, .investigation .trench ~ #report .bar ~ p { margin-top:8px; }
+@media(max-width:800px) {
+  .investigation form.trench, .investigation .pool-facts { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:530px) {
+  .investigation form.trench { grid-template-columns:minmax(0,1fr); }
+  .investigation .pool-facts { gap:14px 10px; }
+}

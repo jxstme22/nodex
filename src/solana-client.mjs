@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { ProviderLane } from './provider-lane.mjs';
 import { AppError } from './errors.mjs';
 import { validateTokenAddress } from './validation.mjs';
 
@@ -249,10 +250,22 @@ function decodeAccountMeta(result, address, length, provenance) {
   };
 }
 
-export class SolanaClient {
-  #rpcUrl;
+class RpcLane extends ProviderLane {
+  constructor(url) {
+    const helius = url.origin === 'https://mainnet.helius-rpc.com';
+    const publicRpc = url.origin === 'https://api.mainnet-beta.solana.com';
+    super({ spacing: helius ? 130 : publicRpc ? 350 : 0, name: 'Solana RPC', code: 'SOLANA_RPC_RATE_LIMITED' });
+    this.url = url;
+    this.helius = helius;
+  }
+}
 
-  constructor({ rpcUrl, fetchImpl = fetch, timeoutMs = 15_000 } = {}) {
+export class SolanaClient {
+  #primary;
+  #backup;
+  #meter = (invoke) => invoke();
+
+  constructor({ rpcUrl, fetchImpl = fetch, timeoutMs = 15_000, publicFallback = false } = {}) {
     if (rpcUrl) {
       let url;
       try {
@@ -263,10 +276,23 @@ export class SolanaClient {
       if (url.protocol !== 'https:' || url.username || url.password || url.hash) {
         throw new AppError('SOLANA_RPC_URL must use HTTPS without userinfo or a fragment.', { code: 'SOLANA_RPC_INVALID_CONFIG', status: 503 });
       }
-      this.#rpcUrl = url;
+      this.#primary = new RpcLane(url);
+      if (publicFallback) {
+        if (!this.#primary.helius) throw new AppError('Public fallback requires Helius mainnet.', { code: 'SOLANA_RPC_INVALID_CONFIG', status: 503 });
+        this.#backup = new RpcLane(new URL('https://api.mainnet-beta.solana.com/'));
+      }
     }
     this.fetchImpl = fetchImpl;
     this.timeoutMs = timeoutMs;
+  }
+
+  // Bind each attempt to this run while sharing endpoint backpressure across runs.
+  withMeter(meter) {
+    const scoped = new SolanaClient({ fetchImpl: this.fetchImpl, timeoutMs: this.timeoutMs });
+    scoped.#primary = this.#primary;
+    scoped.#backup = this.#backup;
+    scoped.#meter = meter;
+    return scoped;
   }
 
   async getMint(tokenAddress) {
@@ -380,6 +406,56 @@ export class SolanaClient {
     });
   }
 
+  // Short, caller-bounded windows. A reference to an account alone is not a swap.
+  async getSignaturesForAddress(account, { limit = 12, before } = {}) {
+    const address = validateTokenAddress(account, 'solana');
+    if (!Number.isInteger(limit) || limit < 1 || limit > 50
+      || (before !== undefined && (typeof before !== 'string' || !SOLANA_SIGNATURE.test(before)))) {
+      throw new AppError('Use a limit of 1–50 and a valid optional signature cursor.', { code: 'INVALID_ARGUMENT', status: 400 });
+    }
+    return this.#request({
+      method: 'getSignaturesForAddress', params: [address, { limit, ...(before && { before }), commitment: 'finalized' }],
+      sourceUrl: 'https://solana.com/docs/rpc/http/getsignaturesforaddress', subject: 'the account history',
+      decode(rows, meta) {
+        if (!Array.isArray(rows) || rows.length > limit ||
+            rows.some((row, i) => typeof row?.signature !== 'string' || !SOLANA_SIGNATURE.test(row.signature)
+              || !Number.isSafeInteger(row.slot) || row.slot < 0 || !Object.hasOwn(row, 'err')
+              || (row.confirmationStatus != null && row.confirmationStatus !== 'finalized')
+              || (row.blockTime != null && !Number.isSafeInteger(row.blockTime))
+              || (i > 0 && rows[i-1].slot < row.slot))
+            || new Set(rows.map(row => row.signature)).size !== rows.length) {
+          throw providerError('Solana RPC returned inconsistent account history.', 'SOLANA_RPC_INVALID_RESPONSE', meta);
+        }
+        return rows;
+      },
+    });
+  }
+
+  async getTransaction(signature) {
+    if (typeof signature !== 'string' || !SOLANA_SIGNATURE.test(signature)) {
+      throw new AppError('Provide a Solana transaction signature.', { code: 'INVALID_ARGUMENT', status: 400 });
+    }
+    return this.#request({
+      method: 'getTransaction', params: [signature, { encoding: 'json', commitment: 'finalized', maxSupportedTransactionVersion: 1 }],
+      sourceUrl: 'https://solana.com/docs/rpc/http/gettransaction', subject: 'the finalized transaction',
+      decode(tx, meta) {
+        if (tx === null) throw providerError('Transaction history unavailable.', 'SOLANA_TRANSACTION_UNAVAILABLE', meta, 404);
+        const message = tx?.transaction?.message;
+        const info = tx?.meta;
+        if (!Array.isArray(tx?.transaction?.signatures) || tx.transaction.signatures[0] !== signature
+          || !Number.isSafeInteger(tx.slot) || tx.slot < 0 || (tx.blockTime != null && !Number.isSafeInteger(tx.blockTime))
+          || !Array.isArray(message?.accountKeys) || !message.accountKeys.length || !Array.isArray(message.instructions)
+          || !info || !Object.hasOwn(info, 'err') || !Number.isSafeInteger(info.fee) || info.fee < 0
+          || !Array.isArray(info.preBalances) || !Array.isArray(info.postBalances)
+          || info.preBalances.length !== info.postBalances.length || info.preBalances.length < message.accountKeys.length
+          || ['preTokenBalances','postTokenBalances','innerInstructions','logMessages'].some(k=>info[k] != null && !Array.isArray(info[k]))) {
+          throw providerError('Solana RPC returned an invalid transaction.', 'SOLANA_RPC_INVALID_RESPONSE', meta);
+        }
+        return tx;
+      },
+    });
+  }
+
   async getSignatureStatuses(signatures) {
     if (!Array.isArray(signatures) || signatures.length < 1 || signatures.length > 256
         || [...signatures].some((signature) => typeof signature !== 'string' || !SOLANA_SIGNATURE.test(signature))) {
@@ -393,11 +469,38 @@ export class SolanaClient {
     });
   }
 
-  async #request({ method, params, sourceUrl, subject, decode }) {
-    if (!this.#rpcUrl) {
+  async #request(request) {
+    if (!this.#primary) {
       throw new AppError('Solana RPC is not configured.', { code: 'SOLANA_RPC_NOT_CONFIGURED', status: 503 });
     }
 
+    // Never send a caller's serialized transaction to another operator.
+    const read = request.method !== 'simulateTransaction';
+    const backup = read ? this.#backup : undefined;
+    const deadline = performance.now() + this.timeoutMs;
+    const first = backup && this.#primary.cooling && !backup.cooling ? backup : this.#primary;
+    const attempt = (lane, timeoutCap = this.timeoutMs) => lane.dispatch(deadline, remaining =>
+      this.#meter(() => this.#fetch(lane, request, Math.min(remaining, timeoutCap))));
+    try {
+      return await attempt(first, backup && first === this.#primary ? 8000 : this.timeoutMs);
+    } catch (error) {
+      // Failed fetches count too. A second reservation may reject without making a request.
+      if (!read || performance.now() >= deadline) throw error;
+      const alternate = first === this.#primary ? backup : this.#primary;
+      // A concurrent 429 may have cooled the primary while this read was still queued.
+      const canSwitch = alternate && !alternate.cooling;
+      if (!error.transientRpc && !(canSwitch && error.code === 'SOLANA_RPC_RATE_LIMITED')) throw error;
+      const retry = canSwitch ? alternate : first;
+      try {
+        return await attempt(retry);
+      } catch (second) {
+        if (second.code === 'RUN_CALL_LIMIT_EXCEEDED') throw error;
+        throw second;
+      }
+    }
+  }
+
+  async #fetch(lane, { method, params, sourceUrl, subject, decode }, timeout) {
     const requestId = randomUUID();
     const startedAt = Date.now();
     let response;
@@ -411,8 +514,15 @@ export class SolanaClient {
       upstreamStatus: response?.status,
     });
 
+    const transient = error => {
+      if (lane.spacing) {
+        lane.cool(response?.headers?.get?.('retry-after'));
+        Object.defineProperty(error, 'transientRpc', { value: true });
+      }
+      return error;
+    };
     try {
-      response = await this.fetchImpl(this.#rpcUrl.href, {
+      response = await this.fetchImpl(lane.url.href, {
         method: 'POST',
         headers: { accept: 'application/json', 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -421,7 +531,7 @@ export class SolanaClient {
           method,
           params,
         }),
-        signal: AbortSignal.timeout(this.timeoutMs),
+        signal: AbortSignal.timeout(timeout),
         redirect: 'error',
       });
       if (response.ok) payload = JSON.parse(await response.text());
@@ -431,23 +541,30 @@ export class SolanaClient {
         throw providerError('Solana RPC returned invalid JSON.', 'SOLANA_RPC_INVALID_RESPONSE', provenance());
       }
       if (error?.name === 'TimeoutError' || error?.name === 'AbortError') {
-        throw providerError('Solana RPC request timed out.', 'SOLANA_RPC_TIMEOUT', provenance());
+        throw transient(providerError('Solana RPC request timed out.', 'SOLANA_RPC_TIMEOUT', provenance()));
       }
-      throw providerError('Could not connect to Solana RPC.', 'SOLANA_RPC_NETWORK_ERROR', provenance());
+      throw transient(providerError('Could not connect to Solana RPC.', 'SOLANA_RPC_NETWORK_ERROR', provenance()));
     }
 
     const meta = provenance();
     if (response.status === 429) {
-      throw providerError('Solana RPC rate limit reached.', 'SOLANA_RPC_RATE_LIMITED', meta, 429);
+      throw transient(providerError('Solana RPC rate limit reached.', 'SOLANA_RPC_RATE_LIMITED', meta, 429));
     }
     if (!response.ok) {
-      throw providerError(`Solana RPC returned HTTP ${response.status}.`, 'SOLANA_RPC_REQUEST_FAILED', meta);
+      const error = providerError('Solana RPC returned HTTP ' + response.status + '.', 'SOLANA_RPC_REQUEST_FAILED', meta);
+      throw [408, 500, 502, 503, 504].includes(response.status) ? transient(error) : error;
     }
 
     if (payload?.jsonrpc !== '2.0' || payload.id !== requestId) {
       throw providerError('Solana RPC returned an invalid JSON-RPC response.', 'SOLANA_RPC_INVALID_RESPONSE', meta);
     }
     if (payload.error) {
+      if (payload.error.code === 429 || payload.error.code === -32429) {
+        throw transient(providerError('Solana RPC rate limit reached.', 'SOLANA_RPC_RATE_LIMITED', meta, 429));
+      }
+      if (payload.error.code === -32005) {
+        throw transient(providerError('Solana RPC node is behind.', 'SOLANA_RPC_REQUEST_FAILED', meta));
+      }
       throw providerError(`Solana RPC could not retrieve ${subject}.`, 'SOLANA_RPC_REQUEST_FAILED', meta);
     }
 

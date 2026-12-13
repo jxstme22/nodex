@@ -1,19 +1,22 @@
 # NodeX · Power up your agent
 
-NodeX gives your AI agent 15 crypto Playbooks. Ask about a market move, check a token, compare a trade, review wallets and yield, or inspect a transaction before signing. Your assistant can combine the checks, show where sources disagree and tell you what it still cannot verify. Each live run comes with a signed receipt.
+NodeX gives your AI agent 28 crypto Playbooks. Find new Solana pools, check what a sale would return, compare Meteora liquidity ranges, or follow changes in a pool. Your assistant can combine checks and show where sources disagree. Live results come with signed receipts, and partial coverage is visible in the result.
 
 Our flagship demo asks a question a price chart cannot answer. “If I held $1,000 of these new Solana tokens, what could I actually sell them for?” Four Playbooks work together. CoinGecko finds recent pools and supplies market context. NodeX checks token controls on Solana, requests Jupiter sell quotes and investigates suspicious activity using a sample of trades.
 
 In the recorded case, a pool showed $9.61 million in daily volume. The quote for $1,000 of TOWN was just $953.67. In a separate comparison, cutting the quantity by 90% narrowed the gap from 4.50% to 0.80%. The token warning remained. Neither candidate cleared the checks.
 
-The December 12 feature connects existing Playbooks into one investigation with a replay, live checks, size comparisons and an optional one-time safety recheck. Try the replay without an account. All 15 Playbooks are free during beta. NodeX never trades. Powered by CoinGecko API.
+The December 12 feature connects existing Playbooks into one investigation with a replay, live checks, size comparisons and an optional one-time safety recheck. In a separate live test, a scheduled Muse task reported an actual BONK/SOL liquidity decline and displayed the signed alert without another prompt. Try the investigation replay without an account. All 28 Playbooks are free during beta. NodeX estimates and reports. [Powered by CoinGecko API](https://www.coingecko.com/en/api)
 
 [Replay the investigation](https://nodex.wrektz.fun/investigate) · [See the catalog](https://nodex.wrektz.fun/playbooks) · [Watch the captioned walkthrough](nodex-demo.mp4)
 
-## The 15 Playbooks
+## The 28 Playbooks
 
 | Group | Question | Playbooks |
 | --- | --- | --- |
+| Trenching | Did buyers come back, and can I still get out? | Check This Call, Find a Second Wave, Who’s Still In?, Price My Exit, Replay My Trade |
+| Meteora LP | Did fees cover the cost of changing inventory? | Find Fee-Paying Pools, Compare Ranges, LP Session Replay, Reset or Wait?, Did Fees Beat Holding? |
+| Follow a wallet | Would I have been in time? | Can I Keep Up?, Trade, LP or Pass?, What Changed? |
 | Check a token | Is it safe to touch? | Token Safety Check, Batch Token Safety, Launch Triage |
 | Before a trade | Is the price fair, and can I get out? | Pre-trade Check, Price Sanity Check, Exit Check |
 | Before it signs | Allow, review, or deny? | Agent Guard, Transaction Preflight, Transfer Preflight |
