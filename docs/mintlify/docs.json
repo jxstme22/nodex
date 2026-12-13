@@ -1,0 +1,56 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "name": "NodeX",
+  "theme": "mint",
+  "version": 2,
+  "appearance": { "default": "light" },
+  "colors": {
+    "primary": "#2756AD",
+    "light": "#9CBBFA",
+    "dark": "#2756AD"
+  },
+  "background": {
+    "color": { "light": "#FFFFFF", "dark": "#131416" }
+  },
+  "fonts": {
+    "family": "Instrument Sans",
+    "source": "/fonts/instrument-sans.woff2",
+    "format": "woff2"
+  },
+  "logo": {
+    "light": "/images/nodex-wordmark.svg",
+    "dark": "/images/nodex-wordmark-dark.svg",
+    "href": "/"
+  },
+  "favicon": "/images/nodex.svg",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Start here",
+        "groups": [
+          { "group": "Getting started", "pages": ["index", "quickstart", "mcp/connect"] }
+        ]
+      },
+      {
+        "tab": "Playbooks",
+        "groups": [
+          { "group": "Research guides", "pages": ["playbooks/catalog", "playbooks/trenching", "playbooks/meteora"] },
+          { "group": "Results and alerts", "pages": ["mcp/cards", "mcp/events"] }
+        ]
+      },
+      {
+        "tab": "API reference",
+        "groups": [
+          { "group": "REST API", "pages": ["api/authentication", "api/playbooks", "api/receipts"] },
+          { "group": "MCP", "pages": ["mcp/research"] }
+        ]
+      }
+    ]
+  },
+  "navbar": {
+    "links": [
+      { "label": "Changelog", "href": "https://nodex.wrektz.fun/changelog" }
+    ],
+    "primary": { "type": "button", "label": "Dashboard", "href": "https://nodex.wrektz.fun/dashboard" }
+  }
+}

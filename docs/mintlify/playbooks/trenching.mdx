@@ -1,0 +1,23 @@
+---
+title: "Investigate new Solana pools"
+sidebarTitle: "Trenching Terminal"
+description: "Use NodeX to screen Solana pools, investigate token activity, and check whether an exit quote holds at your size."
+keywords: ["trenching", "memecoin", "new pools", "Launch Triage", "exit quote"]
+---
+
+Start Trenching Terminal with **Launch Triage** for a fresh shortlist or **Find a Second Wave** to look for renewed buying. In a compatible client, pick a result in the card to open a follow-up with the mint or pool carried through. [Connect your agent](/mcp/connect)
+
+```text
+Find Solana pools under 24 hours old with at least $25,000 in reported liquidity. Show five candidates and explain which ones have incomplete evidence.
+```
+
+| If you want to know | Follow up with | What to check |
+| --- | --- | --- |
+| Who can change the token? | Token Safety Check | Mint and freeze authorities, holder concentration, and source coverage |
+| Do sampled buyers still hold it? | Who’s Still In? | Sample size and which balances and sales were actually observed |
+| What could I get back at my size? | Exit Check or Price My Exit | Sale quantity, reference value, quoted proceeds, and quote time |
+| What changed in this pool? | Pool Move Explainer | Same pool address, comparison window, trade sample, and liquidity reading |
+
+When comparing sale sizes, ask for separate quotes on the same mint and compare the quantity, price reference, and quote time. Price My Exit takes `amountRaw` as a string in the token’s smallest units. A missing route or an unavailable source leaves a gap in the evidence. A quote is an estimate of proceeds.
+
+The investigation replay shows how a smaller quote gap can leave the original token warning intact. [Try the recorded case](https://nodex.wrektz.fun/investigate)

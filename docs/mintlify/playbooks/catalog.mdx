@@ -1,0 +1,47 @@
+---
+title: "Playbook catalog"
+description: "Choose from 28 NodeX Playbooks for tokens, Solana trading, Meteora LP, wallets, markets, and transaction review."
+keywords: ["Playbooks", "tool IDs", "crypto research"]
+---
+
+Start with the question you want answered. The public catalog lists current availability, prices, input schemas, and example arguments. Use the stable ID in an API call. Agent Guard uses `guard_action` in MCP or `POST /v1/guard` in REST. [Browse Playbooks](https://nodex.wrektz.fun/playbooks) · [Read the catalog JSON](https://nodex.wrektz.fun/v1/playbooks)
+
+## Trenching and Meteora LP
+
+| Playbook | ID | Use it to |
+| --- | --- | --- |
+| Check This Call | `pb.solana.check_call` | Check a Solana token tip against activity and safety evidence |
+| Find a Second Wave | `pb.solana.second_wave` | Look for renewed buying in recent pools |
+| Who’s Still In? | `pb.solana.still_in` | Check whether sampled buyers still hold the token |
+| Price My Exit | `pb.solana.price_exit` | Request a sale quote for the actual token quantity |
+| Replay My Trade | `pb.solana.replay_trade` | Review the visible token and cash flows for a trade |
+| Find Fee-Paying Pools | `pb.solana.fee_pools` | Find classic Meteora pools with observed fee activity |
+| Compare Ranges | `pb.solana.compare_ranges` | Compare hypothetical liquidity ranges under the same assumptions |
+| LP Session Replay | `pb.solana.lp_session` | Review a wallet’s observed liquidity position history |
+| Reset or Wait? | `pb.solana.reset_or_wait` | Check range position and model the cost of resetting |
+| Did Fees Beat Holding? | `pb.solana.fees_vs_hold` | Compare observed LP results with holding the original assets |
+| Can I Keep Up? | `pb.solana.keep_up` | Check what exposure remained after a delay |
+| Trade, LP or Pass? | `pb.solana.trade_or_lp` | Compare trade and LP evidence for the same pool |
+| What Changed? | `pb.solana.what_changed` | Repeat a supported Playbook and compare with matching history |
+
+## Checks, markets, and wallets
+
+| Playbook | ID | Use it to |
+| --- | --- | --- |
+| Token Safety Check | `pb.solana.token_safety` | Check authorities, concentration, liquidity, and token warnings |
+| Batch Token Safety | `pb.solana.token_safety_batch` | Check up to ten tokens together |
+| Launch Triage | `pb.solana.launch_triage` | Screen new Solana pools against your filters |
+| Pre-trade Check | `pb.solana.pre_trade_check` | Combine quote and safety evidence before a swap |
+| Price Sanity Check | `pb.solana.price_sanity` | Compare prices across sources |
+| Exit Check | `pb.solana.exit_check` | Estimate sale proceeds and explain possible blockers |
+| Agent Guard | `pb.solana.guard` | Get an allow, review, or deny verdict for a proposed action |
+| Transaction Preflight | `pb.solana.tx_preflight` | Check a proposed Solana transaction and its effects |
+| Transfer Preflight | `pb.solana.transfer_preflight` | Check a transfer recipient, token controls, and account requirements |
+| Market Outlook | `pb.solana.market_outlook` | Read candles, trend, and conditional price levels |
+| Pool Move Explainer | `pb.solana.pool_move_explain` | Inspect pool activity, liquidity, and price movement |
+| Stablecoin Peg Health | `pb.solana.peg_health` | Check a stablecoin’s price against its peg |
+| Wallet Health | `pb.solana.wallet_health` | Review wallet balances and open token permissions |
+| Liquid Staking Health | `pb.solana.lst_health` | Check a liquid staking token against SOL and market quotes |
+| Yield Check | `pb.solana.yield_check` | Compare yield evidence and its risks |
+
+For a repeatable workflow, start with [Trenching Terminal](/playbooks/trenching) or [Meteora LP Workbench](/playbooks/meteora).

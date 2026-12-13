@@ -1,0 +1,44 @@
+---
+title: "Follow a Playbook with MCP Events"
+sidebarTitle: "Pool alerts and events"
+description: "Follow new pools and liquidity changes by polling signed NodeX Playbook results from a compatible client."
+keywords: ["MCP Events", "pool alerts", "watch", "liquidity drop"]
+---
+
+Use MCP Events to follow a specific Playbook question over time. An authorized watch, a scheduled client task, or a later manual run supplies the next observation. Your client polls NodeX to receive matching events. Delivery while you are away depends on the client continuing to run or poll.
+
+## Follow a liquidity threshold
+
+1. Run **Pool Move Explainer** with the `poolAddress` and `lookbackHours` you want to follow. Leave `before` unset for a rolling check.
+2. Keep the signed receipt ID. Discover support for `io.modelcontextprotocol/events` using `server/discover`, then call `events/list`. Use the [modern HTTP envelope](/mcp/research#discover-skills-and-tasks) and declare `io.modelcontextprotocol/events` in its extension map.
+3. Poll `pool.liquidity_drop` with the seed ID. On the first request send `cursor: null`. The first poll starts from now and returns a cursor. Make sure the next run uses the same Playbook and arguments.
+4. Save the cursor after processing each batch. Follow `hasMore` immediately. Otherwise wait the returned `nextPollMs` before polling again. Deduplicate deliveries by `eventId` within the subscription.
+
+Use the following `events/poll` parameters alongside the standard `_meta` envelope. Set `Mcp-Method: events/poll` and `Mcp-Name: pool.liquidity_drop` on the request.
+
+```json
+{
+  "name": "pool.liquidity_drop",
+  "arguments": { "runId": "REPLACE_WITH_SEED_RECEIPT_ID", "thresholdBps": 100 },
+  "cursor": null,
+  "maxEvents": 10,
+  "maxAgeMs": 3600000
+}
+```
+
+For pool liquidity, `thresholdBps` accepts whole numbers from 1 to 10,000. One basis point is 0.01%, so `100` means 1%. The default is 2,000 (20%). The comparison uses consecutive readings for the same pool and pair. Start a fresh cursor if you change the threshold. A decline in reported USD liquidity can reflect prices, pool balances, or both.
+
+## Available feeds
+
+| Event | Seed Playbook |
+| --- | --- |
+| `playbook.completed` | Any Playbook |
+| `playbook.warning` | Any Playbook |
+| `token.liquidity_drop` | Token Safety Check |
+| `trench.buyer_exit` | Who’s Still In? |
+| `meteora.position_opened` | LP Session Replay |
+| `meteora.out_of_range` | Reset or Wait? |
+| `pool.new_launch` | Launch Triage |
+| `pool.liquidity_drop` | Pool Move Explainer |
+
+Use `playbook.completed` to receive every new settled result, including partial or no-data results. `pool.new_launch` follows the filters from your seed Launch Triage run. Open both receipt IDs to compare the evidence. Stop polling to stop receiving events. Pause or remove any separate watch if you also want to stop scheduled checks. [Signed receipts](/api/receipts)

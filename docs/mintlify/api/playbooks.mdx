@@ -1,0 +1,54 @@
+---
+title: "List and run Playbooks over REST"
+sidebarTitle: "Playbooks API"
+description: "Read Playbook schemas, submit a live run, and retry it safely with an idempotency key."
+keywords: ["REST", "API", "idempotency", "run_playbook", "BONK"]
+---
+
+| Method | Path | Response |
+| --- | --- | --- |
+| `GET` | `/v1/playbooks` | `{ contract, playbooks }` with the shared result contract and each Playbook’s schema, examples, access, and price |
+| `GET` | `/v1/tools/{toolId}` | `{ tool }` with the specified catalog entry and input schema |
+| `POST` | `/v1/playbooks/run` | `{ run, replayed }` with the accepted run and its receipt |
+| `POST` | `/v1/guard` | `{ decision, run, replayed }` for a proposed `sign`, `transfer`, or `swap` action |
+
+## Run Token Safety Check
+
+Set `CRYPTONODE_API_KEY` using a [live key](/api/authentication), then run this in your shell. Keep `RUN_KEY` for retries of the same request. Generate a new key for a fresh observation.
+
+```sh
+RUN_KEY=$(uuidgen)
+
+curl --fail-with-body --silent --show-error \
+  https://nodex.wrektz.fun/v1/playbooks/run \
+  -H "Authorization: Bearer ${CRYPTONODE_API_KEY:?Set your NodeX key privately}" \
+  -H "Idempotency-Key: ${RUN_KEY}" \
+  -H 'Content-Type: application/json' \
+  --data '{
+    "playbookId": "pb.solana.token_safety",
+    "arguments": {
+      "tokenAddress": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+    },
+    "expectedMode": "live",
+    "maxCostMicros": 0
+  }'
+```
+
+`playbookId` and `arguments` are required. The argument schema depends on the Playbook. `expectedMode` checks that the credential matches the requested mode. With `maxCostMicros: 0`, NodeX only accepts a free quote. One dollar is 1,000,000 USD micros. Provider quotas still apply to free runs.
+
+## Read and retry the run
+
+Read `run.id`, `run.status`, and `run.httpStatus`. For a completed check, inspect the result under `run.result.data` and actual charge at `run.billing.chargedMicros`. A non-2xx response can include a run, so retain its ID when available. [Read and verify receipts](/api/receipts)
+
+Send the same header and body when retrying a lost response. An identical retry returns the original run. An in-progress retry can return `202`. Reusing the key for changed arguments returns `409 IDEMPOTENCY_CONFLICT`. A request without an idempotency key starts a new run on each call.
+
+| Status | Example code | What to check |
+| --- | --- | --- |
+| `400` | `INVALID_ARGUMENT` | Use the published input schema and verify IDs and argument types |
+| `401` | `INVALID_GATEWAY_KEY` | Check the key and issuing gateway |
+| `409` | `PRICE_LIMIT_EXCEEDED` | Review the catalog price and the requested spending ceiling |
+| `410` | `TOOL_NOT_OFFERED` | Use the Playbook in `error.details.use` when supplied |
+| `429` | `GATEWAY_QUOTA_EXCEEDED` | Check workspace usage and the current quota window |
+| `503` | `GATEWAY_BUSY` | Use `Retry-After` when supplied and preserve the idempotency key for a retry |
+
+Agent Guard returns `allow`, `review`, or `deny` and supporting reasons. The hosted V1 beta uses Guard for read-only review. [Playbook catalog](/playbooks/catalog)

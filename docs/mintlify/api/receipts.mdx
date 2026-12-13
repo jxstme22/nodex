@@ -1,0 +1,31 @@
+---
+title: "Verify a signed run receipt"
+sidebarTitle: "Receipts"
+description: "Retrieve a NodeX run, read its outcome and charge, and verify the Ed25519 signature and result hash."
+keywords: ["receipts", "attestation", "Ed25519", "SHA-256", "verification"]
+---
+
+Read your run using `GET /v1/runs/{runId}` with a key scoped for `runs:read`, or use `get_run_receipt` in MCP. In REST, the receipt is the `run` property. It contains `status`, `billing`, `usage`, `result`, and the signed `attestation` after settlement.
+
+```sh
+curl --fail-with-body --silent --show-error \
+  "https://nodex.wrektz.fun/v1/runs/${RUN_ID:?Set your receipt ID}" \
+  -H "Authorization: Bearer ${CRYPTONODE_API_KEY:?Set your NodeX key privately}" \
+  -o receipt.json
+```
+
+## Verify a saved result
+
+Send the attestation and the exact `run.result` as `{ attestation, result }` to `POST /v1/attestations/verify`. This example uses `jq` to extract both fields from the REST response.
+
+```sh
+jq '{attestation: .run.attestation, result: .run.result}' receipt.json |
+  curl --fail-with-body --silent --show-error \
+    https://nodex.wrektz.fun/v1/attestations/verify \
+    -H 'Content-Type: application/json' \
+    --data-binary @-
+```
+
+Check both `valid` and `resultMatches`. To verify only the attestation, omit `result`. If `resultOmitted` is true, the stored response no longer includes the original result. Verify the signed metadata or use an exact result you previously saved.
+
+For independent verification, fetch NodeX’s public Ed25519 key by `kid`. The signed message is `nodex-attestation-v1.` followed by the canonical JSON of `attestation.payload` (object keys sorted with no whitespace). `payload.resultHash` is the SHA-256 hash of the canonical result. The signature verifies what NodeX recorded. Read the result’s coverage and caveats to judge the strength of the evidence. [Attestation keys](https://nodex.wrektz.fun/.well-known/nodex-attestation.json)

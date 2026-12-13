@@ -1,0 +1,50 @@
+---
+title: "Use MCP Skills and wallet research tasks"
+sidebarTitle: "Skills and Tasks"
+description: "Discover six NodeX agent guides and compare public Solana wallets through supported MCP Tasks clients."
+keywords: ["MCP Skills", "MCP Tasks", "wallets", "Solana", "Meteora"]
+---
+
+NodeX publishes six agent guides covering trenching, Meteora pools, wallet history, markets, risk, and portfolios. Clients that support MCP Tasks can also compare one to five public Solana wallets using `investigate_wallets`.
+
+## Discover Skills and Tasks
+
+Use the NodeX HTTP MCP endpoint. For the `2026-07-28` protocol, send `Content-Type: application/json`, `Accept: application/json, text/event-stream`, `Mcp-Protocol-Version: 2026-07-28`, and `Mcp-Method` set to the request method. Use `Mcp-Name` for named requests as shown below. Include the client capability envelope in every request. Advertise only extensions your client handles.
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "server/discover",
+  "params": {
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientInfo": { "name": "research-client", "version": "1" },
+      "io.modelcontextprotocol/clientCapabilities": {
+        "extensions": {
+          "io.modelcontextprotocol/skills": {},
+          "io.modelcontextprotocol/tasks": {}
+        }
+      }
+    }
+  }
+}
+```
+
+| Method | Parameters beyond `_meta` | `Mcp-Name` |
+| --- | --- | --- |
+| `server/discover`, `skills/list`, `tools/list` | None | Omit |
+| `skills/get` | `uri` from `skills/list` | Omit |
+| `resources/read` | `uri` from the skill manifest | Resource URI |
+| `tools/call` | `name` and `arguments` | Tool name |
+| `tasks/get`, `tasks/cancel` | `taskId` | Task ID |
+
+For Skills, read the resource at the manifest URI and verify its stated byte count and SHA-256 digest.
+
+## Compare wallets
+
+Look for `investigate_wallets` in `tools/list`. Use the same live key with both `playbooks:run` and `runs:read` for the entire task. Set `maxCostMicros` to `0` and `expectedMode` to `live`. `wallets` takes one to five public addresses. Use `mode: "lp"` for Meteora history, with an optional `poolAddress`. Use `mode: "trader"` and pass a `tokenAddress` other than wrapped SOL for trade history. Each wallet gets two checks with up to eight recent finalized transaction references per check. `delaySeconds` measures historical exposure at the requested delay.
+
+Store the returned task ID, use `pollIntervalMs`, and read `result.structuredContent.report` when the task completes successfully. Check `result.isError`, reported gaps, and the child receipt IDs. Cancellation stops later steps. An in-flight check can finish. Task reports expire after 24 hours or earlier if the gateway retains results for a shorter period.
+
+Without Tasks support, run the individual wallet Playbooks using the same public inputs. [Playbook catalog](/playbooks/catalog)

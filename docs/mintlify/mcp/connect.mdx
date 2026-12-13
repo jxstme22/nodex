@@ -1,0 +1,45 @@
+---
+title: "Connect your agent to NodeX"
+sidebarTitle: "Connect your agent"
+description: "Set up the NodeX MCP server with browser sign-in or a live workspace API key."
+keywords: ["MCP", "Codex", "Claude Code", "Cursor", "Muse", "Gemini", "Hermes", "Grok"]
+---
+
+Choose the connection your client supports.
+
+| Connection | Server URL | Credential |
+| --- | --- | --- |
+| Browser sign-in | `https://nodex.wrektz.fun/mcp/oauth` | Sign in to NodeX and approve the connection |
+| Streamable HTTP with a key | `https://nodex.wrektz.fun/mcp` | `Authorization: Bearer` with your live NodeX key |
+
+## Codex
+
+```sh
+codex mcp add nodex --url https://nodex.wrektz.fun/mcp/oauth
+codex mcp login nodex
+```
+
+If adding the server already opens the sign-in flow, complete it and skip the separate login command. For key-based setup, configure `CRYPTONODE_API_KEY` privately in the environment where Codex runs, then use this command in place of the OAuth commands.
+
+```sh
+codex mcp add nodex --url https://nodex.wrektz.fun/mcp \
+  --bearer-token-env-var CRYPTONODE_API_KEY
+```
+
+## Claude Code
+
+```sh
+claude mcp add --transport http nodex https://nodex.wrektz.fun/mcp/oauth
+```
+
+In Claude Code, run `/mcp` and authenticate the NodeX connection when prompted.
+
+## Cursor, Muse, Gemini, Hermes, Grok, and other clients
+
+In your client, add the matching URL as a remote MCP server. If the client accepts headers, use the key-based URL and store the bearer key in its secret or environment settings. Open **Get started** in your NodeX dashboard for client-specific setup you can copy. [Open the dashboard](https://nodex.wrektz.fun/dashboard)
+
+If your assistant accepts an instruction file, give it the public skill and use your client's own mechanism for authenticated requests. [NodeX skill](https://nodex.wrektz.fun/SKILL.md)
+
+## Check the connection
+
+Ask your agent to list NodeX Playbooks, then run the [first live check](/quickstart). The public catalog is available without a key, so a successful list call confirms the server URL. A successful live run also confirms authentication. If you see HTTP `401`, reconnect or replace the saved key. [Authentication](/api/authentication)

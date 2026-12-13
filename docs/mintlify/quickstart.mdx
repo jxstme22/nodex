@@ -1,0 +1,27 @@
+---
+title: "Run your first Playbook"
+description: "Try NodeX without an account, then run a live Token Safety Check with your agent or the REST API."
+keywords: ["getting started", "Token Safety Check", "BONK", "API key"]
+---
+
+Start with the recorded investigation to see a result immediately. Then connect your own account for current data.
+
+<Steps>
+  <Step title="Open the public replay">
+    Open [Investigate](https://nodex.wrektz.fun/investigate). Under TOWN, select **Try one tenth of the size** to see how the quote gap changes while the safety warning stays.
+  </Step>
+  <Step title="Sign in to NodeX">
+    Sign in with Privy. Open **API keys** in your dashboard if your client requires a bearer key. Create a live key and save it privately. If your client offers MCP sign-in, use it instead. [Open the dashboard](https://nodex.wrektz.fun/dashboard)
+  </Step>
+  <Step title="Ask for a live check">
+    Follow [Connect your agent](/mcp/connect) and send the prompt below. All 28 Playbooks are free during the V1 beta. You can run this check without topping up or connecting a wallet.
+  </Step>
+</Steps>
+
+```text
+Run Token Safety Check for the Solana mint DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263. Show the warnings, which sources answered, and the receipt.
+```
+
+Check the token symbol and mint, authorities, concentration, and any warning or missing evidence. You may see an inline card or a text summary depending on your client. [Read the result](/mcp/cards)
+
+Prefer the terminal? Use the same BONK mint in the [REST example](/api/playbooks#run-token-safety-check).
