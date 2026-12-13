@@ -1,6 +1,6 @@
 import { createMcpHandler, isLegacyRequest, McpServer, readRequestBody, WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/server';
 import * as z from 'zod/v4';
-import packageInfo from '../package.json' with { type: 'json' };
+import { MCP_SERVER_INFO } from './mcp-brand.mjs';
 import { AppError, asErrorResponse } from './errors.mjs';
 import { MCP_APPS_SERVER_CAPABILITIES, PLAYBOOK_PRESENTATION, registerRunCard, RUN_CARD_TOOL_META } from './mcp-apps.mjs';
 import { IDEMPOTENCY_KEY_PATTERN } from './platform-client.mjs';
@@ -34,7 +34,7 @@ function buildServer({ authorization, catalog = 'skills', billing, listTools, in
   // V1 (catalog "playbooks") keeps the tools a person or agent needs to get an answer: find a Playbook, run it,
   // ask Agent Guard, and read receipts and approvals. Data-tool listings and bookkeeping tools are left out.
   const full = catalog !== 'playbooks';
-  const server = new McpServer({ name: 'tracepier', title: 'TracePier', version: packageInfo.version }, { capabilities: MCP_APPS_SERVER_CAPABILITIES });
+  const server = new McpServer(MCP_SERVER_INFO, { capabilities: MCP_APPS_SERVER_CAPABILITIES });
   registerRunCard(server);
 
   if (full) {

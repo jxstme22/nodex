@@ -1,5 +1,6 @@
 // Six public guides for the free Playbooks profile. No workspace data enters
 // the catalog. Skill URIs are map keys, never filesystem paths or remote URLs.
+import { MCP_ICONS } from './mcp-brand.mjs';
 import { ProtocolError, ProtocolErrorCode } from '@modelcontextprotocol/server';
 import { SKILLS_EXTENSION_ID, SkillsExtension, skillEntry } from '@modelcontextprotocol/server/ext/skills';
 
@@ -106,7 +107,7 @@ for (const { name, title, description, body } of guides) {
   const oldText = text.replace('name: ' + name, 'name: ' + oldName);
   const oldEntry = await skillEntry(oldName, { 'SKILL.md': oldText });
   legacySkills.set(oldEntry.uri, { entry: oldEntry, text: oldText });
-  resources.push(Object.freeze({ uri: entry.uri, name, title, description, mimeType, size: entry.resources[0].size }));
+  resources.push(Object.freeze({ uri: entry.uri, name, title, description, icons: MCP_ICONS, mimeType, size: entry.resources[0].size }));
 }
 export const SKILL_RESOURCES = Object.freeze(resources);
 

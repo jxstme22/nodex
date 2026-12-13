@@ -101,6 +101,11 @@ test('REST serves the console and runs a source-linked agent follow-up', { timeo
     assert.equal(mark.headers.get('content-type'), 'image/svg+xml');
   }
   assert.match((await fetch(baseUrl)).headers.get('content-security-policy'), /media-src 'self'/);
+  const logo = await fetch(baseUrl + '/brand/tracepier-icon.png');
+  assert.equal(logo.headers.get('content-type'), 'image/png');
+  const png = Buffer.from(await logo.arrayBuffer());
+  assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [512, 512]);
   const full = await fetch(`${baseUrl}${video[1]}`);
   assert.equal(full.headers.get('content-type'), 'video/mp4');
   const size = Number(full.headers.get('content-length'));
@@ -191,6 +196,7 @@ test('MCP initializes, lists tools, and executes the same agent follow-up', { ti
   }
   const init = await call('initialize', { protocolVersion: '2025-11-25', clientInfo: { name: 'test', version: '1.0.0' }, capabilities: {} });
   assert.equal(init.serverInfo.name, 'tracepier');
+  assert.equal(init.serverInfo.icons[0].src, 'https://tracepier.fun/brand/tracepier-icon.png');
   send('notifications/initialized');
   const { tools } = await call('tools/list', {});
   assert.ok(tools.some((tool) => tool.name === 'run_research'));

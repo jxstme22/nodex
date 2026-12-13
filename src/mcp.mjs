@@ -1,7 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import * as z from 'zod/v4';
-import packageInfo from '../package.json' with { type: 'json' };
+import { MCP_SERVER_INFO } from './mcp-brand.mjs';
 import { getConfig } from './config.mjs';
 import { CoinGeckoClient } from './coingecko-client.mjs';
 import { AppError, asErrorResponse } from './errors.mjs';
@@ -51,7 +51,7 @@ async function callTool(call, failed = (value) => value.status === 'failed') {
 }
 
 serveStdio(() => {
-  const server = new McpServer({ name: 'tracepier', title: 'TracePier', version: packageInfo.version }, { capabilities: MCP_APPS_SERVER_CAPABILITIES });
+  const server = new McpServer(MCP_SERVER_INFO, { capabilities: MCP_APPS_SERVER_CAPABILITIES });
   registerRunCard(server);
 
   server.registerTool('list_data_tools', {

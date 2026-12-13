@@ -239,6 +239,7 @@ const webAssets = new Map([
   ['/investigate.css', ['investigate.css', 'text/css']],
   ...['investigate.js', 'investigation-agent.js', 'investigation-sample.js'].map(file => ['/' + file, [file, 'text/javascript']]),
   ['/brand/nodex.svg', ['brand/tracepier.svg', 'image/svg+xml']],
+  ['/brand/tracepier-icon.png', ['brand/tracepier-icon.png', 'image/png']],
   ['/brand/tracepier-icon.svg', ['brand/tracepier-icon.svg', 'image/svg+xml']],
   ['/brand/tracepier.svg', ['brand/tracepier.svg', 'image/svg+xml']],
   ['/brand/solana.svg', ['brand/solana.svg', 'image/svg+xml']],

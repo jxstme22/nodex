@@ -73,7 +73,11 @@ function fixture(t) {
 
 test('gateway isolates Skills, Tasks and cards across versions, public requests and profiles', async t => {
   const { rpc } = fixture(t);
-  const { capabilities } = (await rpc('server/discover', {}, { key:null })).result;
+  const { capabilities, _meta } = (await rpc('server/discover', {}, { key:null })).result;
+  const serverInfo = _meta['io.modelcontextprotocol/serverInfo'];
+  assert.deepEqual(serverInfo.icons[0], {
+    src: 'https://tracepier.fun/brand/tracepier-icon.png', mimeType: 'image/png', sizes: ['512x512'],
+  });
   assert.deepEqual(Object.keys(capabilities.extensions).sort(),[MCP_APPS_EXTENSION,MCP_SKILLS_EXTENSION,TASKS_EXTENSION].sort());
   const names = async opts => (await rpc('tools/list', {}, opts)).result.tools.map(tool => tool.name);
   assert.deepEqual(await names(), [...v1,'investigate_wallets']);
@@ -81,7 +85,12 @@ test('gateway isolates Skills, Tasks and cards across versions, public requests 
   const { resources } = (await rpc('resources/list', {}, { key:null })).result;
   assert.equal(resources.filter(r => r.uri.startsWith('skill://')).length,6);
   assert.ok(resources.some(r => r.uri === RUN_CARD_URI));
+  for (const resource of resources) assert.deepEqual(resource.icons, serverInfo.icons, resource.uri);
   const legacy = { legacy:true };
+  const initialized = await rpc('initialize', {
+    protocolVersion:'2025-11-25', capabilities:{}, clientInfo:{ name:'test', version:'1' },
+  }, legacy);
+  assert.deepEqual(initialized.result.serverInfo.icons, serverInfo.icons);
   assert.deepEqual(await names(legacy), v1);
   const cards = (await rpc('resources/list', {}, legacy)).result.resources;
   assert.equal(cards.length,23);

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildSync } from 'esbuild';
+import { MCP_ICONS } from './mcp-brand.mjs';
 import { trenchStyles } from './widget-trenching.mjs';
 import { meteoraStyles } from './widget-meteora.mjs';
 
@@ -294,6 +295,7 @@ export function registerRunCard(server) {
     server.registerResource(name, uri, {
       title: uri === RUN_CARD_URI ? 'TracePier V1 run card' : 'TracePier run card',
       description: 'Interactive result for a TracePier Playbook or run receipt.',
+      icons: MCP_ICONS,
       mimeType: MCP_APP_MIME_TYPE,
       _meta: RESOURCE_META,
     }, () => ({
