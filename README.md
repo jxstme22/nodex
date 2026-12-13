@@ -31,17 +31,17 @@ NodeX gives AI agents **28 free crypto research Playbooks**. Find new Solana poo
 | Markets | Market Outlook, Pool Move Explainer, Stablecoin Peg Health |
 | Wallets and yield | Wallet Health, Liquid Staking Health, Yield Check |
 
-All 28 Playbooks are free during the hosted V1 beta. They run read-only checks and return results with signed receipts. Clients that support MCP Apps can render interactive cards. Compatible clients can also discover six Skills, run background wallet comparisons with MCP Tasks, and poll eight MCP Events feeds when new observations settle. [Playbook catalog and IDs](https://nodex-d6533481.mintlify.site/playbooks/catalog) · [Live API catalog](https://nodex.wrektz.fun/v1/playbooks)
+All 28 Playbooks are free during the hosted V1 beta. They run read-only checks and return results with signed receipts. Clients that support MCP Apps can render interactive cards. Compatible clients can also discover six Skills, run background wallet comparisons with MCP Tasks, and poll eight MCP Events feeds when new observations settle. [Playbook catalog and IDs](https://nodex.wrektz.fun/docs/playbooks/catalog) · [Live API catalog](https://nodex.wrektz.fun/v1/playbooks)
 
 ## Connect your agent
 
-Use [the Mintlify setup guide](https://nodex-d6533481.mintlify.site/mcp/connect) or give your assistant this instruction:
+Use [the Mintlify setup guide](https://nodex.wrektz.fun/docs/mcp/connect) or give your assistant this instruction:
 
 ```text
 Set up NodeX using https://nodex.wrektz.fun/SKILL.md
 ```
 
-Clients with MCP sign-in can connect to `https://nodex.wrektz.fun/mcp/oauth`. For bearer-key setup, use Streamable HTTP at `https://nodex.wrektz.fun/mcp` and a live key from your [dashboard](https://nodex.wrektz.fun/dashboard#keys). Keep the key in your client’s secret settings. [REST quickstart](https://nodex-d6533481.mintlify.site/api/playbooks)
+Clients with MCP sign-in can connect to `https://nodex.wrektz.fun/mcp/oauth`. For bearer-key setup, use Streamable HTTP at `https://nodex.wrektz.fun/mcp` and a live key from your [dashboard](https://nodex.wrektz.fun/dashboard#keys). Keep the key in your client’s secret settings. [REST quickstart](https://nodex.wrektz.fun/docs/api/playbooks)
 
 ## Run locally
 
