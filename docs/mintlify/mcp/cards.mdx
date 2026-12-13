@@ -1,11 +1,11 @@
 ---
 title: "Read a Playbook result"
 sidebarTitle: "Cards and evidence"
-description: "Understand NodeX cards, source coverage, conflicting checks, and interactive Market Outlook charts."
+description: "Understand TracePier cards, source coverage, conflicting checks, and interactive Market Outlook charts."
 keywords: ["MCP Apps", "widgets", "Market Outlook", "candlesticks", "evidence"]
 ---
 
-A Playbook result gives you a summary, source coverage, signals, cross-checks, and a receipt. Open **Show details and sources** in the NodeX card to inspect evidence. In a text-only client, ask for the fields below.
+A Playbook result gives you a summary, source coverage, signals, cross-checks, and a receipt. Open **Show details and sources** in the TracePier card to inspect evidence. In a text-only client, ask for the fields below.
 
 | Field in `run.result.data` | What to look for |
 | --- | --- |
@@ -17,8 +17,8 @@ A Playbook result gives you a summary, source coverage, signals, cross-checks, a
 
 ## Interactive cards
 
-An MCP Apps host can render the NodeX V1 card. Some hosts use their own inline widgets. Every MCP client can read the matching `structuredContent` and JSON text result. A host without card support can open the receipt in the signed-in NodeX dashboard under Usage or summarize the evidence in chat. [Rendering guide](https://nodex.wrektz.fun/PLAYBOOK-CARDS.md)
+An MCP Apps host can render the TracePier V1 card. Some hosts use their own inline widgets. Every MCP client can read the matching `structuredContent` and JSON text result. A host without card support can open the receipt in the signed-in TracePier dashboard under Usage or summarize the evidence in chat. [Rendering guide](https://tracepier.fun/PLAYBOOK-CARDS.md)
 
 For a live chart, ask for **Market Outlook for JUP on the 15-minute timeframe**, or call `pb.solana.market_outlook` with `coinId: "jupiter-exchange-solana"` and `timeframe: "15m"`. With chart data and a supported widget, **Expand chart** gives you a larger candlestick view. Check the candle interval and coverage. The selected market and provider data determine which intervals are available. [Data by CoinGecko API](https://www.coingecko.com/en/api/)
 
-Use the [receipt reference](/api/receipts) to verify what NodeX signed for the run.
+Use the [receipt reference](/api/receipts) to verify what TracePier signed for the run.

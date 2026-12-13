@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 205 48">
+  <rect width="48" height="48" rx="10" fill="#171a1e"/>
+  <path d="M9 13h21a8 8 0 0 1 0 16h-4m-8-16v23" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  <path d="M26 36V21h4" fill="none" stroke="#92d6ad" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="30" cy="21" r="2.5" fill="#92d6ad"/>
+  <text x="62" y="34" fill="#191c22" font-family="Arial, sans-serif" font-size="31" font-weight="700" letter-spacing="-1">TracePier</text>
+</svg>

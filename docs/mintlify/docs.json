@@ -1,6 +1,6 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "name": "NodeX",
+  "name": "TracePier",
   "theme": "mint",
   "version": 2,
   "appearance": { "default": "light" },
@@ -18,12 +18,12 @@
     "format": "woff2"
   },
   "logo": {
-    "light": "/images/nodex-wordmark.svg",
-    "dark": "/images/nodex-wordmark-dark.svg",
+    "light": "/images/tracepier-wordmark.svg",
+    "dark": "/images/tracepier-wordmark-dark.svg",
     "href": "/"
   },
-  "favicon": "/images/nodex.svg",
-  "seo": { "metatags": { "canonical": "https://nodex.wrektz.fun/docs" } },
+  "favicon": "/images/tracepier.svg",
+  "seo": { "metatags": { "canonical": "https://tracepier.fun/docs" } },
   "navigation": {
     "tabs": [
       {
@@ -50,8 +50,8 @@
   },
   "navbar": {
     "links": [
-      { "label": "Changelog", "href": "https://nodex.wrektz.fun/changelog" }
+      { "label": "Changelog", "href": "https://tracepier.fun/changelog" }
     ],
-    "primary": { "type": "button", "label": "Dashboard", "href": "https://nodex.wrektz.fun/dashboard" }
+    "primary": { "type": "button", "label": "Dashboard", "href": "https://tracepier.fun/dashboard" }
   }
 }
