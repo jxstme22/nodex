@@ -19,11 +19,11 @@ codex mcp add tracepier --url https://tracepier.fun/mcp/oauth
 codex mcp login tracepier
 ```
 
-If adding the server already opens the sign-in flow, complete it and skip the separate login command. For key-based setup, configure `CRYPTONODE_API_KEY` privately in the environment where Codex runs, then use this command in place of the OAuth commands.
+If adding the server already opens the sign-in flow, complete it and skip the separate login command. For key-based setup, configure `TRACEPIER_API_KEY` privately in the environment where Codex runs, then use this command in place of the OAuth commands.
 
 ```sh
 codex mcp add tracepier --url https://tracepier.fun/mcp \
-  --bearer-token-env-var CRYPTONODE_API_KEY
+  --bearer-token-env-var TRACEPIER_API_KEY
 ```
 
 ## Claude Code

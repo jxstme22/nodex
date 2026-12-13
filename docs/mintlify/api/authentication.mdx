@@ -16,7 +16,7 @@ The hosted REST API uses `https://tracepier.fun`. You can read `/v1/playbooks` w
 ```sh
 curl --fail-with-body --silent --show-error \
   https://tracepier.fun/v1/me \
-  -H "Authorization: Bearer ${CRYPTONODE_API_KEY:?Set your TracePier key privately}"
+  -H "Authorization: Bearer ${TRACEPIER_API_KEY:?Set your TracePier key privately}"
 ```
 
 Use `playbooks:run` to run checks, `runs:read` to read receipts, and `guard:run` to request Agent Guard verdicts. Use the scopes appropriate to the operations your integration needs. [Available key scopes](https://tracepier.fun/v1/keys/types)

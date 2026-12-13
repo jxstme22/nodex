@@ -10,7 +10,7 @@ Read your run using `GET /v1/runs/{runId}` with a key scoped for `runs:read`, or
 ```sh
 curl --fail-with-body --silent --show-error \
   "https://tracepier.fun/v1/runs/${RUN_ID:?Set your receipt ID}" \
-  -H "Authorization: Bearer ${CRYPTONODE_API_KEY:?Set your TracePier key privately}" \
+  -H "Authorization: Bearer ${TRACEPIER_API_KEY:?Set your TracePier key privately}" \
   -o receipt.json
 ```
 
