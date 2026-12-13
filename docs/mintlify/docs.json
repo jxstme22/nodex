@@ -20,7 +20,7 @@
   "logo": {
     "light": "/images/tracepier-wordmark.svg",
     "dark": "/images/tracepier-wordmark-dark.svg",
-    "href": "/"
+    "href": "https://tracepier.fun/"
   },
   "favicon": "/images/tracepier.svg",
   "seo": { "metatags": { "canonical": "https://tracepier.fun/docs" } },
