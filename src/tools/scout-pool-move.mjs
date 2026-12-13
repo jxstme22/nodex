@@ -57,7 +57,7 @@ async function runScoutBrief(client, { prepareScreen, cutoff, ...briefOptions })
     selected,
   };
   const output = { network: 'solana', scout, selection, brief: null, coverage, attribution: scoutMeta.attribution };
-  const finish = (status) => ({ status, data: { ...output, status }, meta: { provider: 'cryptonode', fetchedAt: new Date().toISOString() } });
+  const finish = (status) => ({ status, data: { ...output, status }, meta: { provider: 'tracepier', fetchedAt: new Date().toISOString() } });
 
   if (scout.status === 'failed') {
     output.briefStatus = 'skipped';
@@ -95,7 +95,7 @@ export const SCOUT_POOL_MOVE_TOOLS = [{
   name: 'Scout and Brief a Solana Pool',
   description: 'Screen recently observed Solana pools and investigate one ranked candidate with closed candles, trades, and optional liquidity and transaction evidence.',
   tags: ['solana', 'launch', 'scout', 'price move', 'why it moved', 'pools', 'trades', 'evidence'],
-  provider: 'cryptonode',
+  provider: 'tracepier',
   sourceProviders: briefTool.sourceProviders,
   requiredSourceProviders: briefTool.requiredSourceProviders,
   sourceSelection: true,

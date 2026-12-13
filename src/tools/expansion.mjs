@@ -117,7 +117,7 @@ function output({ sources, value, useful, incomplete = false }) {
   return {
     status,
     data: { status, network: NETWORK, attribution: ATTRIBUTION, ...value, coverage },
-    meta: { provider: 'cryptonode', fetchedAt: new Date().toISOString() },
+    meta: { provider: 'tracepier', fetchedAt: new Date().toISOString() },
   };
 }
 
@@ -881,7 +881,7 @@ export const EXPANSION_TOOLS = [
   },
 ].map(({ properties, ...tool }) => ({
   ...tool,
-  provider: 'cryptonode',
+  provider: 'tracepier',
   sourceProviders: ['coingecko'],
   input: Object.fromEntries(Object.entries(properties).map(([name, { type }]) => [name, type])),
   inputSchema: { type: 'object', properties, required: tool.required, additionalProperties: false },

@@ -1,5 +1,5 @@
 // Use a disposable staging workspace with default test-key scopes and at least
-// 56 sandbox runs remaining. Pass NODEX_STAGING_TEST_KEY via the environment.
+// 56 sandbox runs remaining. Pass TRACEPIER_STAGING_TEST_KEY via the environment.
 // node scripts/staging-check.mjs http://127.0.0.1:8788
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -9,7 +9,7 @@ import { cardModel } from '../src/mcp-app-card.mjs';
 import { MCP_APP_MIME_TYPE, MCP_APPS_EXTENSION, RUN_CARD_HTML, RUN_CARD_URI } from '../src/mcp-apps.mjs';
 
 const target = process.argv[2];
-const token = process.env.NODEX_STAGING_TEST_KEY;
+const token = process.env.TRACEPIER_STAGING_TEST_KEY ?? process.env.NODEX_STAGING_TEST_KEY;
 const protocolVersion = '2025-11-25';
 let stage = 'configuration';
 let sequence = 0;
@@ -66,19 +66,22 @@ function verifyRun(run, toolId, keys) {
 async function verifyMcp() {
   const { capabilities } = await rpc('initialize', {
     protocolVersion, capabilities: { extensions: { [MCP_APPS_EXTENSION]: { mimeTypes: [MCP_APP_MIME_TYPE] } } },
-    clientInfo: { name: 'nodex-staging-check', version: '1' },
+    clientInfo: { name: 'tracepier-staging-check', version: '1' },
   });
   check(capabilities.extensions?.[MCP_APPS_EXTENSION]?.mimeTypes?.includes(MCP_APP_MIME_TYPE), 'MCP Apps negotiation');
   const { tools } = await rpc('tools/list');
   check(isDeepStrictEqual(tools.map(t => t.name).sort(), [
     'discover_tools', 'get_run_receipt', 'get_test_world', 'guard_action', 'list_playbooks', 'quote_tool', 'run_playbook', 'run_quoted_tool',
   ]), 'V1 MCP tools');
-  check(RUN_CARD_URI === 'ui://nodex/v1/run-card.html', 'candidate card version');
+  check(RUN_CARD_URI === 'ui://tracepier/v1.1/run-card.html', 'candidate card version');
   for (const name of ['guard_action', 'run_playbook', 'run_quoted_tool', 'get_run_receipt']) {
     const meta = tools.find(t => t.name === name)._meta;
     check(meta?.ui?.resourceUri === RUN_CARD_URI && meta['ui/resourceUri'] === RUN_CARD_URI, 'card binding for ' + name);
   }
   const { resources } = await rpc('resources/list');
+  for (const name of ['tracepier', 'nodex']) {
+    check(resources.some(r => r.uri === 'ui://' + name + '/v1/run-card.html'), 'prior V1 card');
+  }
   for (let n = 1; n <= 20; n++) {
     check(resources.some(r => r.uri === 'ui://nodex/run-card-v' + n + '.html' && r.mimeType === MCP_APP_MIME_TYPE), 'card v' + n);
   }
@@ -88,7 +91,7 @@ async function verifyMcp() {
 
 async function main() {
   check(process.argv.length === 3 && /^https?:\/\/(?:127\.0\.0\.1|\[::1\]):[1-9]\d{0,4}$/.test(target), 'supply a loopback origin with an explicit port');
-  check(token && !/\s/.test(token), 'set NODEX_STAGING_TEST_KEY in the environment');
+  check(token && !/\s/.test(token), 'set TRACEPIER_STAGING_TEST_KEY in the environment');
   const rates = JSON.parse(readFileSync(new URL('../config/rate-card-v1.json', import.meta.url), 'utf8'));
   const ids = Object.keys(rates.tools).sort();
   check(ids.length === 28 && rates.version === '2026-12-12-v1-free' && ids.every(id => rates.tools[id] === 0), 'local free rate card');
@@ -100,7 +103,7 @@ async function main() {
   check(me.allowance === null && (await request('/v1/allowance')).allowance === null, 'unexpected V2 allowance');
   await request('/v1/approvals', { status: 404 });
   const balance = await request('/v1/balance');
-  const { keys } = await request('/.well-known/nodex-attestation.json', { auth: false });
+  const { keys } = await request('/.well-known/tracepier-attestation.json', { auth: false });
   stage = 'MCP tools and widgets';
   await verifyMcp();
   stage = 'catalog';
@@ -140,7 +143,7 @@ async function main() {
   }
   stage = 'final balance';
   check(isDeepStrictEqual(balance, await request('/v1/balance')), 'sandbox changed the balance');
-  console.log('PASS · 28 free Playbooks via REST and MCP · V2 off · V1 card and 20 prior URIs');
+  console.log('PASS · 28 free Playbooks via REST and MCP · V2 off · V1.1 card and 22 prior URIs');
   console.log('PASS · 56 signed test runs, 56 replays, 56 stored receipts · expected partial Launch Triage · unchanged balance');
 }
 

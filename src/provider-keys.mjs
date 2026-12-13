@@ -6,7 +6,7 @@ import { AppError } from './errors.mjs';
 import { recordAudit } from './workspace-controls.mjs';
 
 // Bring your own provider key. A workspace can store its own CoinGecko API key, and live runs that read
-// CoinGecko then use that key, so NodeX sells its own work on top of the data and never resells CoinGecko
+// CoinGecko then use that key, so TracePier sells its own work on top of the data and never resells CoinGecko
 // access. Keys are encrypted at rest with AES-256-GCM under a server secret kept next to the database, and
 // each ciphertext is bound to its workspace and provider. A key is never returned, logged, or put in a receipt.
 
@@ -72,7 +72,7 @@ function invalid(message) {
 
 function requireProvider(provider) {
   if (!Object.hasOwn(PROVIDER_KEY_PROVIDERS, provider)) {
-    throw new AppError('NodeX accepts your own key for CoinGecko only.', { code: 'UNKNOWN_PROVIDER', status: 404 });
+    throw new AppError('TracePier accepts your own key for CoinGecko only.', { code: 'UNKNOWN_PROVIDER', status: 404 });
   }
 }
 
@@ -165,7 +165,7 @@ export function createProviderKeys({ store, secret, fetchImpl = fetch, timeoutMs
     if ([400, 401, 403].includes(pro.status) && [400, 401, 403].includes(demo.status)) {
       throw new AppError('CoinGecko did not accept this API key.', { code: 'PROVIDER_KEY_REJECTED', status: 400 });
     }
-    throw new AppError('NodeX could not reach CoinGecko to check the key. Try again.', { code: 'PROVIDER_KEY_UNVERIFIED', status: 502 });
+    throw new AppError('TracePier could not reach CoinGecko to check the key. Try again.', { code: 'PROVIDER_KEY_UNVERIFIED', status: 502 });
   }
 
   return {

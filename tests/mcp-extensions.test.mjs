@@ -83,7 +83,10 @@ test('gateway isolates Skills, Tasks and cards across versions, public requests 
   assert.ok(resources.some(r => r.uri === RUN_CARD_URI));
   const legacy = { legacy:true };
   assert.deepEqual(await names(legacy), v1);
-  assert.equal((await rpc('resources/list', {}, legacy)).result.resources.length,21);
+  const cards = (await rpc('resources/list', {}, legacy)).result.resources;
+  assert.equal(cards.length,23);
+  assert.ok(cards.some(r => r.uri === RUN_CARD_URI));
+  assert.ok(cards.some(r => r.uri === 'ui://nodex/v1/run-card.html'));
   assert.equal((await rpc('skills/list', {}, legacy)).result.skills.length,6);
   assert.deepEqual(await names({tasks:false}),v1);
   const init = async opts => (await rpc('initialize', {

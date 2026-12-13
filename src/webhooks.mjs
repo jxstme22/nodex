@@ -3,7 +3,7 @@ import { AppError } from './errors.mjs';
 import { dispatchWorkspaceBatch, sendWebhook, validateWebhookUrl, WEBHOOK_RETENTION_DAYS } from './watches.mjs';
 
 // Workspace webhooks: endpoints subscribe to event types and receive signed POSTs.
-// Every delivery of one event carries the same NodeX-Event-Id, so a receiver can drop duplicates.
+// Every delivery of one event carries the same TracePier-Event-Id, so a receiver can drop duplicates.
 export const WEBHOOK_EVENTS = Object.freeze({
   'test.ping': 'A test event sent from the dashboard or the API.',
   'run.settled': 'A paid or test run finished, with its status and charge.',
@@ -133,7 +133,7 @@ export function purgeWebhookHistory(store) {
 export function createWebhooks({ store, now = () => store.now(), deliver = sendWebhook, onError = () => {}, watchDeliveryState = () => 'allow' }) {
   const readRow = (keyId, id) => store.db.prepare(`SELECT ${ENDPOINT_COLUMNS} FROM gateway_webhook_endpoints WHERE key_id = ? AND id = ?`).get(keyId, id);
   function requireEndpoint(keyId, id) {
-    if (typeof id !== 'string' || !ID.test(id)) throw invalid('webhookId must be a NodeX ID.');
+    if (typeof id !== 'string' || !ID.test(id)) throw invalid('webhookId must be a TracePier ID.');
     const row = readRow(keyId, id);
     if (!row) throw new AppError('Webhook endpoint not found.', { code: 'WEBHOOK_NOT_FOUND', status: 404 });
     return row;
@@ -207,7 +207,9 @@ export function createWebhooks({ store, now = () => store.now(), deliver = sendW
     if (endpoint.previousSecret && endpoint.previousExpiresAt > at.toISOString()) secrets.push(endpoint.previousSecret);
     const timestamp = Math.floor(at.getTime() / 1000);
     const headers = {
-      'content-type': 'application/json', 'user-agent': 'NodeX-Webhooks/1.0',
+      'content-type': 'application/json', 'user-agent': 'TracePier-Webhooks/1.0',
+      'tracepier-event-id': row.eventId, 'tracepier-event-type': row.eventType, 'tracepier-delivery-id': row.id,
+      'tracepier-signature': signatureHeader(secrets, timestamp, event.payload),
       'nodex-event-id': row.eventId, 'nodex-event-type': row.eventType, 'nodex-delivery-id': row.id,
       'nodex-signature': signatureHeader(secrets, timestamp, event.payload),
     };
@@ -340,15 +342,15 @@ export function createWebhooks({ store, now = () => store.now(), deliver = sendW
     // Sends one test.ping to this endpoint only, once and without retries, even when it is disabled.
     test(keyId, id, { sentBy = null } = {}) {
       requireEndpoint(keyId, id);
-      const event = insertEvent(keyId, 'test.ping', { endpointId: id, message: 'This is a test event from NodeX.', sentBy });
+      const event = insertEvent(keyId, 'test.ping', { endpointId: id, message: 'This is a test event from TracePier.', sentBy });
       const deliveryId = enqueue(id, keyId, event, 'test.ping', { retries: false });
       return { event: { id: event.id, type: 'test.ping', createdAt: event.createdAt }, deliveryId };
     },
 
-    // Queues the same event again for the same endpoint. The receiver sees the same NodeX-Event-Id.
+    // Queues the same event again for the same endpoint. The receiver sees the same TracePier-Event-Id.
     resend(keyId, id, deliveryId) {
       requireEndpoint(keyId, id);
-      if (typeof deliveryId !== 'string' || !ID.test(deliveryId)) throw invalid('deliveryId must be a NodeX ID.');
+      if (typeof deliveryId !== 'string' || !ID.test(deliveryId)) throw invalid('deliveryId must be a TracePier ID.');
       const delivery = store.db.prepare('SELECT event_id AS eventId, event_type AS eventType FROM gateway_webhook_deliveries WHERE id = ? AND endpoint_id = ? AND key_id = ?').get(deliveryId, id, keyId);
       if (!delivery) throw new AppError('Delivery not found.', { code: 'DELIVERY_NOT_FOUND', status: 404 });
       return { deliveryId: enqueue(id, keyId, { id: delivery.eventId }, delivery.eventType, { retries: false }) };

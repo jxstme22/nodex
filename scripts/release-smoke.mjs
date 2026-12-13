@@ -69,7 +69,7 @@ assert.ok(baselinePath, 'The release requires a pre-release baseline path');
 if (command === 'candidate') {
   // Run the unpacked artifact's own script and registry before touching the
   // service. No credentials, customer databases or listener are needed here.
-  process.env.CRYPTONODE_CATALOG = mode;
+  process.env.TRACEPIER_CATALOG = mode;
   const { OFFERED_TOOLS } = await import('../src/registry.mjs');
   const { PLAYBOOK_CONTRACT } = await import('../src/playbooks/index.mjs');
   const { registerRunCard, RUN_CARD_URI } = await import('../src/mcp-apps.mjs');
@@ -78,11 +78,19 @@ if (command === 'candidate') {
   assert.deepEqual(OFFERED_TOOLS.map(t => t.id).sort(), Object.keys(rateCard.tools).sort(), 'Candidate registry and approved prices disagree');
   const catalog = catalogOf(OFFERED_TOOLS.map(tool => ({ ...tool, access: before.catalog[tool.id]?.access ?? 'available' })));
   compareExisting(before, catalog);
-  assert.deepEqual(PLAYBOOK_CONTRACT, before.contract, 'Playbook contract changed');
+  const contract = structuredClone(before.contract);
+  const attestation = structuredClone(before.attestation);
+  if (attestation.issuer === 'https://nodex.wrektz.fun' && RUN_CARD_URI === 'ui://tracepier/v1.1/run-card.html') {
+    // The public metadata moves with the hostname. Keep every schema field and key pinned.
+    attestation.issuer = 'https://tracepier.fun';
+    contract.schema.$id = 'https://tracepier.fun/schemas/playbook-result-v1.json';
+    contract.schema.title = 'TracePier Playbook result (contract v1)';
+  }
+  assert.deepEqual(PLAYBOOK_CONTRACT, contract, 'Playbook contract changed');
   const resources = [];
   registerRunCard({ registerResource: (_, uri) => resources.push(uri) });
   assert.ok(before.resources.every(uri => resources.includes(uri)), 'An existing card URI disappeared');
-  save(candidatePath, { catalog, resources: resources.sort(), cardUri: RUN_CARD_URI });
+  save(candidatePath, { catalog, contract, attestation, resources: resources.sort(), cardUri: RUN_CARD_URI });
   console.log(`Candidate registry verified for ${entries.length} entries and ${RUN_CARD_URI}`);
   process.exit(0);
 }
@@ -108,7 +116,7 @@ const rpc = async (method, params = {}) => {
 
 const [health, catalog, playbooks, mcp, attestation] = await Promise.all([
   json('/health'), json('/v1/tools'), json('/v1/playbooks'),
-  rpc('tools/list'), json('/.well-known/nodex-attestation.json'),
+  rpc('tools/list'), json('/v1/attestations/keys'),
 ]);
 assert.equal(health.ok, true);
 assert.equal(health.features.catalog, mode, 'Active catalog differs from the requested profile. Select the active profile for a routine release.');
@@ -181,7 +189,7 @@ if (command === 'capture') {
     delete expectedMcp.get_test_world;
     const properties = expectedMcp.run_playbook.properties;
     const cardVersion = Number(/^ui:\/\/nodex\/run-card-v(\d+)\.html$/.exec(candidate.cardUri)?.[1]);
-    if ((cardVersion >= 19 || candidate.cardUri === 'ui://nodex/v1/run-card.html') &&
+    if ((cardVersion >= 19 || candidate.cardUri === 'ui://tracepier/v1.1/run-card.html') &&
         before.cardUri !== candidate.cardUri && !Object.hasOwn(properties, 'expectedMode')) {
       properties.expectedMode = { type: 'string', enum: ['test', 'live'] };
     }

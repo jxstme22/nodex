@@ -75,13 +75,13 @@ const poolWatchStore = CATALOG_MODE === 'compatibility' && config.poolWatchDb
   : null;
 if (poolWatchStore && !config.gatewayDb) client.poolWatch = poolWatchStore.forOwner('local');
 if (config.rateCardJson && (!config.gatewayDb || config.gatewayDb === ':memory:')) {
-  throw new Error('A persistent CRYPTONODE_GATEWAY_DB is required for prepaid billing.');
+  throw new Error('A persistent TRACEPIER_GATEWAY_DB is required for prepaid billing.');
 }
 if (config.privyAppId && !config.publicOrigin && !['127.0.0.1', '::1'].includes(config.host)) {
-  throw new Error('Privy accounts need CRYPTONODE_PUBLIC_ORIGIN for hosted access.');
+  throw new Error('Privy accounts need TRACEPIER_PUBLIC_ORIGIN for hosted access.');
 }
 if (config.privyAppId && (!config.gatewayDb || config.gatewayDb === ':memory:')) {
-  throw new Error('Privy accounts require a persistent CRYPTONODE_GATEWAY_DB.');
+  throw new Error('Privy accounts require a persistent TRACEPIER_GATEWAY_DB.');
 }
 if ((config.fundingNetwork || (config.privyAppId && config.publicOrigin)) && !config.rateCardJson) {
   throw new Error('Hosted customer accounts and Solana top-ups require prepaid billing.');
@@ -136,7 +136,7 @@ if (config.gatewayDb) {
       watchDeliveryState: (keyId, watchId, event) => watches?.deliveryState(keyId, watchId, event) ?? 'hold',
     });
     // Approvals and agent-key limits are V2. In V1 (the Playbooks catalog) Agent Guard only returns its verdict and
-    // card; the agent and its owner decide what to do, and NodeX opens no approval requests.
+    // card; the agent and its owner decide what to do, and TracePier opens no approval requests.
     if (CATALOG_MODE !== 'playbooks') agentControls = createAgentControls({ store, attestor, emit: webhooks.emit });
     if (localTestFixtures) sandbox = createSandbox();
     if (config.customerAccounts && config.privyAppId) oauth = createOAuth({ store });
@@ -238,7 +238,9 @@ const webAssets = new Map([
   ['/investigate', ['investigate.html', 'text/html']],
   ['/investigate.css', ['investigate.css', 'text/css']],
   ...['investigate.js', 'investigation-agent.js', 'investigation-sample.js'].map(file => ['/' + file, [file, 'text/javascript']]),
-  ['/brand/nodex.svg', ['brand/nodex.svg', 'image/svg+xml']],
+  ['/brand/nodex.svg', ['brand/tracepier.svg', 'image/svg+xml']],
+  ['/brand/tracepier-icon.svg', ['brand/tracepier-icon.svg', 'image/svg+xml']],
+  ['/brand/tracepier.svg', ['brand/tracepier.svg', 'image/svg+xml']],
   ['/brand/solana.svg', ['brand/solana.svg', 'image/svg+xml']],
   ['/brand/coingecko.png', ['brand/coingecko.png', 'image/png']],
   ['/brand/jupiter.svg', ['brand/jupiter.svg', 'image/svg+xml']],
@@ -267,6 +269,7 @@ const webAssets = new Map([
   ['/tool-catalog.css', ['tool-catalog.css', 'text/css']],
   ['/SKILL.md', ['SKILL.md', 'text/plain']],
   ['/PLAYBOOK-CARDS.md', ['PLAYBOOK-CARDS.md', 'text/plain']],
+  ['/.well-known/skills/tracepier/SKILL.md', ['SKILL.md', 'text/plain']],
   ['/.well-known/skills/nodex/SKILL.md', ['SKILL.md', 'text/plain']],
   ['/changelog', ['CHANGELOG.md', 'text/plain']],
   ['/changelog.md', ['CHANGELOG.md', 'text/plain']],
@@ -346,16 +349,16 @@ function renderPage(buffer, path, searchParams) {
       ? 'Live Playbook runs are free during the beta. You don’t need a wallet or any crypto to try it.'
       : config.signupCreditMicros === 1_000_000
         ? 'New accounts get $1 in credit. Create a key and ask your first question in minutes.'
-        : 'Create a NodeX key and connect your assistant to ask your first question.')
+        : 'Create a TracePier key and connect your assistant to ask your first question.')
     .replace('{{workspace-title}}', path === '/login' ? 'Sign in' : 'Dashboard');
 }
 
 // Says whose CoinGecko key live runs use, so the page matches how this server is configured.
 function coinGeckoKeyCopy() {
   if (providerKeys && !providerAccess.coingecko.enabled) {
-    return 'Live runs that read CoinGecko use your own CoinGecko API key, which you add in the dashboard. NodeX never resells CoinGecko data.';
+    return 'Live runs that read CoinGecko use your own CoinGecko API key, which you add in the dashboard. TracePier never resells CoinGecko data.';
   }
-  if (providerKeys) return 'Live runs read CoinGecko with NodeX’s own CoinGecko access, so you do not need a CoinGecko key.';
+  if (providerKeys) return 'Live runs read CoinGecko with TracePier’s own CoinGecko access, so you do not need a CoinGecko key.';
   return 'Live runs read CoinGecko with the key configured on this server.';
 }
 
@@ -370,14 +373,14 @@ function pricingCopy() {
   if (freeRuns()) {
     return {
       'pricing-label': 'Beta', 'pricing-heading': 'Free during the beta.',
-      'pricing-copy': 'Live Playbook runs cost $0 while NodeX is in beta. Every run is still quoted first and signed after.',
+      'pricing-copy': 'Live Playbook runs cost $0 while TracePier is in beta. Every run is still quoted first and signed after.',
       'price-lead': 'every run', 'price-unit': 'during the beta', 'price-stat-label': 'Price per run', 'price-stat': 'Free',
       'pricing-note': 'Live Playbook runs cost $0 during the beta and count toward your workspace’s monthly provider-call allowance.',
     };
   }
   return {
     'pricing-label': 'Prepaid USD', 'pricing-heading': 'Pay per run. Never per month.',
-    'pricing-copy': 'See the exact price before anything runs. Your prepaid balance pays for NodeX’s work, not for resold data.',
+    'pricing-copy': 'See the exact price before anything runs. Your prepaid balance pays for TracePier’s work, not for resold data.',
     'price-lead': 'from', 'price-unit': 'per Playbook run', 'price-stat-label': 'Monthly fee', 'price-stat': '$0',
     'pricing-note': 'Every run starts with a quote that shows its price. Runs are paid from your prepaid USD balance, which you top up with USDC on Solana. You can also set a daily and a per-run budget for what your workspace spends on runs.',
   };
@@ -399,7 +402,7 @@ function lowestToolPrice() {
   return prices.length ? Math.min(...prices) : null;
 }
 
-// Counts cover what NodeX offers. Superseded tools still run but are hidden from catalog views, and raw
+// Counts cover what TracePier offers. Superseded tools still run but are hidden from catalog views, and raw
 // source tools are not offered at all.
 function catalogCounts() {
   return {
@@ -413,6 +416,7 @@ function requestClient(request, response) {
   if (!gateway) return client;
   if (billing) throw new AppError('Create a quote and run it through /v1/runs.', { code: 'QUOTE_REQUIRED', status: 409 });
   const run = gateway.startRun(requestAuthorization(request));
+  response.setHeader('x-tracepier-run-id', run.id);
   response.setHeader('x-cryptonode-run-id', run.id);
   return run.client;
 }
@@ -427,9 +431,9 @@ function customerOrigin(request) {
 
 function requireDashboardRequest(request) {
   const expected = customerOrigin(request);
-  const { origin, 'sec-fetch-site': fetchSite, 'x-cryptonode-client': clientType } = request.headers;
+  const { origin, 'sec-fetch-site': fetchSite, 'x-tracepier-client': clientType = request.headers['x-cryptonode-client'] } = request.headers;
   if (!expected || clientType !== 'dashboard' || (origin && origin !== expected) || (fetchSite && fetchSite !== 'same-origin')) {
-    throw new AppError('This request must come from the NodeX dashboard origin.', { code: 'DASHBOARD_ORIGIN_REQUIRED', status: 403 });
+    throw new AppError('This request must come from the TracePier dashboard origin.', { code: 'DASHBOARD_ORIGIN_REQUIRED', status: 403 });
   }
   return expected;
 }
@@ -450,7 +454,7 @@ function registeredBrowserCustomer(request) {
 }
 
 function requireCustomerMatch(request, session) {
-  const expected = request.headers['x-cryptonode-account'];
+  const expected = request.headers['x-tracepier-account'] ?? request.headers['x-cryptonode-account'];
   if (expected === undefined && request.method !== 'GET') {
     throw new AppError('Connect the account before making a dashboard change.', { code: 'DASHBOARD_ACCOUNT_REQUIRED', status: 403 });
   }
@@ -463,7 +467,7 @@ function requireAccountSession(request) {
   requireDashboardRequest(request);
   const customer = registeredBrowserCustomer(request);
   if (!customer) {
-    throw new AppError('Sign in to your NodeX account first.', { code: 'ACCOUNT_SESSION_REQUIRED', status: 401 });
+    throw new AppError('Sign in to your TracePier account first.', { code: 'ACCOUNT_SESSION_REQUIRED', status: 401 });
   }
   requireCustomerMatch(request, customerAccount.authorizationFor(request.headers.cookie));
   return customer;
@@ -496,7 +500,8 @@ function fundingAuthorization(request, { creating = false } = {}) {
 
 function setSessionCookie(response, origin, token = '') {
   const maxAge = token ? CUSTOMER_SESSION_MAX_AGE : 0;
-  response.setHeader('Set-Cookie', `${CUSTOMER_SESSION_COOKIE}=${token}; Path=/v1; Max-Age=${maxAge}; HttpOnly; SameSite=Strict${origin.startsWith('https:') ? '; Secure' : ''}`);
+  const cookie = `${CUSTOMER_SESSION_COOKIE}=${token}; Path=/v1; Max-Age=${maxAge}; HttpOnly; SameSite=Strict${origin.startsWith('https:') ? '; Secure' : ''}`;
+  response.setHeader('Set-Cookie', token ? cookie : [cookie, cookie.replace(CUSTOMER_SESSION_COOKIE, 'cryptonode_session')]);
 }
 
 function describeProvider(tool) {
@@ -534,7 +539,7 @@ function sendJson(response, status, payload, origin = '') {
     'content-type': 'application/json; charset=utf-8',
     'cache-control': 'no-store',
     'x-content-type-options': 'nosniff',
-    ...(origin ? { 'access-control-allow-origin': origin, 'access-control-expose-headers': 'X-CryptoNode-Run-Id, Idempotency-Replayed, X-Request-Id', 'vary': 'Origin' } : {}),
+    ...(origin ? { 'access-control-allow-origin': origin, 'access-control-expose-headers': 'X-TracePier-Run-Id, X-CryptoNode-Run-Id, Idempotency-Replayed, X-Request-Id', 'vary': 'Origin' } : {}),
   });
   response.end(JSON.stringify(payload));
 }
@@ -568,7 +573,7 @@ async function readJson(request, maxBytes = 64 * 1024) {
 }
 
 function keyRequired() {
-  throw new AppError('This tool needs a NodeX API key. Send Authorization: Bearer cnk_... (create one in the dashboard).', { code: 'INVALID_GATEWAY_KEY', status: 401 });
+  throw new AppError('This tool needs a TracePier API key. Send Authorization: Bearer cnk_... (create one in the dashboard).', { code: 'INVALID_GATEWAY_KEY', status: 401 });
 }
 
 // Who did something, for the audit trail: an API key by its label, or the signed-in dashboard account.
@@ -592,7 +597,7 @@ function describeKeyTypes() {
   };
 }
 
-const SKILL_DESCRIPTION = (await readFile(new URL('SKILL.md', webDirectory), 'utf8')).match(/^description: (.+)$/m)?.[1] ?? 'NodeX crypto data and Agent Guard.';
+const SKILL_DESCRIPTION = (await readFile(new URL('SKILL.md', webDirectory), 'utf8')).match(/^description: (.+)$/m)?.[1] ?? 'TracePier crypto data and Agent Guard.';
 
 function publicOriginFor(request) {
   const host = /^[a-z0-9.-]{1,253}(?::\d{1,5})?$/i.test(request.headers.host ?? '') ? request.headers.host : '127.0.0.1';
@@ -696,11 +701,11 @@ function buildLlmsTxt(publicOrigin) {
   const playbooks = TOOL_DEFINITIONS.filter((tool) => tool.kind === 'playbook' && !tool.supersededBy);
   const v1 = CATALOG_MODE === 'playbooks';
   return [
-    '# NodeX',
+    '# TracePier',
     '',
     v1
-      ? '> Playbooks for AI agents on Solana. Ask one question, get one cross-checked answer: each Playbook reads two or more live sources (CoinGecko, Solana RPC, Jupiter, Raydium), shows where they agree, grades the risk, and returns a signed receipt. Chat apps that support MCP Apps show the answer as a card. Agent Guard returns allow, review, or deny before an agent signs, sends, or swaps; NodeX only checks, and the agent and its owner decide.'
-      : '> Skills that power up AI agents on Solana: research, cross-checked Playbooks, Agent Guard (allow, review, or deny before an agent signs, sends, or swaps), Playbook watches, and signed receipts. NodeX sells its own work on top of CoinGecko, Solana RPC, Jupiter, and Raydium, not raw provider data.',
+      ? '> Playbooks for AI agents on Solana. Ask one question, get one cross-checked answer: each Playbook reads two or more live sources (CoinGecko, Solana RPC, Jupiter, Raydium), shows where they agree, grades the risk, and returns a signed receipt. Chat apps that support MCP Apps show the answer as a card. Agent Guard returns allow, review, or deny before an agent signs, sends, or swaps; TracePier only checks, and the agent and its owner decide.'
+      : '> Skills that power up AI agents on Solana: research, cross-checked Playbooks, Agent Guard (allow, review, or deny before an agent signs, sends, or swaps), Playbook watches, and signed receipts. TracePier sells its own work on top of CoinGecko, Solana RPC, Jupiter, and Raydium, not raw provider data.',
     '',
     freeRuns()
       ? 'Live Playbook runs are free during the beta. Every run is still quoted first and returns a receipt signed with Ed25519.'
@@ -726,7 +731,7 @@ function buildLlmsTxt(publicOrigin) {
     `- [Playbook contract](${publicOrigin}/v1/playbooks): the shared result contract and each Playbook's guide.`,
     `- [Key types and scopes](${publicOrigin}/v1/keys/types)`,
     ...(v1 ? [] : [`- [Webhook events](${publicOrigin}/v1/webhooks/events)`]),
-    `- [Signing keys](${publicOrigin}/.well-known/nodex-attestation.json): verify receipts at POST /v1/attestations/verify${v1 ? '' : ' and approvals at POST /v1/approvals/verify'}.`,
+    `- [Signing keys](${publicOrigin}/.well-known/tracepier-attestation.json): verify receipts at POST /v1/attestations/verify${v1 ? '' : ' and approvals at POST /v1/approvals/verify'}.`,
     '',
     '## Playbook guides',
     '',
@@ -813,9 +818,10 @@ function allowedOrigin(origin) {
 async function route(request, response) {
   const url = new URL(request.url, `http://${request.headers.host || 'localhost'}`);
   const origin = allowedOrigin(request.headers.origin);
-  const oldHost = config.previousPublicOrigin && new URL(config.previousPublicOrigin).host;
-  if (request.method === 'GET' && oldHost && request.headers.host === oldHost
-      && (webAssets.get(url.pathname)?.[1] === 'text/html' || ['/docs', '/SKILL.md'].includes(url.pathname))) {
+  const legacyHost = config.previousPublicHosts.has(request.headers.host?.toLowerCase());
+  if (legacyHost && ['GET', 'HEAD'].includes(request.method)
+      && (webAssets.get(url.pathname)?.[1] === 'text/html' || url.pathname.startsWith('/docs/')
+          || ['/docs', '/SKILL.md', '/changelog'].includes(url.pathname))) {
     const destination = new URL(config.publicOrigin);
     destination.pathname = url.pathname;
     destination.search = url.search;
@@ -834,7 +840,7 @@ async function route(request, response) {
       response.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff' });
       response.end(buildLlmsTxt(publicOrigin));
     } else {
-      sendJson(response, 200, { skills: [{ name: 'nodex', description: SKILL_DESCRIPTION, files: ['SKILL.md'] }] }, '*');
+      sendJson(response, 200, { skills: [{ name: 'tracepier', description: SKILL_DESCRIPTION, files: ['SKILL.md'] }] }, '*');
     }
     return;
   }
@@ -855,7 +861,7 @@ async function route(request, response) {
         'access-control-expose-headers': 'WWW-Authenticate',
         'www-authenticate': `Bearer resource_metadata="${publicOriginFor(request)}/.well-known/oauth-protected-resource/mcp/oauth"`,
       });
-      response.end(JSON.stringify({ error: { code: 'INVALID_GATEWAY_KEY', message: 'Sign in to connect: this MCP URL uses OAuth. Use /mcp with a NodeX API key instead.' } }));
+      response.end(JSON.stringify({ error: { code: 'INVALID_GATEWAY_KEY', message: 'Sign in to connect: this MCP URL uses OAuth. Use /mcp with a TracePier API key instead.' } }));
       return;
     }
     await serveMcp(request, response, origin);
@@ -904,7 +910,7 @@ async function route(request, response) {
     const body = type === 'text/html' ? renderPage(contents, url.pathname, url.searchParams)
       : file === 'SKILL.md' ? contents.toString('utf8').replace('<!-- agent-controls -->', agentControls
         ? '### Agent-key limits and approvals\n\nUse `get_allowance` to read the key’s limits. If Guard returns an approval request, wait for the owner to decide in the dashboard. Call `get_approval` with its ID and proceed only when the matching request is approved.'
-        : 'NodeX returns the check. Ask your user before proceeding on a review.')
+        : 'TracePier returns the check. Ask your user before proceeding on a review.')
       : contents;
     const served = file === 'SKILL.md' || file === 'PLAYBOOK-CARDS.md'
       ? body.toString('utf8').replace(/<!-- beta-desks -->([\s\S]*?)<!-- end-beta-desks -->/g, CATALOG_MODE === 'playbooks' ? '$1' : '')
@@ -939,7 +945,7 @@ async function route(request, response) {
   if (request.method === 'GET' && url.pathname === '/health') {
     sendJson(response, 200, {
       ok: true,
-      service: 'cryptonode',
+      service: 'tracepier',
       version: packageInfo.version,
       coingeckoConfigured: Boolean(config.apiKey),
       mode: gateway ? 'managed' : 'local',
@@ -959,7 +965,7 @@ async function route(request, response) {
     return;
   }
 
-  if (attestor && request.method === 'GET' && ['/.well-known/nodex-attestation.json', '/v1/attestations/keys'].includes(url.pathname)) {
+  if (attestor && request.method === 'GET' && ['/.well-known/tracepier-attestation.json', '/.well-known/nodex-attestation.json', '/v1/attestations/keys'].includes(url.pathname)) {
     sendJson(response, 200, attestor.publicKeys(), origin);
     return;
   }
@@ -982,7 +988,7 @@ async function route(request, response) {
 
   if (request.method === 'GET' && url.pathname === '/v1/sandbox') {
     if (sandbox) sendJson(response, 200, sandbox.world, origin);
-    else sendJson(response, 410, { error: { code: 'TEST_KEYS_DISABLED', message: 'Create a live NodeX API key in your dashboard.' } }, origin);
+    else sendJson(response, 410, { error: { code: 'TEST_KEYS_DISABLED', message: 'Create a live TracePier API key in your dashboard.' } }, origin);
     return;
   }
 
@@ -1267,6 +1273,7 @@ async function route(request, response) {
     }
     if (request.method === 'POST' && url.pathname === '/v1/runs') {
       const result = await billing.run(authorization(), request.headers['idempotency-key'], await readJson(request));
+      response.setHeader('x-tracepier-run-id', result.run.id);
       response.setHeader('x-cryptonode-run-id', result.run.id);
       response.setHeader('location', `/v1/runs/${result.run.id}`);
       if (result.replayed) response.setHeader('idempotency-replayed', 'true');
@@ -1275,6 +1282,7 @@ async function route(request, response) {
     }
     if (request.method === 'POST' && url.pathname === '/v1/guard') {
       const result = await billing.guard(authorization(), request.headers['idempotency-key'], await readJson(request));
+      response.setHeader('x-tracepier-run-id', result.run.id);
       response.setHeader('x-cryptonode-run-id', result.run.id);
       if (result.replayed) response.setHeader('idempotency-replayed', 'true');
       sendJson(response, result.httpStatus, { decision: result.decision, ...(result.approval && { approval: result.approval }), run: result.run, replayed: result.replayed }, origin);
@@ -1285,6 +1293,7 @@ async function route(request, response) {
       const result = await billing.runPlaybook(authorization(), request.headers['idempotency-key'], {
         toolId: body?.playbookId, arguments: body?.arguments, maxCostMicros: body?.maxCostMicros, expectedMode: body?.expectedMode,
       });
+      response.setHeader('x-tracepier-run-id', result.run.id);
       response.setHeader('x-cryptonode-run-id', result.run.id);
       if (result.replayed) response.setHeader('idempotency-replayed', 'true');
       sendJson(response, result.httpStatus, { run: result.run, replayed: result.replayed }, origin);
@@ -1525,15 +1534,15 @@ const server = createServer({ headersTimeout: 15_000, requestTimeout: 30_000 }, 
 
 function logInternalError(error, requestId = null) {
   const sqliteCode = error?.code === 'ERR_SQLITE_ERROR' && Number.isInteger(error.errcode) ? ` SQLite ${error.errcode}` : '';
-  console.error(`NodeX internal error (${error?.code ?? error?.name ?? 'unknown'}${sqliteCode})${requestId ? ` request ${requestId}` : ''}`);
+  console.error(`TracePier internal error (${error?.code ?? error?.name ?? 'unknown'}${sqliteCode})${requestId ? ` request ${requestId}` : ''}`);
 }
 
 server.listen(config.port, config.host, () => {
-  console.log(`CRYPTONODE API listening on http://${config.host}:${server.address().port}`);
-  console.log(`NodeX mode: ${gateway ? 'managed' : 'local'}`);
+  console.log(`TracePier API listening on http://${config.host}:${server.address().port}`);
+  console.log(`TracePier mode: ${gateway ? 'managed' : 'local'}`);
   // Free answers built on the operator's CoinGecko key are fine under the hackathon terms; charging for them
   // needs a CoinGecko plan that allows it (docs/CONFIGURATION.md).
   if (paidManagedCoinGecko && !config.allowPaidManagedCoinGecko) {
-    console.warn('NodeX: live runs are paid and use the operator CoinGecko key. Confirm your CoinGecko plan allows charging for products built on its data.');
+    console.warn('TracePier: live runs are paid and use the operator CoinGecko key. Confirm your CoinGecko plan allows charging for products built on its data.');
   }
 });

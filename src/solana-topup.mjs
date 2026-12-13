@@ -42,7 +42,7 @@ function invalidProof() {
 }
 
 function memoFor(id) {
-  return `CryptoNode:${id}`;
+  return `TracePier:${id}`;
 }
 
 function referenceFor(id) {
@@ -83,7 +83,7 @@ function verifyProof(transaction, topup, signature) {
 
   const transfer = message.instructions.at(-1);
   const memo = message.instructions.at(-2);
-  if (memo?.programId !== MEMO_PROGRAM || memo.parsed !== memoFor(topup.id) || transfer?.programId !== TOKEN_PROGRAM) throw invalidProof();
+  if (memo?.programId !== MEMO_PROGRAM || ![memoFor(topup.id), `CryptoNode:${topup.id}`].includes(memo.parsed) || transfer?.programId !== TOKEN_PROGRAM) throw invalidProof();
   const { type, info } = transfer.parsed ?? {};
   if (!info || !['transfer', 'transferChecked'].includes(type) || !info.source || !info.destination || info.source === info.destination) throw invalidProof();
   const declaredAmount = type === 'transferChecked' ? info.tokenAmount?.amount : info.amount;
@@ -191,7 +191,7 @@ export function createSolanaTopups({ store, network, recipient, rpcUrl, fetchImp
     const reference = referenceFor(topup.id);
     const amountUsdc = amountText(topup.amountMicros);
     const state = topup.paidAt ? 'funded' : Date.parse(topup.expiresAt) > store.now().getTime() ? 'pending' : 'expired';
-    const query = new URLSearchParams({ amount: amountUsdc, 'spl-token': topup.mint, reference, label: 'NodeX', memo });
+    const query = new URLSearchParams({ amount: amountUsdc, 'spl-token': topup.mint, reference, label: 'TracePier', memo });
     return { ...topup, amountUsdc, memo, reference, state, ...(state === 'pending' && { paymentUrl: `solana:${topup.recipient}?${query}` }) };
   }
 

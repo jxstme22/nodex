@@ -69,11 +69,12 @@ test('REST: a test agent key asks Guard, a person approves, and anyone can verif
   assert.match(llms.type, /^text\/plain/);
   for (const expected of [`${baseUrl}/SKILL.md`, 'npx skills add', '/playbooks/pb.solana.guard/SKILL.md']) assert.ok(llms.body.includes(expected), expected);
   const skills = JSON.parse((await text('/.well-known/skills/index.json')).body);
-  assert.deepEqual([skills.skills[0].name, skills.skills[0].files], ['nodex', ['SKILL.md']]);
+  assert.deepEqual([skills.skills[0].name, skills.skills[0].files], ['tracepier', ['SKILL.md']]);
   assert.ok(skills.skills[0].description.length > 20);
   const installed = await text('/.well-known/skills/nodex/SKILL.md');
   assert.equal(installed.body, (await text('/SKILL.md')).body);
-  assert.match((await text('/changelog.md')).body, /^# NodeX changelog/);
+  assert.equal(installed.body, (await text('/.well-known/skills/tracepier/SKILL.md')).body);
+  assert.match((await text('/changelog.md')).body, /^# TracePier changelog/);
 
   const me = (await call('/v1/me')).body;
   assert.deepEqual([me.key.kind, me.key.mode, me.allowance.dailyLimitMicros], ['agent', 'test', 100_000_000]);
@@ -103,7 +104,7 @@ test('REST: a test agent key asks Guard, a person approves, and anyone can verif
   assert.equal((await call('/v1/policy', { auth: ops, method: 'PUT', input: { rules: [{ id: 'no-high', action: 'block', when: { riskLevelAtLeast: 'high' } }] } })).body.policy.version, 1);
   assert.equal((await call('/v1/policy/versions')).body.versions[0].createdBy, 'key:ops');
   assert.equal((await call('/v1/webhooks')).body.error.code, 'SECRET_KEY_REQUIRED');
-  const hook = await call('/v1/webhooks', { auth: ops, method: 'POST', input: { url: 'https://hooks.example.com/nodex', events: ['approval.requested'] } });
+  const hook = await call('/v1/webhooks', { auth: ops, method: 'POST', input: { url: 'https://hooks.example.com/tracepier', events: ['approval.requested'] } });
   assert.equal(hook.status, 201);
   assert.equal((await call(`/v1/webhooks/${hook.body.endpoint.id}/disable`, { auth: ops, method: 'POST', input: {} })).body.endpoint.status, 'disabled');
   assert.ok((await call('/v1/webhooks/events', { auth: null })).body.events.some(({ type }) => type === 'approval.decided'));

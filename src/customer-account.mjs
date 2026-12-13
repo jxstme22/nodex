@@ -1,15 +1,16 @@
 import { AppError } from './errors.mjs';
 
-export const CUSTOMER_SESSION_COOKIE = 'cryptonode_session';
+export const CUSTOMER_SESSION_COOKIE = 'tracepier_session';
 export const CUSTOMER_SESSION_MAX_AGE = 7 * 24 * 60 * 60;
 export const CUSTOMER_SESSION_PATTERN = /^cns_[a-zA-Z0-9_-]{43}$/;
 
 function tokenFromCookie(header) {
   if (typeof header !== 'string') return undefined;
+  const cookieName = /(?:^|;\s*)tracepier_session=/.test(header) ? CUSTOMER_SESSION_COOKIE : 'cryptonode_session';
   let token;
   for (const entry of header.split(';')) {
     const separator = entry.indexOf('=');
-    if (separator < 0 || entry.slice(0, separator).trim() !== CUSTOMER_SESSION_COOKIE) continue;
+    if (separator < 0 || entry.slice(0, separator).trim() !== cookieName) continue;
     const candidate = entry.slice(separator + 1).trim();
     if (token || !CUSTOMER_SESSION_PATTERN.test(candidate)) return undefined;
     token = candidate;

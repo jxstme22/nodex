@@ -26,7 +26,7 @@ function hashInput(args) {
 }
 
 function requireId(id, name) {
-  if (typeof id !== 'string' || !ID_PATTERN.test(id)) throw invalid(`${name} must be a NodeX ID.`);
+  if (typeof id !== 'string' || !ID_PATTERN.test(id)) throw invalid(`${name} must be a TracePier ID.`);
 }
 
 function normalizeArguments(args = {}) {
@@ -79,7 +79,7 @@ export function parseRateCard(raw) {
   try {
     config = JSON.parse(raw);
   } catch {
-    throw new Error('CRYPTONODE_RATE_CARD must contain JSON.');
+    throw new Error('TRACEPIER_RATE_CARD must contain JSON.');
   }
   if (typeof config?.version !== 'string' || !/^[\w.-]{1,64}$/.test(config.version)
       || !config.tools || typeof config.tools !== 'object' || Array.isArray(config.tools)) {
@@ -118,7 +118,7 @@ export function createPayPerUse({ store, gateway, rateCard, attestor = null, san
     const satisfied = mode === 'any' ? states.some(ready) : states.every(ready);
     if (satisfied) return;
     const allowed = mode === 'any' ? states.some(enabled) : states.every(enabled);
-    // NodeX does not resell CoinGecko data: when the operator's key is not licensed for it, a live run
+    // TracePier does not resell CoinGecko data: when the operator's key is not licensed for it, a live run
     // that needs CoinGecko uses the workspace's own key.
     if (!allowed && gateway.providerKeys && providers.includes('coingecko') && !enabled(access.coingecko)) {
       throw new AppError('Add your CoinGecko API key in the dashboard to run this live.', {
@@ -195,7 +195,7 @@ export function createPayPerUse({ store, gateway, rateCard, attestor = null, san
     const input = normalizeArguments(args);
     // V1 returns the Playbook's answer (compact format), not the provider data behind it.
     if (CATALOG_MODE === 'playbooks' && input?.format === 'full') {
-      throw invalid('NodeX returns the compact Playbook answer. Omit format or set it to compact.');
+      throw invalid('TracePier returns the compact Playbook answer. Omit format or set it to compact.');
     }
     const prepared = prepareTool(toolId, input);
     if (toolId === RECHECK_ID) {
@@ -242,7 +242,7 @@ export function createPayPerUse({ store, gateway, rateCard, attestor = null, san
     if (quoted && !isOffered(quoted)) throw notOfferedError(quoted);
     const sandboxed = quote.pricingVersion === SANDBOX_PRICING_VERSION;
     if (sandboxed && !sandbox) {
-      throw new AppError('Create a new quote with a live NodeX API key.', { code: 'TEST_KEYS_DISABLED', status: 409 });
+      throw new AppError('Create a new quote with a live TracePier API key.', { code: 'TEST_KEYS_DISABLED', status: 409 });
     }
     const isGuard = quote.toolId === GUARD_ID;
     if (quote.toolId === RECHECK_ID && credential) requireScope(credential, 'runs:read');

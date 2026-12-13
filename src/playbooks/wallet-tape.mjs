@@ -490,7 +490,7 @@ function definition(id,name,description,tags,required,fields,maxProviderCalls) {
   const properties = Object.fromEntries(['tokenAddress','walletAddress',...fields,'limit','format'].map((field) => [field,schema[field]]));
   const def = {
     id,name,description,kind:'playbook',playbookVersion:1,tags:['playbook','solana','wallet','trenching',...tags],
-    provider:'cryptonode',sourceProviders:['solana','coingecko','jupiter'],requiredSourceProviders:['solana','coingecko'],
+    provider:'tracepier',sourceProviders:['solana','coingecko','jupiter'],requiredSourceProviders:['solana','coingecko'],
     sourceSelection:true,maxProviderCalls,endpoint:'POST /v1/runs',required,
     examples:[WALLET_TAPE_EXAMPLES[id]],inputSchema:{ type:'object',properties,required,additionalProperties:false },
     input:Object.fromEntries(Object.entries(properties).map(([k,v]) => [k,v.description])),

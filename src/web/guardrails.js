@@ -401,7 +401,7 @@ export function createGuardrails({ accountApi, api, copyText, getEpoch }) {
       try {
         const outcome = await verify(payload);
         $('verify-status').textContent = outcome.valid
-          ? `Valid signature from key ${payload.attestation.kid}.${outcome.resultMatches === undefined ? ' Include the result to check it too.' : outcome.resultMatches ? ' The result matches what NodeX signed.' : ' The result does not match what NodeX signed.'}`
+          ? `Valid signature from key ${payload.attestation.kid}.${outcome.resultMatches === undefined ? ' Include the result to check it too.' : outcome.resultMatches ? ' The result matches what TracePier signed.' : ' The result does not match what TracePier signed.'}`
           : `Not valid: ${outcome.reason.replaceAll('_', ' ')}.`;
       } catch (error) {
         $('verify-error').textContent = error.message;

@@ -13,9 +13,10 @@ async function main() {
       || extra.length || (mode === '--wallet' ? quantity !== undefined
         : !(Number(quantity) > 0 && Number(quantity) <= 1e15)))
     throw Error('Use --replay, --pair MINT TOKEN_QUANTITY or --wallet PUBLIC_ADDRESS.');
-  if (!process.env.NODEX_API_KEY) throw Error('Set NODEX_API_KEY privately to a live workspace key.');
-  const run = liveRunner(client('https://nodex.wrektz.fun',
-    {Authorization:'Bearer '+process.env.NODEX_API_KEY}, AbortSignal.timeout(130000)));
+  const key = process.env.TRACEPIER_API_KEY ?? process.env.NODEX_API_KEY;
+  if (!key) throw Error('Set TRACEPIER_API_KEY privately to a live workspace key.');
+  const run = liveRunner(client('https://tracepier.fun',
+    {Authorization:'Bearer '+key}, AbortSignal.timeout(130000)));
   if (mode === '--wallet') return reviewWallet(address,run);
   const quote = () => run(ids.exit,{tokenAddress:address,amount:Number(quantity),exitTo:'USDC'});
   const first = await quote();

@@ -59,7 +59,7 @@ export const SUPPLY_TOOLS = [
     name: 'Solana supply distribution',
     description: 'Read finalized mint supply and the largest token accounts together, with exact balances and slot-aligned concentration when available.',
     tags: ['solana', 'token', 'mint', 'supply', 'accounts', 'concentration', 'distribution'],
-    provider: 'cryptonode',
+    provider: 'tracepier',
     sourceProviders: ['solana'],
     maxProviderCalls: 2,
     endpoint: 'POST /v1/execute',
@@ -88,7 +88,7 @@ export const SUPPLY_TOOLS = [
           coverage: [mint.coverage, accounts.coverage],
           notes: ['Accounts can share an owner or belong to pools or custodians.', 'The share uses matching finalized slots and is rounded down to a whole basis point.'],
         };
-        return { data, status, meta: { provider: 'cryptonode', fetchedAt: new Date().toISOString() } };
+        return { data, status, meta: { provider: 'tracepier', fetchedAt: new Date().toISOString() } };
       };
     },
   },

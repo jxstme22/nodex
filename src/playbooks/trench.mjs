@@ -22,7 +22,7 @@ function playbook(id, name, description, tags, maxProviderCalls, composes, prope
   const schema = { ...properties, format: FORMAT_SCHEMA };
   const definition = {
     id, name, description, tags: ['playbook', 'solana', 'memecoin', 'trenching', ...tags],
-    kind: 'playbook', playbookVersion: 1, provider: 'cryptonode', sourceProviders: ['coingecko', 'solana', 'jupiter'],
+    kind: 'playbook', playbookVersion: 1, provider: 'tracepier', sourceProviders: ['coingecko', 'solana', 'jupiter'],
     requiredSourceProviders, providerRequirements: () => ({ providers: requiredSourceProviders, mode: 'all' }),
     endpoint: 'POST /v1/runs', maxProviderCalls, composes, required, examples: [TRENCH_EXAMPLES[id]],
     inputSchema: { type: 'object', properties: schema, required, additionalProperties: false },

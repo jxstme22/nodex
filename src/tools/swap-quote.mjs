@@ -225,7 +225,7 @@ function summarize({ quote, maxAgeSeconds, notes = CALLER_NOTES, extra = {} }, c
     notes,
     attribution: { label: 'Market data powered by CoinGecko API', url: 'https://www.coingecko.com/en/api/' },
   };
-  return { data, status, meta: { provider: 'cryptonode', fetchedAt: checkedAt } };
+  return { data, status, meta: { provider: 'tracepier', fetchedAt: checkedAt } };
 }
 
 async function runQuoteCheck(input, client, leadingCoverage = []) {
@@ -342,7 +342,7 @@ export const SWAP_QUOTE_TOOLS = [
     name: 'Solana swap quote check',
     description: 'Compare a caller-supplied swap quote with recent CoinGecko prices for the exact Solana mints. Uses finalized token decimals and returns evidence for the USD value gap.',
     tags: ['solana', 'swap', 'quote', 'price', 'slippage', 'fees', 'execution'],
-    provider: 'cryptonode',
+    provider: 'tracepier',
     sourceProviders: ['coingecko', 'solana'],
     requiredSourceProviders: ['coingecko', 'solana'],
     maxProviderCalls: 3,
@@ -368,7 +368,7 @@ SWAP_QUOTE_TOOLS.push({
   name: 'Solana Jupiter quote check',
   description: 'Fetch a live Jupiter ExactIn swap quote and compare it with recent CoinGecko prices for the exact Solana mints. Returns the route, minimum output, and evidence for the USD value gap.',
   tags: ['solana', 'swap', 'quote', 'jupiter', 'route', 'aggregator', 'price', 'slippage', 'execution'],
-  provider: 'cryptonode',
+  provider: 'tracepier',
   sourceProviders: ['jupiter', 'coingecko', 'solana'],
   requiredSourceProviders: ['jupiter', 'coingecko', 'solana'],
   maxProviderCalls: 4,

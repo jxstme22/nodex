@@ -1,10 +1,11 @@
 {
-  "name": "cryptonode",
+  "name": "tracepier",
   "version": "1.0.0",
   "private": true,
-  "description": "Pay-as-you-go CoinGecko and Solana data for individuals, developers, and agents.",
+  "description": "TracePier crypto research Playbooks for AI agents.",
   "type": "module",
   "bin": {
+    "tracepier": "src/cli.mjs",
     "cryptonode": "src/cli.mjs"
   },
   "engines": {

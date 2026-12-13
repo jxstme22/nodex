@@ -48,7 +48,7 @@ test('gateway client preserves structured workflow failures and redacts the conf
   await assert.rejects(publicClient.usage(), { code: 'GATEWAY_API_KEY_REQUIRED' });
 });
 
-test('CLI and MCP call the hosted gateway using a NodeX key alone', { timeout: 5000 }, async (t) => {
+test('CLI and MCP call the hosted gateway using a TracePier key alone', { timeout: 5000 }, async (t) => {
   const requests = [];
   const server = createServer(async (request, response) => {
     const chunks = [];

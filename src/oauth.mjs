@@ -8,7 +8,7 @@ import { recordAudit } from './workspace-controls.mjs';
 // An MCP client that connects to /mcp/oauth without a key gets 401 with the protected-resource
 // metadata URL. It registers itself, sends the person to /oauth/authorize, and the person signs in to
 // the dashboard and chooses what the client gets: by default an agent key with a daily limit. The token
-// endpoint then issues an ordinary NodeX integration key (cnk_...) tagged with the client ID, so every
+// endpoint then issues an ordinary TracePier integration key (cnk_...) tagged with the client ID, so every
 // existing control (scopes, limits, approvals, pause, revoke) applies to it unchanged.
 export const OAUTH_LIMITS = Object.freeze({ requestTtlMs: 10 * 60_000, codeTtlMs: 5 * 60_000, keyDays: 90, maxClients: 2_000 });
 const REGISTRATIONS_PER_SOURCE = 20;
@@ -107,7 +107,7 @@ export function createOAuth({ store, now = () => store.now() }) {
           resource: `${origin}/mcp/oauth`,
           authorization_servers: [origin],
           bearer_methods_supported: ['header'],
-          resource_name: 'NodeX',
+          resource_name: 'TracePier',
           resource_documentation: `${origin}/SKILL.md`,
         },
         server: {
@@ -133,7 +133,7 @@ export function createOAuth({ store, now = () => store.now() }) {
       }
       uris.forEach(checkRedirectUri);
       if (input.token_endpoint_auth_method && input.token_endpoint_auth_method !== 'none') {
-        throw oauthError('invalid_client_metadata', 'NodeX registers public clients only: token_endpoint_auth_method must be none.');
+        throw oauthError('invalid_client_metadata', 'TracePier registers public clients only: token_endpoint_auth_method must be none.');
       }
       const name = typeof input.client_name === 'string' && input.client_name.trim() ? input.client_name.trim().slice(0, 80) : 'MCP client';
       admitSource('register', clientAddress, REGISTRATIONS_PER_SOURCE);
@@ -228,7 +228,7 @@ export function createOAuth({ store, now = () => store.now() }) {
       return { redirect: withParams(request.redirectUri, { code, state: request.state }) };
     },
 
-    // POST /oauth/token: exchange the code (once) for a NodeX key.
+    // POST /oauth/token: exchange the code (once) for a TracePier key.
     exchange(form) {
       if (form.get('grant_type') !== 'authorization_code') throw oauthError('unsupported_grant_type', 'Only authorization_code is supported.');
       const code = form.get('code') ?? '';

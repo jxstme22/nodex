@@ -227,7 +227,7 @@ function finish(policy, [pool, candles, trades, liquidity, signatures]) {
         'CoinGecko classifies the events and Solana RPC observes transaction status and slot. Assigning a cause requires independent evidence.',
       ],
     },
-    meta: { provider: 'cryptonode', fetchedAt: new Date().toISOString() },
+    meta: { provider: 'tracepier', fetchedAt: new Date().toISOString() },
   };
 }
 
@@ -266,7 +266,7 @@ export const POOL_MOVE_TOOLS = [{
   name: 'Solana Pool Move Brief',
   description: 'Explain observed price and trade activity for one Solana pool in a closed hourly window with optional supported liquidity events and onchain transaction statuses.',
   tags: ['solana', 'pool', 'price move', 'candles', 'liquidity', 'trades', 'evidence', 'why it moved'],
-  provider: 'cryptonode',
+  provider: 'tracepier',
   sourceProviders: ['coingecko', 'solana'],
   requiredSourceProviders: ['coingecko'],
   sourceSelection: true,

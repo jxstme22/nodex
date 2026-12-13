@@ -149,7 +149,7 @@ export const AUTHORITY_ROUTE_TOOLS = [
     name: 'Solana mint authorities',
     description: 'Check whether mint and freeze authorities are active. Choose finalized Solana RPC, CoinGecko-reported flags, bounded fallback, or a comparison of both.',
     tags: ['solana', 'mint', 'security', 'authority', 'freeze', 'compare', 'fallback'],
-    provider: 'cryptonode',
+    provider: 'tracepier',
     sourceProviders: ['solana', 'coingecko'],
     sourceSelection: true,
     maxProviderCalls: 2,
@@ -176,7 +176,7 @@ export const AUTHORITY_ROUTE_TOOLS = [
       return async (client) => {
         const observations = await observationsFor(address, policy, client);
         const data = summarize(address, policy, observations);
-        return { data, status: data.status, meta: { provider: 'cryptonode', fetchedAt: new Date().toISOString() } };
+        return { data, status: data.status, meta: { provider: 'tracepier', fetchedAt: new Date().toISOString() } };
       };
     },
   },

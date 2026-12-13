@@ -1,7 +1,7 @@
 ---
 title: "Verify a signed run receipt"
 sidebarTitle: "Receipts"
-description: "Retrieve a NodeX run, read its outcome and charge, and verify the Ed25519 signature and result hash."
+description: "Retrieve a TracePier run, read its outcome and charge, and verify the Ed25519 signature and result hash."
 keywords: ["receipts", "attestation", "Ed25519", "SHA-256", "verification"]
 ---
 
@@ -9,8 +9,8 @@ Read your run using `GET /v1/runs/{runId}` with a key scoped for `runs:read`, or
 
 ```sh
 curl --fail-with-body --silent --show-error \
-  "https://nodex.wrektz.fun/v1/runs/${RUN_ID:?Set your receipt ID}" \
-  -H "Authorization: Bearer ${CRYPTONODE_API_KEY:?Set your NodeX key privately}" \
+  "https://tracepier.fun/v1/runs/${RUN_ID:?Set your receipt ID}" \
+  -H "Authorization: Bearer ${TRACEPIER_API_KEY:?Set your TracePier key privately}" \
   -o receipt.json
 ```
 
@@ -21,11 +21,11 @@ Send the attestation and the exact `run.result` as `{ attestation, result }` to 
 ```sh
 jq '{attestation: .run.attestation, result: .run.result}' receipt.json |
   curl --fail-with-body --silent --show-error \
-    https://nodex.wrektz.fun/v1/attestations/verify \
+    https://tracepier.fun/v1/attestations/verify \
     -H 'Content-Type: application/json' \
     --data-binary @-
 ```
 
 Check both `valid` and `resultMatches`. To verify only the attestation, omit `result`. If `resultOmitted` is true, the stored response no longer includes the original result. Verify the signed metadata or use an exact result you previously saved.
 
-For independent verification, fetch NodeX’s public Ed25519 key by `kid`. The signed message is `nodex-attestation-v1.` followed by the canonical JSON of `attestation.payload` (object keys sorted with no whitespace). `payload.resultHash` is the SHA-256 hash of the canonical result. The signature verifies what NodeX recorded. Read the result’s coverage and caveats to judge the strength of the evidence. [Attestation keys](https://nodex.wrektz.fun/.well-known/nodex-attestation.json)
+For independent verification, fetch TracePier’s public Ed25519 key by `kid`. The signed message is `nodex-attestation-v1.` followed by the canonical JSON of `attestation.payload` (object keys sorted with no whitespace). `payload.resultHash` is the SHA-256 hash of the canonical result. The signature verifies what TracePier recorded. Read the result’s coverage and caveats to judge the strength of the evidence. [Attestation keys](https://tracepier.fun/.well-known/tracepier-attestation.json)

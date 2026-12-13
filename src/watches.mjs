@@ -230,7 +230,7 @@ export async function dispatchWorkspaceBatch(rows, dispatch) {
 export function createWatches({ store, billing, getToolDefinition, prepareTool, now = () => store.now(), deliver = sendWebhook, emit = () => {}, skip = () => false, onError = () => {} }) {
   const read = (keyId, id) => store.db.prepare(`SELECT ${WATCH_COLUMNS} FROM gateway_watches WHERE key_id = ? AND id = ?`).get(keyId, id);
   const requireWatch = (keyId, id) => {
-    if (typeof id !== 'string' || !/^[a-f0-9-]{36}$/.test(id)) throw invalid('watchId must be a NodeX ID.');
+    if (typeof id !== 'string' || !/^[a-f0-9-]{36}$/.test(id)) throw invalid('watchId must be a TracePier ID.');
     const row = read(keyId, id);
     if (!row) throw new AppError('Watch not found.', { code: 'WATCH_NOT_FOUND', status: 404 });
     return row;
@@ -392,7 +392,8 @@ export function createWatches({ store, billing, getToolDefinition, prepareTool, 
     }
     const timestamp = Math.floor(at.getTime() / 1000);
     const headers = {
-      'content-type': 'application/json', 'user-agent': 'NodeX-Webhooks/1', 'x-nodex-event': row.event,
+      'content-type': 'application/json', 'user-agent': 'TracePier-Webhooks/1', 'x-nodex-event': row.event,
+      'x-tracepier-event': row.event, 'x-tracepier-delivery': row.id, 'x-tracepier-signature': signWebhook(watch.secret, timestamp, row.payloadJson),
       'x-nodex-delivery': row.id, 'x-nodex-signature': signWebhook(watch.secret, timestamp, row.payloadJson),
     };
     let status = null;

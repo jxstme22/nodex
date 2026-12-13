@@ -634,7 +634,7 @@ export const MARKET_OUTLOOK = {
   name: 'Market Outlook',
   kind: 'playbook',
   playbookVersion: 1,
-  provider: 'cryptonode',
+  provider: 'tracepier',
   description: 'Get the trend, key levels, and a conditional trade setup for a CoinGecko-listed coin or Solana mint. Defaults to 4h and daily. Choose 15m (Solana), 1h, 4h, or 1d.',
   tags: ['playbook', 'solana', 'bitcoin', 'btc', 'coingecko', 'jupiter', 'market outlook', 'technical analysis', 'trading play', 'support', 'resistance', 'breakout'],
   endpoint: 'POST /v1/runs',

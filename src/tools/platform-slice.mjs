@@ -22,7 +22,7 @@ export const PLATFORM_SLICE_TOOLS = [
     name: 'Solana New Pool Screen',
     description: 'Rank recent Solana pools by transaction count. Filter by age, liquidity, volume, DEX, or quote mint, with optional authority and holder checks on the base mint.',
     tags: ['solana', 'new', 'pools', 'launch', 'dex', 'liquidity', 'volume', 'scan'],
-    provider: 'cryptonode',
+    provider: 'tracepier',
     sourceProviders: ['coingecko'],
     maxProviderCalls: 1 + SCOUT_MAX_CANDIDATES,
     endpoint: 'POST /v1/execute',
@@ -49,7 +49,7 @@ export const PLATFORM_SLICE_TOOLS = [
         const status = report.status === 'complete' && report.candidates.length === 0 ? 'empty' : report.status;
         const data = { ...report, status };
         const meta = {
-          provider: 'cryptonode',
+          provider: 'tracepier',
           fetchedAt: data.generatedAt,
           attribution: { label: 'Market data powered by CoinGecko API', url: 'https://www.coingecko.com/en/api/' },
         };

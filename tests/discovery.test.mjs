@@ -10,7 +10,7 @@ test('discovery ranks token security and holder tools for due diligence', () => 
   assert.ok(result.playbooks.some((item) => item.toolId === 'pb.solana.token_safety'));
 });
 
-test('discovery never offers raw source tools, which NodeX does not sell', () => {
+test('discovery never offers raw source tools, which TracePier does not sell', () => {
   for (const query of ['token info price pools holders', 'top pools megafilter search', 'jupiter price lend raydium kamino stake']) {
     const { results, playbooks } = discoverTools(query);
     assert.ok([...results, ...playbooks].every((item) => item.class !== 'source'), query);

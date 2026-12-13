@@ -122,7 +122,7 @@ export const TOKEN_SAFETY_BATCH = {
   name: 'Batch Token Safety',
   description: `Screen up to ${MAX_TOKENS} Solana tokens in one run: on-chain mint and freeze authority, Token-2022 traps, CoinGecko honeypot flag and holder concentration, and Jupiter liquidity for each, with a risk level per token and authority cross-checks. Built for watchlists and portfolio sweeps.`,
   tags: ['playbook', 'solana', 'token', 'safety', 'batch', 'bulk', 'watchlist', 'portfolio', 'screen', 'rug', 'authority', 'honeypot'],
-  provider: 'cryptonode',
+  provider: 'tracepier',
   sourceProviders: ['solana', 'coingecko', 'jupiter'],
   requiredSourceProviders: ['solana', 'coingecko'],
   sourceSelection: true,

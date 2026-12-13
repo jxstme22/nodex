@@ -88,7 +88,7 @@ for (const mode of ['compatibility', 'playbooks']) {
     const v18 = 'ui://nodex/run-card-v18.html';
     const v19 = 'ui://nodex/run-card-v19.html';
     const v20 = 'ui://nodex/run-card-v20.html';
-    const v1 = 'ui://nodex/v1/run-card.html';
+    const v1 = 'ui://tracepier/v1.1/run-card.html';
     assert.equal(before.cardUri, v1);
     assert.ok(before.resources.includes(v19));
     assert.ok(before.resources.includes(v20));

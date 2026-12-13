@@ -4,7 +4,7 @@ Two read-only experiments use the existing Playbooks. These run in your terminal
 
 ## Try the recorded JUP comparison
 
-Run `node labs/try.mjs --replay` after `npm ci`. No network or credentials required. [Recorded display fields](jup-replay.json) come from two verified live Exit Checks via an isolated local NodeX gateway. The sanitized replay omits the private receipts, so it can reproduce the arithmetic only.
+Run `node labs/try.mjs --replay` after `npm ci`. No network or credentials required. [Recorded display fields](jup-replay.json) come from two verified live Exit Checks via an isolated local TracePier gateway. The sanitized replay omits the private receipts, so it can reproduce the arithmetic only.
 
 | 10,000 JUP into USDC on December 12, 2026 | 02:02:29 UTC | 02:03:34 UTC |
 | --- | ---: | ---: |
@@ -13,11 +13,11 @@ Run `node labs/try.mjs --replay` after `npm ci`. No network or credentials requi
 | Gap from listed price | 6.1 basis points | 7.5 basis points |
 | Size penalty against a small quote | 3.8 basis points | 3.9 basis points |
 
-The position gained $0.84 on paper and $0.58 in quoted proceeds. A basis point is 0.01 percentage points. The gap widened by 1.4 basis points. Neither warning threshold was crossed. NodeX used CoinGecko for the price cross-check and Solana for token details. The route labels changed. These two observations cannot establish why the gap changed. Both last-trade times were unavailable. The quotes are historical estimates.
+The position gained $0.84 on paper and $0.58 in quoted proceeds. A basis point is 0.01 percentage points. The gap widened by 1.4 basis points. Neither warning threshold was crossed. TracePier used CoinGecko for the price cross-check and Solana for token details. The route labels changed. These two observations cannot establish why the gap changed. Both last-trade times were unavailable. The quotes are historical estimates.
 
 ## Run a fresh comparison or a wallet sample
 
-Use a live NodeX workspace key privately in the `NODEX_API_KEY` environment variable. Each request uses the hosted free beta with a zero price ceiling, an idempotency key and the existing signed receipt verifier. Calls count against the workspace allowance. Never pass a wallet secret. Live output contains private run IDs.
+Use a live TracePier workspace key privately in the `TRACEPIER_API_KEY` environment variable. Each request uses the hosted free beta with a zero price ceiling, an idempotency key and the existing signed receipt verifier. Calls count against the workspace allowance. Never pass a wallet secret. Live output contains private run IDs.
 
 ```sh
 node labs/try.mjs --pair JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN 10000

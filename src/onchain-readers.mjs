@@ -4,7 +4,7 @@ import {
   PROGRAMS, STAKE_POOL_PROGRAMS, decodeDammV2Pool, decodeKaminoReserve, decodeStakePool,
 } from './solana-programs.mjs';
 
-// Readers for protocol state that NodeX decodes from public on-chain accounts. Each returns
+// Readers for protocol state that TracePier decodes from public on-chain accounts. Each returns
 // { data, meta } like a provider client and throws AppError when the account does not fit.
 
 function requireSolana(client) {

@@ -24,7 +24,7 @@ export function createNodexElizaPlugin({ client: fixedClient, ...options } = {})
   const guardAction = {
     name: 'NODEX_GUARD',
     similes: ['CHECK_TRANSACTION', 'PREFLIGHT_TRANSACTION', 'CHECK_TRANSFER', 'CHECK_SWAP', 'IS_SAFE_TO_SIGN'],
-    description: 'Before signing a Solana transaction, sending SOL or a token, or placing a swap, ask NodeX Agent Guard. It returns allow, review, or deny with reasons and a signed receipt. Never sign, send, or swap on review or deny without the user.',
+    description: 'Before signing a Solana transaction, sending SOL or a token, or placing a swap, ask TracePier Agent Guard. It returns allow, review, or deny with reasons and a signed receipt. Never sign, send, or swap on review or deny without the user.',
     parameters: [
       { name: 'action', description: 'sign, transfer, or swap', required: true, schema: { type: 'string', enum: ['sign', 'transfer', 'swap'] } },
       { name: 'transaction', description: 'sign: base64 serialized transaction', schema: { type: 'string' } },
@@ -41,7 +41,7 @@ export function createNodexElizaPlugin({ client: fixedClient, ...options } = {})
       const params = Object.fromEntries(Object.entries(handlerOptions?.parameters ?? {}).filter(([, value]) => value !== undefined && value !== null && value !== ''));
       try {
         const { decision, run } = await clientFor(runtime).guard(params);
-        const text = `NodeX Agent Guard: ${decision.verdict}. ${decision.reasons.join(' ')}`;
+        const text = `TracePier Agent Guard: ${decision.verdict}. ${decision.reasons.join(' ')}`;
         await callback?.({ text, actions: ['NODEX_GUARD'] });
         return {
           success: true, text,
@@ -49,20 +49,20 @@ export function createNodexElizaPlugin({ client: fixedClient, ...options } = {})
           data: { decision, runId: run.id, attestation: run.attestation ?? null },
         };
       } catch (error) {
-        const text = `NodeX Agent Guard could not check this: ${error.message}`;
+        const text = `TracePier Agent Guard could not check this: ${error.message}`;
         await callback?.({ text, actions: ['NODEX_GUARD'] });
         return { success: false, text, error: error.message, values: { nodexVerdict: 'review' } };
       }
     },
     examples: [[
       { name: '{{user1}}', content: { text: 'Send 25 USDC to CRnkKQTxctQ7LHVN3yssdgJyEksBJeBrDdwZAxBtsJoZ' } },
-      { name: '{{agent}}', content: { text: 'Checking the transfer with NodeX Agent Guard first.', actions: ['NODEX_GUARD'] } },
+      { name: '{{agent}}', content: { text: 'Checking the transfer with TracePier Agent Guard first.', actions: ['NODEX_GUARD'] } },
     ]],
   };
 
   return {
     name: 'nodex-guard',
-    description: 'NodeX Agent Guard: allow, review, or deny before an agent signs, sends, or swaps on Solana.',
+    description: 'TracePier Agent Guard: allow, review, or deny before an agent signs, sends, or swaps on Solana.',
     actions: [guardAction],
   };
 }

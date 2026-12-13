@@ -82,7 +82,7 @@ test('reject malformed tip links, arbitrary social URLs, invalid UTC timestamps 
   }
 });
 
-test('a repeated symbol offers distinct mints without guessing and links never leave NodeX', async () => {
+test('a repeated symbol offers distinct mints without guessing and links never leave TracePier', async () => {
   const c = sandbox();
   const quoteCalls = [];
   const check = await run(call, { query: '$WAVE', amountRaw: '12345' }, { ...c, jupiter: { ...c.jupiter, getQuote: () => quoteCalls.push('quote') } });

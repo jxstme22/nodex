@@ -1,6 +1,6 @@
 import { AppError } from '../errors.mjs';
 
-// Shared output contract for every NodeX Playbook. Playbooks are deterministic,
+// Shared output contract for every TracePier Playbook. Playbooks are deterministic,
 // server-executed pipelines over registered tools. They never call an LLM and
 // never return buy/sell advice: they return typed facts, graded signals, and the
 // sources behind each signal.
@@ -113,7 +113,7 @@ export function playbookResult(definition, { status, subject, summary, signals, 
     attribution: ATTRIBUTION,
     ...(format === 'full' && details !== undefined && { details }),
   };
-  return { status, data, meta: { provider: 'cryptonode', fetchedAt: generatedAt, playbook: true } };
+  return { status, data, meta: { provider: 'tracepier', fetchedAt: generatedAt, playbook: true } };
 }
 
 export function number(value) {
@@ -129,8 +129,8 @@ export function round(value, digits = 2) {
 // JSON Schema (2020-12) for run.result.data of every Playbook. Published at GET /v1/playbooks.
 export const PLAYBOOK_OUTPUT_SCHEMA = Object.freeze({
   $schema: 'https://json-schema.org/draft/2020-12/schema',
-  $id: 'https://nodex.wrektz.fun/schemas/playbook-result-v1.json',
-  title: 'NodeX Playbook result (contract v1)',
+  $id: 'https://tracepier.fun/schemas/playbook-result-v1.json',
+  title: 'TracePier Playbook result (contract v1)',
   type: 'object',
   required: ['playbook', 'status', 'subject', 'riskLevel', 'riskBasis', 'summary', 'signals', 'coverage', 'caveats', 'format', 'generatedAt'],
   properties: {

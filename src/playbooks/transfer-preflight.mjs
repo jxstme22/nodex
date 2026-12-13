@@ -170,7 +170,7 @@ export const TRANSFER_PREFLIGHT = {
   name: 'Transfer Preflight',
   description: 'Check a Solana transfer before you sign it: is the recipient a real wallet or a program, mint, or token account where funds get stuck; does a new account meet the rent minimum; does the recipient need a token account; can the token be frozen, paused, or charged a transfer fee; and does the sender hold enough.',
   tags: ['playbook', 'solana', 'transfer', 'send', 'payment', 'recipient', 'address check', 'preflight', 'before you sign', 'token account', 'rent', 'is this address safe'],
-  provider: 'cryptonode',
+  provider: 'tracepier',
   sourceProviders: ['solana', 'jupiter'],
   requiredSourceProviders: ['solana'],
   sourceSelection: true,

@@ -15,7 +15,7 @@ import { initializeWebhooks } from './webhooks.mjs';
 import { initializeAgentControls } from './agent-controls.mjs';
 import { initializeOAuth } from './oauth.mjs';
 
-const invalidKey = () => new AppError('A valid NodeX bearer key is required.', {
+const invalidKey = () => new AppError('A valid TracePier bearer key is required.', {
   code: 'INVALID_GATEWAY_KEY', status: 401,
 });
 const invalidSession = () => new AppError('Sign in to continue.', {
@@ -543,7 +543,7 @@ export class GatewayStore {
           throw new AppError('This email is already associated with another account identity.', { code: 'PRIVY_ACCOUNT_CONFLICT', status: 409 });
         }
         if (migrationKeyId !== existing.id) {
-          throw new AppError('Enter your previous NodeX password to keep your existing workspace.', { code: 'PRIVY_LINK_REQUIRED', status: 409 });
+          throw new AppError('Enter your previous TracePier password to keep your existing workspace.', { code: 'PRIVY_LINK_REQUIRED', status: 409 });
         }
         const { revokedAt, hasPrivy, ...previous } = existing;
         account = previous;
@@ -667,7 +667,7 @@ export class GatewayStore {
   // Checks a key's type, mode, scopes, and agent limits without creating anything.
   validateIntegrationKeySettings({ kind = 'secret', mode = 'live', scopes, dailyActionLimitMicros, approvalAboveMicros } = {}) {
     if (mode === 'test' && !this.supportsKeyMode(mode)) {
-      throw new AppError('Create a live NodeX API key for this connection.', { code: 'TEST_KEYS_DISABLED', status: 400 });
+      throw new AppError('Create a live TracePier API key for this connection.', { code: 'TEST_KEYS_DISABLED', status: 400 });
     }
     const grantedScopes = normalizeScopes(scopes, { kind, mode });
     const dailyLimit = checkOptionalMicros(dailyActionLimitMicros, 'dailyActionLimitMicros');
@@ -763,7 +763,7 @@ export class GatewayStore {
 
     const key = this.db.prepare('SELECT revoked_at FROM gateway_keys WHERE id = ?').get(keyId);
     if (!key || key.revoked_at !== null) {
-      throw new AppError('This NodeX key is no longer active.', { code: 'GATEWAY_KEY_REVOKED', status: 429 });
+      throw new AppError('This TracePier key is no longer active.', { code: 'GATEWAY_KEY_REVOKED', status: 429 });
     }
     const run = this.db.prepare(`
       SELECT run.key_id AS keyId, run.status, quote.max_provider_calls AS maxProviderCalls,
@@ -777,7 +777,7 @@ export class GatewayStore {
     if (run && run.attempted >= run.maxProviderCalls) {
       throw new AppError('This run reached the quoted provider-call limit.', { code: 'RUN_CALL_LIMIT_EXCEEDED', status: 429 });
     }
-    throw new AppError('Monthly NodeX provider-call limit reached.', {
+    throw new AppError('Monthly TracePier provider-call limit reached.', {
       code: 'GATEWAY_QUOTA_EXCEEDED', status: 429, details: { resetsAt: window.end },
     });
   }

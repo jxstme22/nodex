@@ -32,7 +32,7 @@ const USES = {
 const GUARD_ID = 'pb.solana.guard';
 
 export function playbookSkillName(id) {
-  return `nodex-${id.replace(/^pb\./, '').replace(/[._]/g, '-')}`.slice(0, 64);
+  return `tracepier-${id.replace(/^pb\./, '').replace(/[._]/g, '-')}`.slice(0, 64);
 }
 
 function money(micros) {
@@ -50,7 +50,7 @@ ${price} At most ${playbook.maxProviderCalls} provider calls are made.
 
 ## Read the result
 
-The result follows the NodeX Playbook contract (\`GET ${origin}/v1/playbooks\` includes its JSON Schema):
+The result follows the TracePier Playbook contract (\`GET ${origin}/v1/playbooks\` includes its JSON Schema):
 
 - \`riskLevel\`: \`high\` if any signal is critical, \`elevated\` if any is a warning, \`unknown\` if a core source failed, otherwise \`low\`.
 - \`signals\`: sorted by severity. Report every \`critical\` and \`warning\` signal with its title. Each lists its \`sources\` and \`threshold\`.
@@ -75,27 +75,27 @@ ${price} At most ${playbook.maxProviderCalls} provider calls are made.
 - A check that cannot complete returns \`review\` and is not charged. Never treat a failed check as \`allow\`.`;
 }
 
-export function buildPlaybookSkill(playbook, { origin = 'https://nodex.wrektz.fun', priceMicros, agentControls = false } = {}) {
+export function buildPlaybookSkill(playbook, { origin = 'https://tracepier.fun', priceMicros, agentControls = false } = {}) {
   const use = USES[playbook.id] ?? 'the task matches the description below';
   const guard = playbook.id === GUARD_ID;
   const description = (guard
-    ? `Run NodeX ${playbook.name} when ${use}. One call returns allow, review, or deny with reasons and a signed receipt.`
-    : `Run the NodeX ${playbook.name} Playbook when ${use}. One call returns graded signals and a risk level from several cross-checked sources instead of raw data.`).slice(0, 1024);
+    ? `Run TracePier ${playbook.name} when ${use}. One call returns allow, review, or deny with reasons and a signed receipt.`
+    : `Run the TracePier ${playbook.name} Playbook when ${use}. One call returns graded signals and a risk level from several cross-checked sources instead of raw data.`).slice(0, 1024);
   const example = JSON.stringify(playbook.examples?.[0] ?? {});
   const inputs = Object.entries(playbook.input).map(([name, text]) => `- \`${name}\`${playbook.required.includes(name) ? ' (required)' : ''}: ${text}`).join('\n');
   const price = priceMicros === undefined ? 'Check `pricing` from `list_playbooks` or `GET /v1/tools/' + playbook.id + '`.'
-    : priceMicros === 0 ? 'Live runs are free during the NodeX beta.'
+    : priceMicros === 0 ? 'Live runs are free during the TracePier beta.'
     : `The current price is ${money(priceMicros)} per fulfilled run. Failed runs and runs that report no data are free.`;
   return `---
 name: ${playbookSkillName(playbook.id)}
 description: ${description}
 ---
 
-# NodeX ${playbook.name}
+# TracePier ${playbook.name}
 
 ${playbook.description}
 
-Use this when ${use}. It needs a NodeX API key. Setup is in the general guide at ${origin}/SKILL.md.
+Use this when ${use}. It needs a TracePier API key. Setup is in the general guide at ${origin}/SKILL.md.
 
 ## Inputs
 
@@ -104,9 +104,9 @@ ${inputs}
 Example arguments: \`${example}\`
 
 ${guard ? guardSections(origin, price, playbook) : genericSections(origin, price, playbook)}
-${guard && agentControls ? '- If NodeX returns an approval request, wait for the workspace owner to approve it and check the status with `get_approval` before continuing.' : ''}
+${guard && agentControls ? '- If TracePier returns an approval request, wait for the workspace owner to approve it and check the status with `get_approval` before continuing.' : ''}
 
-Show a card by default using MCP Apps or the host's own inline widget. In text-only chat, link to the signed-in dashboard at ${origin}/dashboard#usage/ followed by the run ID. Use the existing result when rendering. [NodeX rendering guide](${origin}/PLAYBOOK-CARDS.md)
+Show a card by default using MCP Apps or the host's own inline widget. In text-only chat, link to the signed-in dashboard at ${origin}/dashboard#usage/ followed by the run ID. Use the existing result when rendering. [TracePier rendering guide](${origin}/PLAYBOOK-CARDS.md)
 ${playbook.id === 'pb.solana.market_outlook' ? 'Include an interactive candlestick chart from `summary.chart.candles` when available. Use UTC and a selectable OHLC readout.' : ''}
 
 Present the result as observed data, not as advice to buy or sell.

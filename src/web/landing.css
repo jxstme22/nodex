@@ -1,4 +1,4 @@
-/* Landing page. NodeX's own run-log look: numbered ledger sections, the dashboard's framed cards and mono labels,
+/* Landing page. TracePier's own run-log look: numbered ledger sections, the dashboard's framed cards and mono labels,
    real sandbox output instead of device mockups, and short print-in reveals. Tokens come from design.css. */
 .landing-page {
   --muted: var(--soft);
@@ -72,7 +72,7 @@
   display: grid; justify-items: center; align-content: center; gap: 4px; min-inline-size: 72px; min-block-size: 64px;
   padding: 6px; border: 1px solid rgb(255 255 255 / .26); border-radius: var(--radius-control); background: rgb(17 19 21 / .88);
 }
-.hc-hub { border-color: #8bccaa; box-shadow: 0 0 18px rgb(139 204 170 / .22); }
+.hc-hub { border-color: rgb(255 255 255 / .68); background: #000; }
 .hc-node img, .hc-src img { object-fit: contain; }
 .hc-node small, .hc-src small { color: #ecedef; font: 550 12px/1.25 var(--sans); white-space: nowrap; }
 .hc-map .ln { flex: 0 0 clamp(15px, 2.6vw, 36px); min-width: 0; height: 1px; margin: 0; background: var(--wire); }
@@ -324,7 +324,8 @@ img[src$='solana.svg'] { background: #19201e; }
 .foot-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 40px 64px; }
 .foot-brand { display: flex; flex-direction: column; gap: 12px; }
 .foot-logo { display: flex; margin: 0; align-items: center; gap: 10px; font-size: 20px; font-weight: 650; line-height: 1; letter-spacing: -.05em; }
-.foot-logo .nodex-mark { border-radius: 6px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .18); }
+.landing-page .site-head:not([data-past-hero]) .tracepier-mark,
+.hc-hub img, .foot-logo .tracepier-mark { filter: invert(1); }
 .foot-note { max-width: 30ch; margin: 0; color: var(--foot-muted); font-size: 14px; line-height: 1.5; }
 .foot-cols { display: flex; flex-wrap: wrap; gap: 40px 80px; }
 .foot-col { display: flex; min-width: 112px; flex-direction: column; align-items: flex-start; gap: 10px; }
@@ -340,7 +341,7 @@ img[src$='solana.svg'] { background: #19201e; }
 .foot-legal { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; color: var(--foot-dim); font: 400 12px/1.5 var(--mono); }
 .foot-legal p { margin: 0; }
 .foot-legal a { font: inherit; }
-.foot-mark { position: absolute; bottom: -.25em; left: 50%; z-index: 0; color: rgba(255, 255, 255, .04); background: linear-gradient(rgba(255, 255, 255, .075), rgba(255, 255, 255, .015) 70%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; font-size: clamp(120px, 25vw, 360px); font-weight: 650; line-height: 1; letter-spacing: -.07em; white-space: nowrap; pointer-events: none; user-select: none; translate: -50% var(--drift, 0px); }
+.foot-mark { position: absolute; bottom: -.25em; left: 50%; z-index: 0; color: rgba(255, 255, 255, .04); background: linear-gradient(rgba(255, 255, 255, .075), rgba(255, 255, 255, .015) 70%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; font-size: clamp(76px, 20vw, 320px); font-weight: 650; line-height: 1; letter-spacing: -.07em; white-space: nowrap; pointer-events: none; user-select: none; translate: -50% var(--drift, 0px); }
 
 /* Motion. Content stays visible without JavaScript; the script adds data-landing-live. Each block prints in from
    the top, its ruled line draws across, checks tick and verdicts land one by one. */

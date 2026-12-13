@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { isIP } from 'node:net';
@@ -23,9 +23,18 @@ function parseEnvFile(contents) {
   return values;
 }
 
+// Canonical names win within one source. A process override beats either spelling in .env.
+function canonicalSettings(env) {
+  for (const name of Object.keys(env)) {
+    if (name.startsWith('CRYPTONODE_')) env[name.replace(/^CRYPTONODE_/, 'TRACEPIER_')] ??= env[name];
+  }
+}
+
 export function loadEnv() {
+  canonicalSettings(process.env);
   try {
     const values = parseEnvFile(readFileSync(resolve(ROOT, '.env'), 'utf8'));
+    canonicalSettings(values);
     // An explicit RPC override (including a disabled fixture) also replaces its .env failover policy.
     if (process.env.SOLANA_RPC_URL !== undefined) delete values.SOLANA_RPC_PUBLIC_FALLBACK;
     for (const [key, value] of Object.entries(values)) {
@@ -67,39 +76,41 @@ export function getConfig() {
   if (!/^(?:[1-9][0-9]?|100)$/.test(jupiterRps)) throw new Error('JUPITER_REQUESTS_PER_SECOND must be an integer from 1 to 100.');
   const raydiumSetting = (process.env.RAYDIUM_API_ENABLED ?? 'true').trim();
   if (!['true', 'false'].includes(raydiumSetting)) throw new Error('RAYDIUM_API_ENABLED must be true or false.');
-  const watchesSetting = (process.env.CRYPTONODE_WATCHES ?? 'true').trim();
-  if (!['true', 'false'].includes(watchesSetting)) throw new Error('CRYPTONODE_WATCHES must be true or false.');
-  const attestationKeyFile = process.env.CRYPTONODE_ATTESTATION_KEY_FILE?.trim() ?? '';
-  if (attestationKeyFile && !attestationKeyFile.startsWith('/')) throw new Error('CRYPTONODE_ATTESTATION_KEY_FILE must be an absolute path.');
-  const providerKeySecretFile = process.env.CRYPTONODE_PROVIDER_KEY_SECRET_FILE?.trim() ?? '';
-  if (providerKeySecretFile && !providerKeySecretFile.startsWith('/')) throw new Error('CRYPTONODE_PROVIDER_KEY_SECRET_FILE must be an absolute path.');
-  const ttl = process.env.CRYPTONODE_RESULT_TTL_SECONDS || '0';
-  if (!/^\d{1,9}$/.test(ttl)) throw new Error('CRYPTONODE_RESULT_TTL_SECONDS must be a non-negative integer.');
-  const signupCredit = process.env.CRYPTONODE_SIGNUP_CREDIT_MICROS || '0';
-  if (!/^\d{1,9}$/.test(signupCredit)) throw new Error('CRYPTONODE_SIGNUP_CREDIT_MICROS must be a non-negative integer.');
-  const publicOrigin = process.env.CRYPTONODE_PUBLIC_ORIGIN || '';
+  const watchesSetting = (process.env.TRACEPIER_WATCHES ?? 'true').trim();
+  if (!['true', 'false'].includes(watchesSetting)) throw new Error('TRACEPIER_WATCHES must be true or false.');
+  const attestationKeyFile = process.env.TRACEPIER_ATTESTATION_KEY_FILE?.trim() ?? '';
+  if (attestationKeyFile && !attestationKeyFile.startsWith('/')) throw new Error('TRACEPIER_ATTESTATION_KEY_FILE must be an absolute path.');
+  const providerKeySecretFile = process.env.TRACEPIER_PROVIDER_KEY_SECRET_FILE?.trim() ?? '';
+  if (providerKeySecretFile && !providerKeySecretFile.startsWith('/')) throw new Error('TRACEPIER_PROVIDER_KEY_SECRET_FILE must be an absolute path.');
+  const ttl = process.env.TRACEPIER_RESULT_TTL_SECONDS || '0';
+  if (!/^\d{1,9}$/.test(ttl)) throw new Error('TRACEPIER_RESULT_TTL_SECONDS must be a non-negative integer.');
+  const signupCredit = process.env.TRACEPIER_SIGNUP_CREDIT_MICROS || '0';
+  if (!/^\d{1,9}$/.test(signupCredit)) throw new Error('TRACEPIER_SIGNUP_CREDIT_MICROS must be a non-negative integer.');
+  const publicOrigin = process.env.TRACEPIER_PUBLIC_ORIGIN || '';
   if (publicOrigin) {
     const location = new URL(publicOrigin);
     if (location.protocol !== 'https:' || publicOrigin !== location.origin) {
-      throw new Error('CRYPTONODE_PUBLIC_ORIGIN must be an HTTPS origin without a path.');
+      throw new Error('TRACEPIER_PUBLIC_ORIGIN must be an HTTPS origin without a path.');
     }
   }
-  const previousPublicOrigin = process.env.CRYPTONODE_PREVIOUS_PUBLIC_ORIGIN || '';
-  if (previousPublicOrigin) {
-    const previous = new URL(previousPublicOrigin);
-    if (!publicOrigin || previous.protocol !== 'https:' || previous.origin !== previousPublicOrigin || previousPublicOrigin === publicOrigin) {
+  const previousPublicOrigin = process.env.TRACEPIER_PREVIOUS_PUBLIC_ORIGIN || '';
+  const previousPublicHosts = new Set();
+  for (const origin of previousPublicOrigin.split(',').filter(Boolean)) {
+    const previous = new URL(origin);
+    if (!publicOrigin || previous.protocol !== 'https:' || previous.origin !== origin || origin === publicOrigin) {
       throw new Error('The previous public origin must be a different HTTPS origin without a path.');
     }
+    previousPublicHosts.add(previous.host);
   }
-  const docsTarget = process.env.CRYPTONODE_DOCS_URL?.trim();
+  const docsTarget = process.env.TRACEPIER_DOCS_URL?.trim();
   const docsUrl = docsTarget ? new URL(docsTarget) : null;
   if (docsUrl && (docsUrl.protocol !== 'https:' || docsUrl.username || docsUrl.password)) {
-    throw new Error('CRYPTONODE_DOCS_URL must be an HTTPS URL without credentials.');
+    throw new Error('TRACEPIER_DOCS_URL must be an HTTPS URL without credentials.');
   }
-  const trustedProxyIp = process.env.CRYPTONODE_TRUSTED_PROXY_IP || '';
-  const trustedProxyClientIpHeader = process.env.CRYPTONODE_TRUSTED_PROXY_CLIENT_IP_HEADER || 'x-real-ip';
+  const trustedProxyIp = process.env.TRACEPIER_TRUSTED_PROXY_IP || '';
+  const trustedProxyClientIpHeader = process.env.TRACEPIER_TRUSTED_PROXY_CLIENT_IP_HEADER || 'x-real-ip';
   if (trustedProxyIp && (!publicOrigin || !isIP(trustedProxyIp))) {
-    throw new Error('CRYPTONODE_TRUSTED_PROXY_IP requires a literal proxy IP and CRYPTONODE_PUBLIC_ORIGIN.');
+    throw new Error('TRACEPIER_TRUSTED_PROXY_IP requires a literal proxy IP and TRACEPIER_PUBLIC_ORIGIN.');
   }
   if (!['x-real-ip', 'cf-connecting-ip'].includes(trustedProxyClientIpHeader)) {
     throw new Error('Use x-real-ip or cf-connecting-ip for the client address header.');
@@ -112,8 +123,8 @@ export function getConfig() {
     throw new Error('Privy app and client IDs must use letters, numbers, hyphens or underscores.');
   }
   const hasPrivyCredentials = Boolean(privyAppId && privyAppSecret);
-  const customerAccounts = process.env.CRYPTONODE_ACCOUNTS === 'true'
-    || (process.env.CRYPTONODE_ACCOUNTS === undefined && hasPrivyCredentials);
+  const customerAccounts = process.env.TRACEPIER_ACCOUNTS === 'true'
+    || (process.env.TRACEPIER_ACCOUNTS === undefined && hasPrivyCredentials);
   const usePrivy = customerAccounts && hasPrivyCredentials;
   const host = process.env.HOST || '127.0.0.1';
   const localPrivy = usePrivy && !publicOrigin && ['127.0.0.1', '::1'].includes(host);
@@ -127,14 +138,14 @@ export function getConfig() {
     jupiterBaseUrl,
     jupiterRequestsPerSecond: Number(jupiterRps),
     raydiumEnabled: raydiumSetting === 'true',
-    poolWatchDb: process.env.CRYPTONODE_POOL_WATCH_DB || '',
+    poolWatchDb: process.env.TRACEPIER_POOL_WATCH_DB || '',
     watchesEnabled: watchesSetting === 'true',
     attestationKeyFile,
     providerKeySecretFile,
-    gatewayDb: process.env.CRYPTONODE_GATEWAY_DB || (localPrivy ? resolve(ROOT, '.cryptonode/gateway.sqlite') : ''),
+    gatewayDb: process.env.TRACEPIER_GATEWAY_DB || (localPrivy ? resolve(ROOT, existsSync(resolve(ROOT, '.cryptonode/gateway.sqlite')) ? '.cryptonode/gateway.sqlite' : '.tracepier/gateway.sqlite') : ''),
     coinGeckoManaged: process.env.CG_MANAGED_ACCESS === 'true',
     allowPaidManagedCoinGecko: process.env.CG_ALLOW_PAID_MANAGED_RUNS === 'true',
-    rateCardJson: process.env.CRYPTONODE_RATE_CARD || '',
+    rateCardJson: process.env.TRACEPIER_RATE_CARD || '',
     resultTtlSeconds: Number(ttl),
     signupCreditMicros: Number(signupCredit),
     customerAccounts,
@@ -142,13 +153,13 @@ export function getConfig() {
     privyClientId: usePrivy ? privyClientId : '',
     privyAppSecret: usePrivy ? privyAppSecret : '',
     publicOrigin,
-    previousPublicOrigin,
+    previousPublicHosts,
     docsUrl: docsUrl?.href ?? '',
     trustedProxyIp,
     trustedProxyClientIpHeader,
-    fundingNetwork: process.env.CRYPTONODE_SOLANA_PAYMENT_NETWORK || '',
-    fundingRecipient: process.env.CRYPTONODE_SOLANA_PAYMENT_RECIPIENT || '',
-    fundingRpcUrl: process.env.CRYPTONODE_SOLANA_PAYMENT_RPC_URL || '',
+    fundingNetwork: process.env.TRACEPIER_SOLANA_PAYMENT_NETWORK || '',
+    fundingRecipient: process.env.TRACEPIER_SOLANA_PAYMENT_RECIPIENT || '',
+    fundingRpcUrl: process.env.TRACEPIER_SOLANA_PAYMENT_RPC_URL || '',
     host,
     port: Number.parseInt(process.env.PORT || '8787', 10),
     corsOrigins: (process.env.CORS_ORIGINS || 'http://localhost:3000').split(',').map((item) => item.trim()).filter(Boolean),

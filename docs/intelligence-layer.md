@@ -1,18 +1,18 @@
-# NodeX as a crypto intelligence layer for AI agents
+# TracePier as a crypto intelligence layer for AI agents
 
-Product research · 12 December 2026 · [Live product](https://nodex.wrektz.fun) · [The 15 Playbooks](https://nodex.wrektz.fun/playbooks) · [Flagship investigation](https://nodex.wrektz.fun/investigate)
+Product research · 12 December 2026 · [Live product](https://tracepier.fun) · [The 15 Playbooks](https://tracepier.fun/playbooks) · [Flagship investigation](https://tracepier.fun/investigate)
 
 ## The decision
 
 **Keep the product broad. Give the demo one hard question. Build for the user's second question.**
 
-A person already has an assistant. Today they may ask it to explain a move, check a token or review a transfer. Tomorrow they need a more specific answer. “I checked this yesterday. What changed, does it affect my position, and which evidence should I look at?” NodeX can carry that context between checks and return an answer the user can inspect inside their preferred assistant.
+A person already has an assistant. Today they may ask it to explain a move, check a token or review a transfer. Tomorrow they need a more specific answer. “I checked this yesterday. What changed, does it affect my position, and which evidence should I look at?” TracePier can carry that context between checks and return an answer the user can inspect inside their preferred assistant.
 
 Start with people who already use an agent to review a short list of Solana holdings before they trade or sign. They have the same question repeatedly, an amount to test, and a clear reason to challenge a bad answer. The second audience is the developer embedding those checks in a wallet, assistant or treasury tool. Test whether they keep the integration because the checks are easier to verify and maintain.
 
 ## What the evidence supports
 
-1. **Access is easy to reproduce.** [CoinGecko MCP](https://docs.coingecko.com/ai-integration/mcp-server) already connects agents to market data. [Nansen MCP](https://docs.nansen.ai/mcp/overview) supplies labeled wallet activity and flows. [CoinGecko's case studies](https://www.coingecko.com/en/api/case-studies) show the same data appearing inside search, wallet and analytics products. This supports distribution through existing assistants. It says little about willingness to pay NodeX.
+1. **Access is easy to reproduce.** [CoinGecko MCP](https://docs.coingecko.com/ai-integration/mcp-server) already connects agents to market data. [Nansen MCP](https://docs.nansen.ai/mcp/overview) supplies labeled wallet activity and flows. [CoinGecko's case studies](https://www.coingecko.com/en/api/case-studies) show the same data appearing inside search, wallet and analytics products. This supports distribution through existing assistants. It says little about willingness to pay TracePier.
 2. **Even the shortlist and safety checks face competition.** [TailScout](https://github.com/CrypJoHub/tailscout) describes discovery and monitored tokens. [SlipSentry](https://github.com/ByKite/slipsentry-mcp) evaluates deterministic rules using the same three primary providers as the demo. [SolSentry](https://github.com/1ArxAI/solsentry) describes simulations and transaction checks. [Nansen Alerts](https://academy.nansen.ai/en/help/articles/6239622-alerts-101) handles notifications. Treat their published features as claims. We have no comparative usage, uptime or accuracy measurements.
 3. **A specific decision makes a stronger demonstration.** The [AI Agents judging criteria](https://superteam.fun/earn/listing/long-tail-ai-agents-with-coingecko-data) reward useful, grounded, independent behavior that a judge can run. The [Builder Kit](https://faint-thicket-5vqq.here.now/) shows how readily others can connect the same data. Show the agent selecting up to two candidates, challenging the initial screen, checking activity selectively and returning an empty list. Let the judge change quantity. Identify the December 12 workflow as the new feature.
 4. **Operating costs can end a useful product.** [Step Finance's wind-down announcement](https://stepfinance.medium.com/step-group-changes-342ce7d210b0) cites dashboard and API maintenance costs and inadequate revenue. Measure paid-provider calls per resolved question and per meaningful alert before expanding infrastructure. Keep the beta free. Confirm endpoint rights and replacement access before the complimentary period ends.
@@ -22,7 +22,7 @@ Start with people who already use an agent to review a short list of Solana hold
 
 **Discovery is a constraint.** We wrote 15 ordinary questions, one intended primary Playbook each, and compared the local matcher with the public discovery API. All 15 rankings matched between environments. Ten put the intended answer first and eleven placed it in the first three. “What does the JUP chart look like over 15 minutes?” missed Market Outlook. “Is USDC still worth one dollar?” missed Stablecoin Peg Health. Token freezing and staked SOL backing also fell outside the top three. One question about price fairness put Pre-trade Check third. This small, hand-labeled set measures discovery only. A model with the full catalog could make different choices.
 
-**Position size matters.** The [TOWN replay](https://nodex.wrektz.fun/investigate) showed the sell gap falling from 4.50% to 0.80% when the amount was cut to one tenth. A separate warning persisted. The quote changed the answer to one question and left another unresolved.
+**Position size matters.** The [TOWN replay](https://tracepier.fun/investigate) showed the sell gap falling from 4.50% to 0.80% when the amount was cut to one tenth. A separate warning persisted. The quote changed the answer to one question and left another unresolved.
 
 **Price and sale friction can move independently.** Two live, signed Exit Checks, 65 seconds apart, priced 10,000 JUP into USDC. Listed value gained $0.84. Quoted proceeds gained $0.58. The gap widened by 1.4 basis points. Neither threshold fired. A separate pair with a missing Solana mint read was correctly withheld as incomplete. These are observations from one short test. They do not predict demand or market behavior.
 
@@ -47,7 +47,7 @@ Further discovery candidates include holder concentration and repeat trading. Se
 - **Understand the question.** Resolve network, mint, amount, currency and time window explicitly. Reuse the 15 existing checks whenever a combination answers it. Keep the raw input and display label distinct.
 - **Run a bounded investigation.** Use CoinGecko for market context. Add direct Solana reads for ownership and permissions, Jupiter for size-specific quotes and Raydium where covered. Limit calls and time. Retain missing evidence and conflicts.
 - **Remember only with permission.** Compare the same subject and units under the same methodology. Current history already compares settled signals within a key. A cross-agent history would need explicit workspace identity and consent. Send a notification only for a material change. Keep cancel and expiry visible.
-- **Make the result portable.** One result should power a concise text answer, an interactive card where supported and an inspectable receipt. Explain what changed, what remains unknown, source times, and the next check. A signature authenticates NodeX's report. It cannot guarantee the accuracy of an upstream provider.
+- **Make the result portable.** One result should power a concise text answer, an interactive card where supported and an inspectable receipt. Explain what changed, what remains unknown, source times, and the next check. A signature authenticates TracePier's report. It cannot guarantee the accuracy of an upstream provider.
 - **Leave control with the owner.** V1 is read-only. Keep approvals, trade execution, agent wallets and V2 controls out of the beta. The current one-time production follow-up checks token safety only.
 
 ## Decision gates

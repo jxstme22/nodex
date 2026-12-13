@@ -43,7 +43,7 @@ export const STAKE_POOL = {
     const field = exactlyOne(input, ['tokenAddress', 'poolAddress']);
     const address = validateTokenAddress(input[field], 'solana');
     const known = field === 'tokenAddress' ? stakePoolFor(address) : null;
-    if (field === 'tokenAddress' && !known) throw invalid(`NodeX knows the stake pools for ${knownList(KNOWN_STAKE_POOLS)}. Pass poolAddress for others.`);
+    if (field === 'tokenAddress' && !known) throw invalid(`TracePier knows the stake pools for ${knownList(KNOWN_STAKE_POOLS)}. Pass poolAddress for others.`);
     return async (client) => {
       const { data, meta } = await readStakePool(client, { poolAddress: known?.pool ?? address, tokenAddress: field === 'tokenAddress' ? address : null }, STAKE_POOL.id);
       return { status: 'complete', data: { network: 'solana', symbol: known?.symbol ?? KNOWN_STAKE_POOLS[data.poolMint]?.symbol ?? null, ...data }, meta };
@@ -69,7 +69,7 @@ export const KAMINO_RESERVE = {
     const field = exactlyOne(input, ['tokenAddress', 'reserveAddress']);
     const address = validateTokenAddress(input[field], 'solana');
     const known = field === 'tokenAddress' ? kaminoReserveFor(address) : null;
-    if (field === 'tokenAddress' && !known) throw invalid(`NodeX knows the Kamino main-market reserves for ${knownList(KNOWN_KAMINO_RESERVES)}. Pass reserveAddress for others.`);
+    if (field === 'tokenAddress' && !known) throw invalid(`TracePier knows the Kamino main-market reserves for ${knownList(KNOWN_KAMINO_RESERVES)}. Pass reserveAddress for others.`);
     return async (client) => {
       const { data, meta } = await readKaminoReserve(client, { reserveAddress: known?.reserve ?? address, tokenAddress: field === 'tokenAddress' ? address : null }, KAMINO_RESERVE.id);
       return { status: 'complete', data: { network: 'solana', protocol: 'Kamino Lend', symbol: KNOWN_KAMINO_RESERVES[data.mint]?.symbol ?? null, ...data }, meta };

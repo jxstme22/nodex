@@ -189,7 +189,7 @@ export const TREASURY_TOOLS = [{
   name: 'Treasury Changes',
   description: 'Read reported crypto treasury buys and sells with source documents and optional current holdings for one CoinGecko entity.',
   tags: ['crypto', 'solana', 'treasury', 'public companies', 'holdings', 'disclosures', 'filings', 'bitcoin'],
-  provider: 'cryptonode', sourceProviders: ['coingecko'],
+  provider: 'tracepier', sourceProviders: ['coingecko'],
   maxProviderCalls: 2,
   estimateProviderCalls: ({ includeHoldings }) => includeHoldings === false ? 1 : 2,
   examples: [{ entityId: 'strategy', coinId: 'bitcoin', limit: 10 }],

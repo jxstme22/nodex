@@ -88,7 +88,7 @@ function renderTable(targetId, tools, measure, emptyCopy) {
     const name = node('th');
     name.scope = 'row';
     name.append(node('strong', tool.name));
-    const category = categories.get(tool.category) ?? 'NodeX tool';
+    const category = categories.get(tool.category) ?? 'TracePier tool';
     name.append(node('small', measure === 'runs' ? category : tool.toolId));
     row.append(name);
     row.insertCell().textContent = number.format(tool[measure]);

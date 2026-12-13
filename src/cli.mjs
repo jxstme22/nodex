@@ -13,7 +13,7 @@ import { SolanaClient } from './solana-client.mjs';
 import { validateNetwork } from './validation.mjs';
 import { runSolanaTokenProfile } from './workflows/solana-token-profile.mjs';
 
-const HELP = `NodeX tool catalog and research runner
+const HELP = `TracePier tool catalog and research runner
 
 Usage: node src/cli.mjs <command> [arguments]
 
@@ -37,7 +37,7 @@ Research options:
   --min-liquidity-usd <n>          Liquidity floor, 1 to 100000000 USD (default: 25000).
   --limit <n>                     Maximum pool results, 1 to 5 (default: 5).
 
-Set CRYPTONODE_GATEWAY_URL and CRYPTONODE_API_KEY to use a managed gateway.
+Set TRACEPIER_GATEWAY_URL and TRACEPIER_API_KEY to use a managed gateway.
 Local provider calls read CG_API_KEY and SOLANA_RPC_URL from your environment or local .env.
 Results are JSON on stdout. Command errors are JSON on stderr.
 Failed research and paid-run reports appear on stdout with a nonzero exit status.
@@ -132,7 +132,7 @@ function integerOption(value, flag) {
 }
 
 function requirePlatform(platform) {
-  if (!platform) throw usageError('Set CRYPTONODE_GATEWAY_URL to use the managed gateway.', 'GATEWAY_URL_REQUIRED');
+  if (!platform) throw usageError('Set TRACEPIER_GATEWAY_URL to use the managed gateway.', 'GATEWAY_URL_REQUIRED');
   return platform;
 }
 

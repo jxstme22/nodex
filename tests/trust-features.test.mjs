@@ -148,7 +148,7 @@ test('Playbook history uses only the same execution mode to choose a baseline', 
 });
 
 test('webhook URLs must be public HTTPS names and resolved addresses must be public', async () => {
-  assert.equal(validateWebhookUrl('https://hooks.example.com/nodex?x=1'), 'https://hooks.example.com/nodex?x=1');
+  assert.equal(validateWebhookUrl('https://hooks.example.com/tracepier?x=1'), 'https://hooks.example.com/tracepier?x=1');
   for (const bad of ['http://hooks.example.com', 'https://127.0.0.1/x', 'https://[::1]/x', 'https://localhost/x', 'https://api.internal/x', 'https://user:pw@hooks.example.com', 'https://hooks.example.com:22/x', 'ftp://x.com']) {
     assert.throws(() => validateWebhookUrl(bad), { code: 'INVALID_WEBHOOK_URL' }, bad);
   }
@@ -262,7 +262,7 @@ test('a watch re-runs its Playbook, signs a webhook on change, retries failures,
   assert.throws(() => watches.create(key.id, { toolId: 'cg.onchain.token_price', arguments: {} }), { code: 'INVALID_ARGUMENT' });
   assert.throws(() => watches.create(key.id, { toolId: LST, arguments: { tokenAddress: JITOSOL }, intervalMinutes: 5 }), { code: 'INVALID_ARGUMENT' });
   assert.throws(() => watches.create(key.id, { toolId: LST, arguments: { tokenAddress: JITOSOL }, maxCostMicros: 1 }), { code: 'PRICE_LIMIT_EXCEEDED' });
-  const { watch, webhookSecret } = watches.create(key.id, { toolId: LST, arguments: { tokenAddress: JITOSOL }, intervalMinutes: 30, webhookUrl: 'https://hooks.example.com/nodex', notify: 'material_change' });
+  const { watch, webhookSecret } = watches.create(key.id, { toolId: LST, arguments: { tokenAddress: JITOSOL }, intervalMinutes: 30, webhookUrl: 'https://hooks.example.com/tracepier', notify: 'material_change' });
   assert.match(webhookSecret, /^whsec_/);
   assert.equal(watches.list(key.id).length, 1);
 

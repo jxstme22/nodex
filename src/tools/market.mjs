@@ -281,7 +281,7 @@ export const MARKET_TOOLS = [
   },
 ].map(({ properties, choices, ...tool }) => ({
   ...tool,
-  provider: 'cryptonode',
+  provider: 'tracepier',
   sourceProviders: ['coingecko'],
   maxProviderCalls: 1,
   inputSchema: { type: 'object', properties, required: tool.required, additionalProperties: false, ...choices },

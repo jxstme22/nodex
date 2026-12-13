@@ -47,7 +47,7 @@ function mountRunCard() {
       const response = await fetch(slot.dataset.runCard);
       if (!response.ok) return;
       mountReceiptCard(slot, await response.json(), {
-        className: 'ph-frame', hostName: 'NodeX landing page', title: 'The NodeX card for a Token Safety Check on BONK',
+        className: 'ph-frame', hostName: 'TracePier landing page', title: 'The TracePier card for a Token Safety Check on BONK',
         onReady: () => slot.setAttribute('data-ready', ''),
       });
     } catch {

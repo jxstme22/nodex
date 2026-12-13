@@ -319,7 +319,7 @@ test('REST lists playbooks with the shared output contract', { timeout: 5000 }, 
   const skill = await fetch(`${baseUrl}${body.playbooks[0].skillUrl}`);
   assert.equal(skill.status, 200);
   const text = await skill.text();
-  assert.match(text, /^---\nname: nodex-solana-token-safety\ndescription: Run the NodeX Token Safety Check Playbook when /);
+  assert.match(text, /^---\nname: tracepier-solana-token-safety\ndescription: Run the TracePier Token Safety Check Playbook when /);
   assert.match(text, /playbookId: "pb\.solana\.token_safety"/);
   assert.match(text, /POST [^ ]+\/v1\/playbooks\/run/);
   assert.match(text, /At most 7 provider calls/);
@@ -332,11 +332,11 @@ test('generated playbook skills follow the Agent Skills name and description lim
   for (const playbook of TOOL_DEFINITIONS.filter(({ kind }) => kind === 'playbook')) {
     const name = playbookSkillName(playbook.id);
     assert.match(name, /^[a-z0-9-]{1,64}$/);
-    const text = buildPlaybookSkill(playbook, { origin: 'https://nodex.wrektz.fun', priceMicros: 15_000 });
+    const text = buildPlaybookSkill(playbook, { origin: 'https://tracepier.fun', priceMicros: 15_000 });
     const description = text.match(/^description: (.*)$/m)[1];
     assert.ok(description.length <= 1024);
     assert.match(text, /The current price is \$0\.015 per fulfilled run/);
-    assert.match(text, /https:\/\/nodex\.wrektz\.fun\/mcp/);
+    assert.match(text, /https:\/\/tracepier\.fun\/mcp/);
   }
 });
 

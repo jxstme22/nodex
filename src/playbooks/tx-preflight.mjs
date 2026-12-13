@@ -142,7 +142,7 @@ export async function assessTransaction({ bytes, parsed }, client) {
   }
   const unknownPrograms = [...programIds].filter((id) => !KNOWN_PROGRAMS[id]);
   signals.push(unknownPrograms.length
-    ? signal({ id: 'unknown_programs', severity: 'warning', title: `The transaction calls ${unknownPrograms.length} program${unknownPrograms.length === 1 ? '' : 's'} NodeX does not recognize. Check ${unknownPrograms.length === 1 ? 'it' : 'them'} before signing.`, value: unknownPrograms, sources: ['transaction'] })
+    ? signal({ id: 'unknown_programs', severity: 'warning', title: `The transaction calls ${unknownPrograms.length} program${unknownPrograms.length === 1 ? '' : 's'} TracePier does not recognize. Check ${unknownPrograms.length === 1 ? 'it' : 'them'} before signing.`, value: unknownPrograms, sources: ['transaction'] })
     : signal({ id: 'unknown_programs', severity: 'ok', title: 'Every top-level program is a recognized Solana program.', value: [], sources: ['transaction'] }));
   if (unresolved) {
     signals.push(signal({ id: 'lookup_tables', severity: 'warning', title: `${unresolved} account${unresolved === 1 ? '' : 's'} from address lookup tables could not be resolved, so the review is incomplete.`, value: unresolved, sources: ['solana.rpc.lookup_tables'] }));
@@ -258,9 +258,9 @@ export const TX_PREFLIGHT = {
   kind: 'playbook',
   playbookVersion: 2,
   name: 'Transaction Preflight',
-  description: 'Check a Solana transaction before you sign it. NodeX decodes it, simulates it against current state, and reports whether it fails, what each signer sends and receives in SOL and tokens with USD values from Jupiter, any token approvals or ownership changes (the patterns wallet drainers use), unknown programs, and priority fees and Jito tips.',
+  description: 'Check a Solana transaction before you sign it. TracePier decodes it, simulates it against current state, and reports whether it fails, what each signer sends and receives in SOL and tokens with USD values from Jupiter, any token approvals or ownership changes (the patterns wallet drainers use), unknown programs, and priority fees and Jito tips.',
   tags: ['playbook', 'solana', 'transaction', 'simulate', 'simulation', 'preflight', 'before you sign', 'drainer', 'approval', 'security', 'agent wallet', 'what does this transaction do'],
-  provider: 'cryptonode',
+  provider: 'tracepier',
   sourceProviders: ['solana', 'jupiter'],
   requiredSourceProviders: ['solana'],
   sourceSelection: true,

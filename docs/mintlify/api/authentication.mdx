@@ -1,26 +1,26 @@
 ---
-title: "Authenticate to NodeX"
+title: "Authenticate to TracePier"
 sidebarTitle: "Authentication"
-description: "Create, scope, and use a live NodeX API key for REST or Streamable HTTP MCP."
+description: "Create, scope, and use a live TracePier API key for REST or Streamable HTTP MCP."
 keywords: ["bearer token", "live API key", "Privy", "OAuth"]
 ---
 
-The hosted REST API uses `https://nodex.wrektz.fun`. You can read `/v1/playbooks` without signing in. Live runs and workspace data require a live NodeX credential.
+The hosted REST API uses `https://tracepier.fun`. You can read `/v1/playbooks` without signing in. Live runs and workspace data require a live TracePier credential.
 
 ## Create a key
 
-1. Sign in through Privy and open **API keys** in the NodeX dashboard. [Open API keys](https://nodex.wrektz.fun/dashboard#keys)
-2. Create a live key and copy it into your client’s secret or environment settings. NodeX shows the full key at creation. Store it privately.
+1. Sign in through Privy and open **API keys** in the TracePier dashboard. [Open API keys](https://tracepier.fun/dashboard#keys)
+2. Create a live key and copy it into your client’s secret or environment settings. TracePier shows the full key at creation. Store it privately.
 3. Send the key as a bearer credential. This example checks the identity and scopes of the key you configured.
 
 ```sh
 curl --fail-with-body --silent --show-error \
-  https://nodex.wrektz.fun/v1/me \
-  -H "Authorization: Bearer ${CRYPTONODE_API_KEY:?Set your NodeX key privately}"
+  https://tracepier.fun/v1/me \
+  -H "Authorization: Bearer ${TRACEPIER_API_KEY:?Set your TracePier key privately}"
 ```
 
-Use `playbooks:run` to run checks, `runs:read` to read receipts, and `guard:run` to request Agent Guard verdicts. Use the scopes appropriate to the operations your integration needs. [Available key scopes](https://nodex.wrektz.fun/v1/keys/types)
+Use `playbooks:run` to run checks, `runs:read` to read receipts, and `guard:run` to request Agent Guard verdicts. Use the scopes appropriate to the operations your integration needs. [Available key scopes](https://tracepier.fun/v1/keys/types)
 
 The hosted beta accepts live keys. A **401 `INVALID_GATEWAY_KEY`** can mean the key is missing, expired, revoked, or issued by a different gateway. Reconnect or replace the credential and retry with the original idempotency key if you lost a run response.
 
-For MCP clients that support browser sign-in, use `/mcp/oauth` and approve the connection in NodeX. [Connect your agent](/mcp/connect)
+For MCP clients that support browser sign-in, use `/mcp/oauth` and approve the connection in TracePier. [Connect your agent](/mcp/connect)

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NodeX · Research preview</title>
+<title>TracePier · Research preview</title>
 <style>
   *{box-sizing:border-box}
   body{max-width:760px;margin:26px auto 60px;padding:0 16px;color:#171717;background:#fafafa;font:14px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
@@ -48,7 +48,7 @@
 </style>
 </head>
 <body>
-<header><strong>NodeX</strong><span>Local sandbox · Sample data · $0</span><a href="/">Playbook cards</a></header>
+<header><strong>TracePier</strong><span>Local sandbox · Sample data · $0</span><a href="/">Playbook cards</a></header>
 <main>
   <section aria-labelledby="title">
     <h1 id="title">Wallet research</h1>
@@ -242,7 +242,7 @@ function showReport(value) {
 
 // Persist the exact sandbox request before sending it. Only a manual recovery
 // can resubmit it. A page refresh can only poll a known task.
-const storageKey = 'nodex.preview.research';
+const storageKey = 'tracepier.preview.research';
 const forget = el('forget');
 let pending, timer, generation = 0;
 function request(idempotencyKey) {
@@ -409,8 +409,8 @@ read.onclick = async () => {
 try {
   entries = (await rpc('skills/list')).skills;
   for (const {uri,frontmatter} of entries) {
-    const label = frontmatter.name.replace(/^nodex-/,'').split('-').map(w => w === 'lp' ? 'LP' : w[0].toUpperCase() + w.slice(1)).join(' ');
-    skill.add(new Option(label,uri, false,frontmatter.name === 'nodex-wallet-detective'));
+    const label = frontmatter.name.replace(/^tracepier-/,'').split('-').map(w => w === 'lp' ? 'LP' : w[0].toUpperCase() + w.slice(1)).join(' ');
+    skill.add(new Option(label,uri, false,frontmatter.name === 'tracepier-wallet-detective'));
   }
   skill.onchange();
   skill.disabled = read.disabled = false;

@@ -33,7 +33,7 @@ export function actionRequest(playbookId, args, idempotencyKey) {
 
 export function actionPrompt(call, mode) {
   const { playbookId, arguments: args, idempotencyKey } = call.arguments;
-  return 'Use NodeX ' + (mode === 'test' ? 'in the test sandbox only' : 'in live mode') +
+  return 'Use TracePier ' + (mode === 'test' ? 'in the test sandbox only' : 'in live mode') +
     '. Run ' + playbookId + ' with ' + JSON.stringify(args) +
     ' via run_playbook. Set expectedMode to "' + mode + '", maxCostMicros to 0 and idempotencyKey to ' + idempotencyKey +
     '. Show the card and flag any missing evidence.';

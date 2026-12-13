@@ -74,7 +74,7 @@ function outcome(status, generatedAt, data) {
   return {
     status,
     data: { network: NETWORK, status, generatedAt, ...data },
-    meta: { provider: 'cryptonode', fetchedAt: generatedAt, attribution: ATTRIBUTION },
+    meta: { provider: 'tracepier', fetchedAt: generatedAt, attribution: ATTRIBUTION },
   };
 }
 
@@ -282,7 +282,7 @@ export const POOL_WATCH_TOOLS = [
     name: 'Solana Pool Watch',
     description: 'Discover recent Solana pools or refresh reserves for eligible 7-day and 30-day checkpoints. Returns deduplicated watch changes and optional reserve alerts.',
     tags: ['solana', 'pool', 'watch', 'monitor', 'launch', 'cohort', 'liquidity', 'alert', 'threshold', 'rug'],
-    provider: 'cryptonode',
+    provider: 'tracepier',
     sourceProviders: ['coingecko'],
     requiredCapability: 'poolWatch',
     maxProviderCalls: 1,
@@ -305,7 +305,7 @@ export const POOL_WATCH_TOOLS = [
     name: 'Solana Launchpad Survival',
     description: 'Report observed 7-day and 30-day reserve survival for a customer’s pool watch, with pending and unknown coverage kept visible.',
     tags: ['solana', 'launchpad', 'survival', 'pool', 'watch', 'historical', 'cohort', 'liquidity', 'analytics'],
-    provider: 'cryptonode',
+    provider: 'tracepier',
     sourceProviders: ['coingecko'],
     requiredCapability: 'poolWatch',
     maxProviderCalls: 0,

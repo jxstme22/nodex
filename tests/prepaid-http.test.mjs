@@ -148,7 +148,7 @@ test('Privy customer sessions stay private and execute prepaid quotes from the d
   assert.equal((await call('/v1/customer/session', { key, input: {}, extraHeaders: clientHeader })).status, 405);
   assert.equal(signed.headers.get('cache-control'), 'no-store');
   const setCookie = signed.headers.get('set-cookie');
-  assert.match(setCookie, /^cryptonode_session=cns_[\w-]+; Path=\/v1; Max-Age=604800; HttpOnly; SameSite=Strict$/);
+  assert.match(setCookie, /^tracepier_session=cns_[\w-]+; Path=\/v1; Max-Age=604800; HttpOnly; SameSite=Strict$/);
   assert.ok(!JSON.stringify((await call('/health')).body).includes(privy.env.PRIVY_APP_SECRET));
   const cookie = setCookie.split(';')[0];
   assert.equal((await call('/v1/customer/session', { extraHeaders: { cookie } })).body.customer.id, primary.id);
@@ -446,7 +446,7 @@ test('authenticated Streamable HTTP MCP quotes, executes, and retrieves a paid r
   assert.equal((await send('ping', {}, { origin: 'https://invalid.example' })).status, 403);
   assert.equal((await call('/mcp', { key })).status, 405);
   const session = await send('initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'prepaid-test', version: '1.0.0' } });
-  assert.equal(session.body.result.serverInfo.name, 'cryptonode', JSON.stringify(session.body));
+  assert.equal(session.body.result.serverInfo.name, 'tracepier', JSON.stringify(session.body));
   const list = await send('tools/list', {});
   assert.ok(list.body.result.tools.some(({ name }) => name === 'run_quoted_tool'));
   const args = { tokenAddress: mint };

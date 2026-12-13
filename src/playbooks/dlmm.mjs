@@ -73,7 +73,7 @@ function define(id, name, description, tags, properties, example) {
   const fields = { ...properties, format: FORMAT_SCHEMA };
   const definition = {
     id: 'pb.solana.' + id, name, description, tags: ['playbook', 'solana', 'meteora', 'DLMM', 'liquidity provider', ...tags],
-    kind: 'playbook', playbookVersion: 1, provider: 'cryptonode', endpoint: 'POST /v1/runs',
+    kind: 'playbook', playbookVersion: 1, provider: 'tracepier', endpoint: 'POST /v1/runs',
     sourceProviders: ['coingecko', 'solana', 'jupiter'], requiredSourceProviders: ['coingecko', 'solana'],
     sourceSelection: true, providerRequirements: () => ({ mode: 'all', providers: ['coingecko', 'solana'] }),
     maxProviderCalls: discovery ? 13 : 5,

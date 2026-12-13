@@ -10,7 +10,7 @@ const mimeType = 'text/markdown';
 
 const workflow = `## Run the requested check
 
-Use the connected NodeX tools. Check \`list_playbooks\` for the input schema. Choose the smallest set of checks that answers the question. Confirm ambiguous addresses, amounts or times before running a dependent check.
+Use the connected TracePier tools. Check \`list_playbooks\` for the input schema. Choose the smallest set of checks that answers the question. Confirm ambiguous addresses, amounts or times before running a dependent check.
 
 For a Playbook, call \`run_playbook\` with the full \`playbookId\` and an \`arguments\` object. For every new run or investigation set \`maxCostMicros\` to 0 and generate a fresh UUID for \`idempotencyKey\`. Reuse the key only to retry that exact request. When continuing a Playbook with \`run_playbook\`, set \`expectedMode\` to \`live\`. Stop on a mismatch. Keep credentials in the host. Never ask for secrets, sign or send a transaction.
 
@@ -20,8 +20,8 @@ If asked to monitor a question and the host supports MCP Events, check the serve
 
 const guides = [
   {
-    name: 'nodex-trencher',
-    title: 'NodeX Trencher',
+    name: 'tracepier-trencher',
+    title: 'TracePier Trencher',
     description: 'Screen new Solana memecoins, check a Pump.fun tip, find a second wave of buyers, or test how much of a position could be sold.',
     body: `Begin with discovery for an open-ended search. For a specific tip, start with its original source.
 
@@ -31,8 +31,8 @@ const guides = [
 - **Test the exit.** Check \`pb.solana.token_safety\` for mint controls and decimals. Use \`pb.solana.price_exit\` with the full position as an exact integer string in \`amountRaw\`. Compare the quarter, half and full quotes independently. Include minimum proceeds and unavailable routes. Never add the three alternatives together.`,
   },
   {
-    name: 'nodex-lp-researcher',
-    title: 'NodeX LP Researcher',
+    name: 'tracepier-lp-researcher',
+    title: 'TracePier LP Researcher',
     description: 'Find active Meteora DLMM pools paired with SOL, compare liquidity ranges or spot exposure, and model whether to reset an existing position.',
     body: `Keep one SOL budget and one verified pool throughout a comparison.
 
@@ -42,8 +42,8 @@ const guides = [
 4. For an existing range, use \`pb.solana.reset_or_wait\` with the pool and verified open \`positionAddress\`. Omit \`capitalSol\` and bin bounds for a real position. For a hypothetical range supply both \`lowerBin\` and \`upperBin\` instead. Compare waiting, recentering and withdrawing. Never infer a user's range from the active bin.`,
   },
   {
-    name: 'nodex-wallet-detective',
-    title: 'NodeX Wallet Detective',
+    name: 'tracepier-wallet-detective',
+    title: 'TracePier Wallet Detective',
     description: 'Replay a public Solana wallet’s trades or Meteora LP sessions, reconcile fees versus holding, or test whether an entry was still open after a delay.',
     body: `Identify the owner, market, observation time and whether the question concerns a trade or a liquidity position. A wallet address, pool address and position address play different roles.
 
@@ -57,9 +57,9 @@ For a broader comparison, use \`investigate_wallets\` only if offered and the ho
 2. Keep \`taskId\` and respect \`pollIntervalMs\` when calling \`tasks/get\` with the same credential. Stop on failure or cancellation. On completion read \`result.structuredContent.report\` from the task, including any gaps. Check the report status before comparing wallets. Never infer a complete history from the sample.`,
   },
   {
-    name: 'nodex-market-analyst',
-    title: 'NodeX Market Analyst',
-    description: 'Read a token chart, explain a Solana pool move, check price quality at size or investigate a stablecoin peg with NodeX.',
+    name: 'tracepier-market-analyst',
+    title: 'TracePier Market Analyst',
+    description: 'Read a token chart, explain a Solana pool move, check price quality at size or investigate a stablecoin peg with TracePier.',
     body: `Match the user's market, timeframe and intended size before comparing evidence.
 
 - **Outlook.** Call \`pb.solana.market_outlook\` with exactly one Solana \`tokenAddress\` or exact CoinGecko \`coinId\`. For JUP on Solana at 15 minutes, use \`{"coinId":"jupiter-exchange-solana","timeframe":"15m"}\`. For native BTC use \`bitcoin\`. A 15-minute chart requires Solana pool history. Other supported intervals are 1h, 4h and 1d. Report missing candles without substituting a different interval.
@@ -69,8 +69,8 @@ For a broader comparison, use \`investigate_wallets\` only if offered and the ho
 For an outlook, distinguish spot from the last closed candle, state the daily context and show conditional levels with invalidation. Draw only the returned candles. Respect a stand-aside or insufficient-data result.`,
   },
   {
-    name: 'nodex-risk-analyst',
-    title: 'NodeX Risk Analyst',
+    name: 'tracepier-risk-analyst',
+    title: 'TracePier Risk Analyst',
     description: 'Screen token risk and holder concentration, test exit liquidity, inspect a Solana transaction, transfer or swap, or request an Agent Guard verdict.',
     body: `Decide whether the user needs a research answer or the verdict for a concrete proposed action.
 
@@ -80,8 +80,8 @@ For an outlook, distinguish spot from the last closed candle, state the daily co
 - **Verdict.** For \`pb.solana.guard\` call \`guard_action\` directly in place of \`run_playbook\`. Put \`action\` (sign, transfer or swap), matching preflight fields, the zero cost cap and idempotency key at the top level. Report \`decision.verdict\` and reasons. Stop on deny, review or incomplete evidence. Even allow is a check only. Never execute the action.`,
   },
   {
-    name: 'nodex-portfolio-researcher',
-    title: 'NodeX Portfolio Researcher',
+    name: 'tracepier-portfolio-researcher',
+    title: 'TracePier Portfolio Researcher',
     description: 'Review a Solana wallet’s exposure and permissions, compare liquid staking value with SOL, examine Jupiter Lend withdrawal capacity, or recheck an earlier finding.',
     body: `Start with the user's public wallet or the specific asset they named. Avoid extrapolating a partial sample into a total portfolio value.
 
@@ -95,22 +95,28 @@ For an outlook, distinguish spot from the last closed candle, state the daily co
 // Use the SDK for Agent Skills validation, YAML parsing and hashing the exact
 // UTF-8 bytes clients receive. Build once, even for stateless HTTP requests.
 const catalog = new Map();
+const legacySkills = new Map();
 const resources = [];
 for (const { name, title, description, body } of guides) {
   const text = `---\nname: ${name}\ndescription: ${JSON.stringify(description)}\n---\n\n# ${title}\n\n${body}\n\n${workflow}\n`;
   const entry = await skillEntry(name, { 'SKILL.md': text });
   catalog.set(entry.uri, { entry, text });
+  // Existing installations can still fetch the previous URI and its matching digest.
+  const oldName = name.replace(/^tracepier-/, 'nodex-');
+  const oldText = text.replace('name: ' + name, 'name: ' + oldName);
+  const oldEntry = await skillEntry(oldName, { 'SKILL.md': oldText });
+  legacySkills.set(oldEntry.uri, { entry: oldEntry, text: oldText });
   resources.push(Object.freeze({ uri: entry.uri, name, title, description, mimeType, size: entry.resources[0].size }));
 }
 export const SKILL_RESOURCES = Object.freeze(resources);
 
 function invalid() {
-  throw new ProtocolError(ProtocolErrorCode.InvalidParams, 'Invalid NodeX skill request.');
+  throw new ProtocolError(ProtocolErrorCode.InvalidParams, 'Invalid TracePier skill request.');
 }
 
 function lookup(params) {
   if (!params || Array.isArray(params) || !Object.hasOwn(params, 'uri')) invalid();
-  return catalog.get(params.uri) ?? invalid();
+  return catalog.get(params.uri) ?? legacySkills.get(params.uri) ?? invalid();
 }
 
 // One page, no opaque cursors issued. Only explicit, registered URIs resolve.

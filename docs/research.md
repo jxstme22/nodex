@@ -2,13 +2,13 @@
 
 See [the product roadmap](intelligence-layer.md) for the recommended sequence across all five Playbook groups. The table below ranks the original shortlist ideas within that use case.
 
-12 December 2026 · Product research for NodeX
+12 December 2026 · Product research for TracePier
 
 ## Recommendation
 
 **Build Liquidity Exit Watch next.** Someone who saved a token yesterday needs to know whether the same number of tokens could still be sold today. That is a reason to return even if they never discover a new coin. The free beta currently has 15 Playbooks. The following ideas are research proposals.
 
-In the [public case](https://nodex.wrektz.fun/investigate), TOWN showed $9.61 million in daily volume. On a fresh pair of quotes, the gap on the original quantity was 4.50%, versus 0.80% on a tenth of that quantity. One difference in quantity mattered more than a headline volume number. This is one case, so validate demand before expanding the catalog.
+In the [public case](https://tracepier.fun/investigate), TOWN showed $9.61 million in daily volume. On a fresh pair of quotes, the gap on the original quantity was 4.50%, versus 0.80% on a tenth of that quantity. One difference in quantity mattered more than a headline volume number. This is one case, so validate demand before expanding the catalog.
 
 | Priority | Question | Proposed Playbook | What would change the user's decision |
 | --- | --- | --- | --- |
@@ -39,4 +39,4 @@ For a public address supplied by its owner, compare [CoinGecko wallet balances](
 
 ## Evidence and rollout
 
-[CoinGecko's case studies](https://www.coingecko.com/en/api/case-studies) and [ChainGPT's retrieval example](https://www.coingecko.com/learn/chaingpt-case-study) support grounding answers in retrieved observations. They do not validate demand for NodeX. The [Builder Kit](https://faint-thicket-5vqq.here.now/) and the [AI Agents track](https://superteam.fun/earn/listing/long-tail-ai-agents-with-coingecko-data) emphasize live data, usefulness, repeatability and reliable independent action. The priority order above is a product judgment. Before activating any new endpoint, check plan entitlement, sample coverage, rate limits and provider terms for each endpoint. The hackathon access is time-limited. Keep data attribution visible and do not charge for use of the hackathon key.
+[CoinGecko's case studies](https://www.coingecko.com/en/api/case-studies) and [ChainGPT's retrieval example](https://www.coingecko.com/learn/chaingpt-case-study) support grounding answers in retrieved observations. They do not validate demand for TracePier. The [Builder Kit](https://faint-thicket-5vqq.here.now/) and the [AI Agents track](https://superteam.fun/earn/listing/long-tail-ai-agents-with-coingecko-data) emphasize live data, usefulness, repeatability and reliable independent action. The priority order above is a product judgment. Before activating any new endpoint, check plan entitlement, sample coverage, rate limits and provider terms for each endpoint. The hackathon access is time-limited. Keep data attribution visible and do not charge for use of the hackathon key.

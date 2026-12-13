@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 // The registry reads .env relative to its own file at import time. Import the
 // candidate from a disposable copy, with only its public configuration.
 const root = fileURLToPath(new URL('../', import.meta.url));
-const work = mkdtempSync(join(tmpdir(), 'nodex-widgets-'));
+const work = mkdtempSync(join(tmpdir(), 'tracepier-widgets-'));
 process.on('exit', () => rmSync(work, {recursive:true, force:true}));
 process.once('SIGINT', () => process.exit());
 process.once('SIGTERM', () => process.exit());
@@ -17,7 +17,7 @@ for (const name of ['src','package.json','config/rate-card-v1.json']) {
   cpSync(join(root, name), join(work, name), {recursive:true, filter:p => p !== join(root, 'src/web/media')});
 }
 symlinkSync(join(root, 'node_modules'), join(work, 'node_modules'), 'junction');
-process.env.CRYPTONODE_CATALOG = 'playbooks';
+process.env.TRACEPIER_CATALOG = 'playbooks';
 const load = name => import(pathToFileURL(join(work, 'src', name + '.mjs')));
 const { GatewayStore } = await load('gateway-store');
 const { createGateway } = await load('gateway');
@@ -73,7 +73,7 @@ function researchRequest(origin, {method, id, params = {}}) {
   if (method === 'resources/read') headers['mcp-name'] = params.uri;
   params._meta = {
     'io.modelcontextprotocol/protocolVersion':version,
-    'io.modelcontextprotocol/clientInfo':{name:'nodex-local', version:'1'},
+    'io.modelcontextprotocol/clientInfo':{name:'tracepier-local', version:'1'},
     'io.modelcontextprotocol/clientCapabilities':{extensions:{
       'io.modelcontextprotocol/skills':{}, 'io.modelcontextprotocol/tasks':{}, 'io.modelcontextprotocol/events':{},
     }},
@@ -86,7 +86,7 @@ const examples = SANDBOX_WORLD.playbookExamples.map(({ toolId, arguments:args })
 }));
 const page = `<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NodeX · Local widget preview</title>
+<title>TracePier · Local widget preview</title>
 <style>
   *{box-sizing:border-box}body{max-width:700px;margin:28px auto;padding:0 16px;background:#fafafa;color:#171717;font:14px system-ui}
   a{color:inherit;text-underline-offset:3px}
@@ -100,7 +100,7 @@ const page = `<!doctype html><html lang="en"><meta charset="utf-8">
   iframe{width:100%;border:none;display:block}p{margin:8px 2px}
   @media(max-width:500px){body{padding:0 6px;margin:16px auto}nav select{flex-basis:100%}}
 </style>
-<header><strong>NodeX</strong><a href="/research">Skills &amp; research</a><span>Local sandbox · Sample data · $0</span></header>
+<header><strong>TracePier</strong><a href="/research">Skills &amp; research</a><span>Local sandbox · Sample data · $0</span></header>
 <nav><button data-id="launch_triage">Trenching Terminal</button><button data-id="fee_pools">Meteora LP Workbench</button>
 <select aria-label="Choose a Playbook"></select></nav><p role="status"></p><main></main>
 <script type="module">
@@ -113,7 +113,7 @@ function mount(example){
   note.textContent='';
   const frame=document.createElement('iframe');
   frame.sandbox='allow-scripts';
-  frame.title='NodeX Playbook';
+  frame.title='TracePier Playbook';
   frame.src='/frame';
   frame.height=340;
   document.querySelector('main').replaceChildren(frame);
@@ -130,7 +130,7 @@ function mount(example){
   const copyOnly=new URLSearchParams(location.search).has('copy');
   window.onmessage=async ({data:m,origin,source})=>{
     if(origin!=='null'||!source||source!==frame.contentWindow||m?.jsonrpc!=='2.0')return;
-    if(m.method==='ui/initialize')post({id:m.id,result:{protocolVersion:m.params.protocolVersion,hostInfo:{name:'Local NodeX preview',version:'1'},hostContext:{},hostCapabilities:copyOnly?{}:{serverTools:{}}}});
+    if(m.method==='ui/initialize')post({id:m.id,result:{protocolVersion:m.params.protocolVersion,hostInfo:{name:'Local TracePier preview',version:'1'},hostContext:{},hostCapabilities:copyOnly?{}:{serverTools:{}}}});
     if(m.method==='ui/notifications/size-changed'&&Number.isFinite(m.params.height))frame.height=Math.min(4800,Math.max(140,m.params.height));
     if(m.method==='ui/notifications/initialized'){
       const guard=example.id==='pb.solana.guard';
@@ -189,4 +189,4 @@ const server = createServer(async (req,res) => {
     res.writeHead(reply.status,{'content-type':'application/json'}).end(await reply.text());
   } catch { res.writeHead(400).end(); }
 });
-server.listen(Number(process.argv[2] ?? 0),'127.0.0.1',()=>console.log('NodeX sandbox http://127.0.0.1:'+server.address().port+'/'));
+server.listen(Number(process.argv[2] ?? 0),'127.0.0.1',()=>console.log('TracePier sandbox http://127.0.0.1:'+server.address().port+'/'));

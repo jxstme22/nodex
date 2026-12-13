@@ -229,7 +229,7 @@ test('webhooks are signed, retried, survive secret rotation, and feed the attent
       return { status };
     },
   });
-  const { endpoint, secret } = webhooks.create(workspace, { url: 'https://hooks.example.com/nodex', events: ['approval.requested', 'approval.decided'] });
+  const { endpoint, secret } = webhooks.create(workspace, { url: 'https://hooks.example.com/tracepier', events: ['approval.requested', 'approval.decided'] });
   assert.match(secret, /^whsec_/);
   await billing.guard(bearer(agent), 'w-1', SEND_20_USDC);
   await billing.guard(bearer(agent), 'w-2', SWAP_1_SOL);

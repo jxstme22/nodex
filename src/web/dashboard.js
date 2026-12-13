@@ -13,7 +13,7 @@ const timestamp = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle
 const views = {
   start: ['Get started', 'Connect your agent and run your first Playbook.'],
   tools: ['Playbooks', 'Pick a Playbook, see its price, and run it for one cross-checked answer.'],
-  agents: ['Agents', 'Coming in V2: connect NodeX and your chat app becomes a crypto agent.'],
+  agents: ['Agents', 'Coming in V2: connect TracePier and your chat app becomes a crypto agent.'],
   keys: ['API keys', 'Issue and revoke credentials for scripts and agents.'],
   wallet: ['Wallet', 'Add Solana USDC credit and review your top-ups.'],
   budgets: ['Budgets', 'Set spending limits for all requests on your account.'],
@@ -89,9 +89,9 @@ function status(value) {
 }
 
 async function api(path, { method = 'GET', body, account, signal, idempotencyKey } = {}) {
-  const headers = { 'X-CryptoNode-Client': 'dashboard' };
+  const headers = { 'X-TracePier-Client': 'dashboard' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
-  if (account) headers['X-CryptoNode-Account'] = account;
+  if (account) headers['X-TracePier-Account'] = account;
   if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
   const response = await fetch(path, {
     method, headers, signal, credentials: 'same-origin', cache: 'no-store', redirect: 'error',
@@ -100,7 +100,7 @@ async function api(path, { method = 'GET', body, account, signal, idempotencyKey
   if (response.status === 204) return null;
   const output = await response.json().catch(() => null);
   if (!response.ok || output === null) {
-    const error = new Error(output?.error?.message ?? 'NodeX could not complete this request.');
+    const error = new Error(output?.error?.message ?? 'TracePier could not complete this request.');
     error.status = response.status;
     error.code = output?.error?.code;
     throw error;
@@ -216,7 +216,7 @@ async function exchangePrivyToken(client, accessToken) {
 function showAccess(mode, title, copy) {
   const checking = mode === 'loading';
   document.body.classList.toggle('is-access', !checking);
-  document.title = checking && location.pathname === '/dashboard' ? 'Dashboard · NodeX' : 'Sign in · NodeX';
+  document.title = checking && location.pathname === '/dashboard' ? 'Dashboard · TracePier' : 'Sign in · TracePier';
   $('dashboard-main').classList.remove('is-signed-in');
   $('skip-dashboard').href = '#dashboard-main';
   $('access-screen').hidden = checking;
@@ -228,7 +228,7 @@ function showAccess(mode, title, copy) {
   $('availability-title').textContent = title ?? 'Local mode';
   $('availability-copy').textContent = copy ?? 'This instance uses your local provider configuration. Open local tools to run a request.';
   $('retry-availability').hidden = mode !== 'unavailable';
-  $('page-status').textContent = mode === 'form' ? 'Sign in to your NodeX account.' : (title ?? 'Checking dashboard availability.');
+  $('page-status').textContent = mode === 'form' ? 'Sign in to your TracePier account.' : (title ?? 'Checking dashboard availability.');
 }
 
 function resetKeyDialog() {
@@ -287,7 +287,7 @@ function showAccount(customer) {
   state.customer = customer;
   if (location.pathname === '/login') history.replaceState(null, '', `/dashboard${location.hash}`);
   document.body.classList.remove('is-access');
-  document.title = 'Dashboard · NodeX';
+  document.title = 'Dashboard · TracePier';
   $('dashboard-main').classList.add('is-signed-in');
   $('skip-dashboard').href = '#view-title';
   $('access-screen').hidden = true;
@@ -318,7 +318,7 @@ async function showOAuthConsent() {
   state.oauthRequest = requestId;
   try {
     const { request } = await accountApi(`/v1/customer/oauth/requests/${encodeURIComponent(requestId)}`);
-    $('oauth-copy').textContent = `${request.clientName} wants to use NodeX for this workspace. It will get a key, and you will return to ${request.redirectHost}.`;
+    $('oauth-copy').textContent = `${request.clientName} wants to use TracePier for this workspace. It will get a key, and you will return to ${request.redirectHost}.`;
     $('oauth-error').textContent = '';
     // Agent-key limits and approvals are V2: V1 keeps the agent key's scopes but sets no limits.
     $('oauth-limits').hidden = v1() || document.querySelector('input[name="oauth-kind"]:checked')?.value !== 'agent';
@@ -369,7 +369,7 @@ function renderReadiness() {
     // The free beta uses this step to connect the agent.
     walletReady = true;
     $('step-wallet-title').textContent = 'Connect your agent';
-    $('step-wallet-copy').textContent = 'Add NodeX to your chat app or agent. Live Playbook runs are free during the beta.';
+    $('step-wallet-copy').textContent = 'Add TracePier to your chat app or agent. Live Playbook runs are free during the beta.';
     $('step-wallet-action').textContent = 'Set up';
     $('step-wallet-action').href = '#agent-setup';
   } else {
@@ -394,7 +394,7 @@ function renderReadiness() {
 const v1 = () => state.health?.features?.catalog === 'playbooks';
 const freeRuns = () => Boolean(state.health?.features?.freeRuns);
 const canRunResearch = () => v1() && freeRuns() && Boolean(state.customer?.id && state.customer.authProvider === 'privy' && state.keys?.some(activeKey));
-// When live runs use NodeX's own CoinGecko access, V1 has nothing left in Settings to manage.
+// When live runs use TracePier's own CoinGecko access, V1 has nothing left in Settings to manage.
 const coinGeckoManaged = () => Boolean(state.health?.features?.coinGeckoManaged);
 function hiddenViews() {
   const hidden = new Set();
@@ -979,7 +979,7 @@ async function loadCheckoutQr(current) {
   note('payment-qr', 'Creating QR code…');
   try {
     const response = await fetch(`/v1/topups/${encodeURIComponent(current.payment.id)}/qr`, {
-      headers: { 'X-CryptoNode-Client': 'dashboard', 'X-CryptoNode-Account': current.account },
+      headers: { 'X-TracePier-Client': 'dashboard', 'X-TracePier-Account': current.account },
       redirect: 'error',
       signal: current.controller.signal,
     });
@@ -1147,7 +1147,7 @@ $('privy-use-wallet').addEventListener('click', (event) => runSignInAction(event
   const options = walletChoices();
   $('privy-wallet-help').textContent = options.length
     ? 'Approve the sign-in message in your Ethereum wallet.'
-    : 'Open NodeX in an Ethereum wallet browser or enable a browser wallet, then try again.';
+    : 'Open TracePier in an Ethereum wallet browser or enable a browser wallet, then try again.';
   const choices = options.map((wallet) => {
     let choice;
     choice = button(wallet.name, () => runSignInAction(choice, async () => {
@@ -1432,7 +1432,7 @@ async function initialize() {
       return;
     }
     if (!customerAccess.sessions) {
-      showAccess('unavailable', 'Dashboard unavailable', 'Connect from the configured NodeX site to sign in.');
+      showAccess('unavailable', 'Dashboard unavailable', 'Connect from the configured TracePier site to sign in.');
       return;
     }
     const { customer } = await api('/v1/customer/session');

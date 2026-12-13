@@ -14,14 +14,14 @@ keywords: ["REST", "API", "idempotency", "run_playbook", "BONK"]
 
 ## Run Token Safety Check
 
-Set `CRYPTONODE_API_KEY` using a [live key](/api/authentication), then run this in your shell. Keep `RUN_KEY` for retries of the same request. Generate a new key for a fresh observation.
+Set `TRACEPIER_API_KEY` using a [live key](/api/authentication), then run this in your shell. Keep `RUN_KEY` for retries of the same request. Generate a new key for a fresh observation.
 
 ```sh
 RUN_KEY=$(uuidgen)
 
 curl --fail-with-body --silent --show-error \
-  https://nodex.wrektz.fun/v1/playbooks/run \
-  -H "Authorization: Bearer ${CRYPTONODE_API_KEY:?Set your NodeX key privately}" \
+  https://tracepier.fun/v1/playbooks/run \
+  -H "Authorization: Bearer ${TRACEPIER_API_KEY:?Set your TracePier key privately}" \
   -H "Idempotency-Key: ${RUN_KEY}" \
   -H 'Content-Type: application/json' \
   --data '{
@@ -34,7 +34,7 @@ curl --fail-with-body --silent --show-error \
   }'
 ```
 
-`playbookId` and `arguments` are required. The argument schema depends on the Playbook. `expectedMode` checks that the credential matches the requested mode. With `maxCostMicros: 0`, NodeX only accepts a free quote. One dollar is 1,000,000 USD micros. Provider quotas still apply to free runs.
+`playbookId` and `arguments` are required. The argument schema depends on the Playbook. `expectedMode` checks that the credential matches the requested mode. With `maxCostMicros: 0`, TracePier only accepts a free quote. One dollar is 1,000,000 USD micros. Provider quotas still apply to free runs.
 
 ## Read and retry the run
 

@@ -33,9 +33,9 @@ const CATALOG_CLASSES = {
   playbooks: ['playbook'],
 };
 loadEnv();
-export const CATALOG_MODE = process.env.CRYPTONODE_CATALOG || 'playbooks';
+export const CATALOG_MODE = process.env.TRACEPIER_CATALOG || 'playbooks';
 if (!Object.hasOwn(CATALOG_CLASSES, CATALOG_MODE)) {
-  throw new Error('CRYPTONODE_CATALOG must be compatibility, skills, or playbooks.');
+  throw new Error('TRACEPIER_CATALOG must be compatibility, skills, or playbooks.');
 }
 export const RETIRED_TOOL_IDS = Object.freeze(CATALOG_MODE === 'compatibility' ? [] : POOL_WATCH_TOOLS.map(({ id }) => id));
 
@@ -135,7 +135,7 @@ const baseDefinitions = [
     input: { tokenAddress: 'string (Solana mint)' },
     properties: { tokenAddress: { type: 'string', minLength: 32, maxLength: 44 } },
     endpoint: 'POST /v1/workflows/solana-token-profile',
-    provider: 'cryptonode',
+    provider: 'tracepier',
     sourceProviders: ['coingecko', 'solana'],
     maxProviderCalls: 4,
   },
@@ -156,7 +156,7 @@ const preparedTools = [
 
 // class separates the catalog for people and agents:
 //   source   — one provider, the provider's data with typed fields, no judgement.
-//   computed — NodeX math over provider data. Returns data, not a verdict.
+//   computed — TracePier math over provider data. Returns data, not a verdict.
 //   playbook — two or more independent sources, cross-checked, one graded answer with evidence.
 export const TOOL_CLASSES = Object.freeze(['source', 'computed', 'playbook']);
 const SOURCE_PROVIDERS = new Set(['coingecko', 'solana', 'jupiter', 'raydium']);
@@ -226,7 +226,7 @@ export function isOffered(tool) {
 export const OFFERED_TOOLS = Object.freeze(TOOL_DEFINITIONS.filter(isOffered));
 
 export function notOfferedError(tool) {
-  const offer = CATALOG_MODE === 'playbooks' ? 'NodeX runs Playbooks, not single data tools.' : 'NodeX does not sell raw provider data.';
+  const offer = CATALOG_MODE === 'playbooks' ? 'TracePier runs Playbooks, not single data tools.' : 'TracePier does not sell raw provider data.';
   return new AppError(`${offer} Use ${tool.answeredBy ?? 'a Playbook'} instead.`, {
     code: 'TOOL_NOT_OFFERED', status: 410, details: { toolId: tool.id, ...(tool.answeredBy && { use: tool.answeredBy }) },
   });
@@ -272,7 +272,7 @@ function prepareBaseTool(definition, args) {
     return async (client) => {
       const { runSolanaTokenProfile } = await import('./workflows/solana-token-profile.mjs');
       const data = await runSolanaTokenProfile({ tokenAddress }, client);
-      return { status: data.status, data, meta: { provider: 'cryptonode', fetchedAt: data.generatedAt } };
+      return { status: data.status, data, meta: { provider: 'tracepier', fetchedAt: data.generatedAt } };
     };
   }
   if (definition.provider === 'solana') {

@@ -60,7 +60,7 @@ export const PRE_TRADE = {
   name: 'Pre-trade Check',
   description: 'Before a Solana swap, get one answer: a live Jupiter route valued against CoinGecko reference prices, the minimum output at your slippage, and a token safety check of the token you receive.',
   tags: ['playbook', 'solana', 'swap', 'trade', 'pre-trade', 'jupiter', 'quote', 'slippage', 'rug', 'should I swap', 'before buying'],
-  provider: 'cryptonode',
+  provider: 'tracepier',
   sourceProviders: ['jupiter', 'coingecko', 'solana', 'raydium'],
   requiredSourceProviders: ['jupiter', 'coingecko', 'solana'],
   sourceSelection: true,

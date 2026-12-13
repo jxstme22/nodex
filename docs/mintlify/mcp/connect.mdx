@@ -1,7 +1,7 @@
 ---
-title: "Connect your agent to NodeX"
+title: "Connect your agent to TracePier"
 sidebarTitle: "Connect your agent"
-description: "Set up the NodeX MCP server with browser sign-in or a live workspace API key."
+description: "Set up the TracePier MCP server with browser sign-in or a live workspace API key."
 keywords: ["MCP", "Codex", "Claude Code", "Cursor", "Muse", "Gemini", "Hermes", "Grok"]
 ---
 
@@ -9,37 +9,37 @@ Choose the connection your client supports.
 
 | Connection | Server URL | Credential |
 | --- | --- | --- |
-| Browser sign-in | `https://nodex.wrektz.fun/mcp/oauth` | Sign in to NodeX and approve the connection |
-| Streamable HTTP with a key | `https://nodex.wrektz.fun/mcp` | `Authorization: Bearer` with your live NodeX key |
+| Browser sign-in | `https://tracepier.fun/mcp/oauth` | Sign in to TracePier and approve the connection |
+| Streamable HTTP with a key | `https://tracepier.fun/mcp` | `Authorization: Bearer` with your live TracePier key |
 
 ## Codex
 
 ```sh
-codex mcp add nodex --url https://nodex.wrektz.fun/mcp/oauth
-codex mcp login nodex
+codex mcp add tracepier --url https://tracepier.fun/mcp/oauth
+codex mcp login tracepier
 ```
 
-If adding the server already opens the sign-in flow, complete it and skip the separate login command. For key-based setup, configure `CRYPTONODE_API_KEY` privately in the environment where Codex runs, then use this command in place of the OAuth commands.
+If adding the server already opens the sign-in flow, complete it and skip the separate login command. For key-based setup, configure `TRACEPIER_API_KEY` privately in the environment where Codex runs, then use this command in place of the OAuth commands.
 
 ```sh
-codex mcp add nodex --url https://nodex.wrektz.fun/mcp \
-  --bearer-token-env-var CRYPTONODE_API_KEY
+codex mcp add tracepier --url https://tracepier.fun/mcp \
+  --bearer-token-env-var TRACEPIER_API_KEY
 ```
 
 ## Claude Code
 
 ```sh
-claude mcp add --transport http nodex https://nodex.wrektz.fun/mcp/oauth
+claude mcp add --transport http tracepier https://tracepier.fun/mcp/oauth
 ```
 
-In Claude Code, run `/mcp` and authenticate the NodeX connection when prompted.
+In Claude Code, run `/mcp` and authenticate the TracePier connection when prompted.
 
 ## Cursor, Muse, Gemini, Hermes, Grok, and other clients
 
-In your client, add the matching URL as a remote MCP server. If the client accepts headers, use the key-based URL and store the bearer key in its secret or environment settings. Open **Get started** in your NodeX dashboard for client-specific setup you can copy. [Open the dashboard](https://nodex.wrektz.fun/dashboard)
+In your client, add the matching URL as a remote MCP server. If the client accepts headers, use the key-based URL and store the bearer key in its secret or environment settings. Open **Get started** in your TracePier dashboard for client-specific setup you can copy. [Open the dashboard](https://tracepier.fun/dashboard)
 
-If your assistant accepts an instruction file, give it the public skill and use your client's own mechanism for authenticated requests. [NodeX skill](https://nodex.wrektz.fun/SKILL.md)
+If your assistant accepts an instruction file, give it the public skill and use your client's own mechanism for authenticated requests. [TracePier skill](https://tracepier.fun/SKILL.md)
 
 ## Check the connection
 
-Ask your agent to list NodeX Playbooks, then run the [first live check](/quickstart). The public catalog is available without a key, so a successful list call confirms the server URL. A successful live run also confirms authentication. If you see HTTP `401`, reconnect or replace the saved key. [Authentication](/api/authentication)
+Ask your agent to list TracePier Playbooks, then run the [first live check](/quickstart). The public catalog is available without a key, so a successful list call confirms the server URL. A successful live run also confirms authentication. If you see HTTP `401`, reconnect or replace the saved key. [Authentication](/api/authentication)

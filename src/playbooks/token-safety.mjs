@@ -399,7 +399,7 @@ export const TOKEN_SAFETY = {
   name: 'Token Safety Check',
   description: 'One call for a Solana token risk picture: on-chain mint and freeze authority, Token-2022 traps, honeypot flag, holder and developer concentration, pool liquidity and age, LP locks on Raydium and Meteora DAMM v2, and Jupiter verification and Organic Score when available, with source cross-checks. Returns graded signals and a riskLevel instead of raw provider data.',
   tags: ['playbook', 'solana', 'token', 'safety', 'rug', 'rug check', 'risk', 'security', 'honeypot', 'authority', 'holders', 'liquidity', 'lp lock', 'burned', 'meteora', 'is this token safe'],
-  provider: 'cryptonode',
+  provider: 'tracepier',
   sourceProviders: ['solana', 'coingecko', 'jupiter', 'raydium'],
   requiredSourceProviders: ['solana', 'coingecko'],
   sourceSelection: true,

@@ -4,7 +4,7 @@ import { dirname } from 'node:path';
 import { canonicalJson, sha256Hex } from './canonical.mjs';
 
 // Signed run receipts. Every settled paid run gets an Ed25519 signature over its receipt fields and
-// the SHA-256 of its result, so an agent can prove later what NodeX returned and charged.
+// the SHA-256 of its result, so an agent can prove later what TracePier returned and charged.
 export const ATTESTATION_VERSION = 1;
 export const ATTESTATION_DOMAIN = 'nodex-attestation-v1.';
 // Human approvals of Agent Guard reviews are signed under their own domain, so a run receipt can never

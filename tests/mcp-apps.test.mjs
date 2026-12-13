@@ -35,7 +35,8 @@ function assertCardResources(capabilities, tools, resources, read, cardTools) {
   const listed = resources.find(({ uri }) => uri === RUN_CARD_URI);
   assert.ok(listed, 'the card is listed');
   assert.equal(listed.mimeType, MCP_APP_MIME_TYPE);
-  assert.equal(RUN_CARD_URI, 'ui://nodex/v1/run-card.html');
+  assert.equal(RUN_CARD_URI, 'ui://tracepier/v1.1/run-card.html');
+  for (const old of ['tracepier','nodex']) assert.ok(resources.some(({ uri }) => uri === 'ui://' + old + '/v1/run-card.html'));
   for (let version = 1; version <= 20; version++) {
     assert.ok(resources.some(({ uri }) => uri === `ui://nodex/run-card-v${version}.html`), 'older clients can read their cached link');
   }
@@ -70,8 +71,8 @@ test('card numbers stay short and cross-checks list disagreements first', () => 
     { label: 'Mint authority', value: 'Sources agree in 2 of 2 checks', tone: 'ok' },
     { label: 'Token decimals', value: 'One source only', tone: 'muted' },
   ]);
-  assert.equal(nextStep('pb.solana.guard', null, { verdict: 'review' }), 'Check the reasons with your agent before it goes ahead.', 'V1: NodeX only checks');
-  assert.equal(nextStep('pb.solana.guard', null, { verdict: 'review', approval: { id: 'a', status: 'pending' } }), 'Approve or reject this in the NodeX dashboard. Your agent waits until then.');
+  assert.equal(nextStep('pb.solana.guard', null, { verdict: 'review' }), 'Check the reasons with your agent before it goes ahead.', 'V1: TracePier only checks');
+  assert.equal(nextStep('pb.solana.guard', null, { verdict: 'review', approval: { id: 'a', status: 'pending' } }), 'Approve or reject this in the TracePier dashboard. Your agent waits until then.');
   assert.equal(nextStep('pb.solana.exit_check', { playbook: {}, status: 'complete', riskLevel: 'unknown' }), 'Some checks could not finish. Run it again before you rely on the result.');
   assert.equal(nextStep('pb.solana.market_outlook', { playbook: {}, status: 'complete', riskLevel: 'low' }), null, 'the outlook gives its own decision');
 });

@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <link rel="icon" href="/brand/nodex.svg" type="image/svg+xml">
+  <link rel="icon" href="/brand/tracepier-icon.svg" type="image/svg+xml">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Manage your NodeX API keys, prepaid balance, and data usage.">
-  <title>{{workspace-title}} · NodeX</title>
+  <meta name="description" content="Manage your TracePier API keys, prepaid balance, and data usage.">
+  <title>{{workspace-title}} · TracePier</title>
   <link rel="stylesheet" href="/design.css">
   <link rel="stylesheet" href="/dashboard.css">
   <link rel="stylesheet" href="/agent-setup.css">
@@ -18,12 +18,12 @@
   <main id="dashboard-main" class="dash-shell" tabindex="-1">
     <p id="page-status" class="visually-hidden" role="status">Loading dashboard.</p>
     <div class="dash-session-check" id="access-loading">
-      <img src="/brand/nodex.svg" alt="" width="32" height="32">
+      <img src="/brand/tracepier.svg" alt="" width="32" height="32">
       <p>Checking your session…</p>
     </div>
     <section class="dash-access" id="access-screen" aria-labelledby="access-title" hidden>
-      <aside class="dash-access-art" aria-label="NodeX">
-        <a class="site-brand dash-access-brand" href="/" aria-label="NodeX home"><img class="nodex-mark" src="/brand/nodex.svg" alt="" width="24" height="24">NodeX</a>
+      <aside class="dash-access-art" aria-label="TracePier">
+        <a class="site-brand dash-access-brand" href="/" aria-label="TracePier home"><img class="tracepier-mark" src="/brand/tracepier.svg" alt="" width="24" height="24">TracePier</a>
         <figure class="dash-access-coin" role="img" aria-label="Bitcoin coin drawn in ASCII characters">
           <pre aria-hidden="true">                                         .  ::     .:
                                  :       :                 .
@@ -69,7 +69,7 @@
       <div class="dash-access-main">
         <a class="dash-access-browse" href="/playbooks">Browse Playbooks</a>
         <div class="dash-access-content">
-          <h1 id="access-title">Sign in to NodeX</h1>
+          <h1 id="access-title">Sign in to TracePier</h1>
           <div class="dash-access-panel" id="access-local" hidden>
             <h2 id="availability-title">Local mode</h2>
             <p id="availability-copy"></p>
@@ -109,7 +109,7 @@
                 </div>
               </form>
               <form id="privy-link-form" hidden>
-                <p>Enter your existing NodeX password once to keep this workspace, keys, and balance.</p>
+                <p>Enter your existing TracePier password once to keep this workspace, keys, and balance.</p>
                 <label for="privy-legacy-password">Existing workspace password</label>
                 <input type="password" id="privy-legacy-password" autocomplete="current-password" maxlength="256" required>
                 <div class="dash-action-row">
@@ -127,7 +127,7 @@
 
     <div class="dash-workspace" id="account-workspace" hidden>
       <aside class="dash-sidebar" aria-label="Workspace">
-        <a class="site-brand dash-side-brand" href="/" aria-label="NodeX home"><img class="nodex-mark" src="/brand/nodex.svg" alt="" width="24" height="24">NodeX</a>
+        <a class="site-brand dash-side-brand" href="/" aria-label="TracePier home"><img class="tracepier-mark" src="/brand/tracepier.svg" alt="" width="24" height="24">TracePier</a>
         <nav class="dash-nav" aria-label="Account navigation">
           <a href="#start" data-view="start" aria-current="page"><svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 11 2 2 5-5m-7 9h8"/></svg>Get started</a>
           <a href="#tools" data-view="tools"><svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Playbooks</a>
@@ -297,18 +297,18 @@
             <div id="agent-actions"><p class="dash-empty">Loading activity…</p></div>
           </section>
           <section class="dash-card framed" aria-labelledby="decided-title">
-            <div class="frame-heading"><div class="dash-frame-title"><h2 id="decided-title">Decided</h2><p>Each decision is signed with NodeX's Ed25519 key and bound to the exact action.</p></div></div>
+            <div class="frame-heading"><div class="dash-frame-title"><h2 id="decided-title">Decided</h2><p>Each decision is signed with TracePier's Ed25519 key and bound to the exact action.</p></div></div>
             <div id="approval-history"><p class="dash-empty">Loading decisions…</p></div>
           </section>
         </section>
 
         <section class="dash-view" id="view-controls" aria-labelledby="view-title" hidden>
           <section class="dash-card framed" id="provider-key-card" aria-labelledby="provider-key-title">
-            <div class="frame-heading"><div class="dash-frame-title"><h2 id="provider-key-title">Your CoinGecko key</h2><p id="provider-key-copy">Live runs that read CoinGecko use your own key. NodeX charges for its own work, never for CoinGecko data.</p></div><span id="provider-key-state" role="status"></span></div>
+            <div class="frame-heading"><div class="dash-frame-title"><h2 id="provider-key-title">Your CoinGecko key</h2><p id="provider-key-copy">Live runs that read CoinGecko use your own key. TracePier charges for its own work, never for CoinGecko data.</p></div><span id="provider-key-state" role="status"></span></div>
             <form class="dash-card-padding dash-form" id="provider-key-form" novalidate>
               <label for="provider-key-input" id="provider-key-label">CoinGecko API key</label>
               <input id="provider-key-input" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="128" placeholder="CG-…">
-              <p class="dash-muted">Demo and paid keys both work. NodeX checks the key with CoinGecko, stores it encrypted, and never shows it again. Some skills need a paid plan. <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Get a key</a></p>
+              <p class="dash-muted">Demo and paid keys both work. TracePier checks the key with CoinGecko, stores it encrypted, and never shows it again. Some skills need a paid plan. <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Get a key</a></p>
               <div class="dash-action-row"><button class="button button-dark" type="submit" id="provider-key-submit">Save key</button><button class="button" type="button" id="provider-key-remove" hidden>Remove key</button><p class="dash-message" id="provider-key-error" role="alert"></p></div>
             </form>
           </section>
@@ -325,7 +325,7 @@
             <div id="webhook-list"><p class="dash-empty">Loading endpoints…</p></div>
             <form class="dash-card-padding dash-form" id="webhook-form" novalidate>
               <label for="webhook-url">Endpoint URL</label>
-              <input id="webhook-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://hooks.example.com/nodex" required>
+              <input id="webhook-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://hooks.example.com/tracepier" required>
               <fieldset class="dash-event-picker"><legend>Events</legend><div id="webhook-events"></div></fieldset>
               <div class="dash-action-row"><button class="button button-dark" type="submit">Add endpoint</button><p class="dash-message" id="webhook-error" role="alert"></p></div>
               <div id="webhook-secret" class="dash-issued" hidden>
@@ -390,7 +390,7 @@
                 <label>Notify<select id="watch-notify">
                   <option value="change">When the answer changes</option><option value="material_change">When the risk changes</option><option value="every">Every run</option>
                 </select></label>
-                <label class="dash-field-wide">Webhook URL (optional)<input id="watch-webhook" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://hooks.example.com/nodex"></label>
+                <label class="dash-field-wide">Webhook URL (optional)<input id="watch-webhook" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://hooks.example.com/tracepier"></label>
                 <label class="dash-field-full">Arguments (JSON)<textarea id="watch-arguments" rows="4" spellcheck="false"></textarea></label>
               </div>
               <p class="dash-muted" id="watch-cost" role="status"></p>
@@ -448,8 +448,8 @@
           </section>
           <section class="dash-card framed" aria-labelledby="verify-title">
             <div class="frame-heading">
-              <div class="dash-frame-title"><h2 id="verify-title">Verify a receipt</h2><p>Check a run’s Ed25519 signature against NodeX’s published key.</p></div>
-              <a class="button" href="/.well-known/nodex-attestation.json" target="_blank" rel="noopener">Public key</a>
+              <div class="dash-frame-title"><h2 id="verify-title">Verify a receipt</h2><p>Check a run’s Ed25519 signature against TracePier’s published key.</p></div>
+              <a class="button" href="/.well-known/tracepier-attestation.json" target="_blank" rel="noopener">Public key</a>
             </div>
             <form class="dash-card-padding dash-form" id="verify-form" novalidate>
               <label for="verify-input">Run receipt or attestation (JSON)</label>
@@ -463,11 +463,11 @@
           <section class="dash-card framed" aria-labelledby="agents-hero-title">
             <div class="dash-card-padding dash-teaser-hero">
               <span class="dash-soon">Coming in V2</span>
-              <h2 id="agents-hero-title">Connect NodeX. Get a crypto agent.</h2>
-              <p>No code and no setup. Your chat app already does the talking. NodeX gives it Playbooks to check with, a way to act, and your OK before any money moves.</p>
+              <h2 id="agents-hero-title">Connect TracePier. Get a crypto agent.</h2>
+              <p>No code and no setup. Your chat app already does the talking. TracePier gives it Playbooks to check with, a way to act, and your OK before any money moves.</p>
               <ol class="dash-teaser-flow" aria-label="How it will work">
                 <li><span class="mono-label">01</span><strong>You ask</strong><span>“Get a $20 BONK buy ready if it’s still safe.”</span></li>
-                <li><span class="mono-label">02</span><strong>NodeX checks</strong><span>Playbooks cross-check the token, the price, and the route.</span></li>
+                <li><span class="mono-label">02</span><strong>TracePier checks</strong><span>Playbooks cross-check the token, the price, and the route.</span></li>
                 <li><span class="mono-label">03</span><strong>You decide</strong><span>Agent Guard clears it or asks you first. You sign in your own wallet.</span></li>
               </ol>
             </div>
@@ -475,8 +475,8 @@
           <section class="dash-card framed" aria-labelledby="agents-coming-title">
             <div class="frame-heading"><div class="dash-frame-title"><h2 id="agents-coming-title">What’s coming</h2><p>Built on the Playbooks you can run today.</p></div></div>
             <ul class="dash-teaser-grid">
-              <li><span class="dash-soon">V2</span><h3>Missions</h3><p>Tell your agent once. NodeX runs a Playbook on a schedule and tells you when the answer changes, even after the chat is closed.</p></li>
-              <li><span class="dash-soon">V2</span><h3>Ready to sign</h3><p>Your agent prepares a swap or a transfer, Agent Guard checks it, and you sign it in your own wallet. NodeX never holds your keys.</p></li>
+              <li><span class="dash-soon">V2</span><h3>Missions</h3><p>Tell your agent once. TracePier runs a Playbook on a schedule and tells you when the answer changes, even after the chat is closed.</p></li>
+              <li><span class="dash-soon">V2</span><h3>Ready to sign</h3><p>Your agent prepares a swap or a transfer, Agent Guard checks it, and you sign it in your own wallet. TracePier never holds your keys.</p></li>
               <li><span class="dash-soon">V2</span><h3>Limits and approvals</h3><p>Give each agent a daily limit and an approval line. Anything above it waits for your yes, on your phone or here.</p></li>
               <li><span class="dash-soon">Later</span><h3>Autopilot</h3><p>Give an agent a small wallet of its own. It acts by itself, inside the daily limit you set.</p></li>
             </ul>
@@ -493,7 +493,7 @@
           <section class="dash-card framed" aria-labelledby="agents-today-title">
             <div class="frame-heading"><h2 id="agents-today-title">Works today</h2></div>
             <div class="dash-card-padding dash-teaser-today">
-              <p>Playbooks and the run card already work in your chat app. Your agent can ask Agent Guard about a swap or a transfer and get allow, review, or deny with the reasons. NodeX only checks: your agent and you decide what to do next.</p>
+              <p>Playbooks and the run card already work in your chat app. Your agent can ask Agent Guard about a swap or a transfer and get allow, review, or deny with the reasons. TracePier only checks: your agent and you decide what to do next.</p>
               <div class="dash-action-row"><a class="button button-dark" href="#start">Connect your agent</a><a class="button" href="#tools">See the Playbooks</a></div>
             </div>
           </section>
@@ -617,6 +617,6 @@
       </details>
     </div>
   </dialog>
-  <noscript><p class="dash-shell">Enable JavaScript to manage your NodeX account. <a href="/playbooks">Browse the Playbooks</a>.</p></noscript>
+  <noscript><p class="dash-shell">Enable JavaScript to manage your TracePier account. <a href="/playbooks">Browse the Playbooks</a>.</p></noscript>
 </body>
 </html>

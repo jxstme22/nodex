@@ -46,9 +46,9 @@ const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD',
 const microsAsUsd = (micros) => usd.format(micros / 1_000_000);
 
 async function api(path, input, session = accountSession, idempotencyKey) {
-  const headers = { 'X-CryptoNode-Client': 'dashboard' };
+  const headers = { 'X-TracePier-Client': 'dashboard' };
   if (input !== undefined) headers['Content-Type'] = 'application/json';
-  if (session?.id && customerRoutes.test(path)) headers['X-CryptoNode-Account'] = session.id;
+  if (session?.id && customerRoutes.test(path)) headers['X-TracePier-Account'] = session.id;
   if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
   const response = await fetch(path, {
     headers,
@@ -239,7 +239,7 @@ $('research-form').addEventListener('submit', async (event) => {
     renderReport(report);
     setStatus($('run-status'), report.status);
     if (report.evidence.some((source) => source.error === 'COINGECKO_API_KEY_MISSING')) {
-      error.textContent = 'Set CG_API_KEY in the local .env file, restart NodeX, and run the task again.';
+      error.textContent = 'Set CG_API_KEY in the local .env file, restart TracePier, and run the task again.';
       error.hidden = false;
     }
   } catch (failure) {
@@ -265,21 +265,21 @@ let matches = [];
 let activeCategory = null;
 let catalogRequest = 0;
 const categoryLabel = (id) => categories.find((category) => category.id === id)?.name ?? 'Tools';
-const providerLabels = { cryptonode: 'NodeX', coingecko: 'CoinGecko', solana: 'Solana RPC', jupiter: 'Jupiter', raydium: 'Raydium' };
-// Source collections hold one-provider tools. Computed tools are NodeX math that returns data, not a verdict.
+const providerLabels = { tracepier: 'TracePier', cryptonode: 'TracePier', coingecko: 'CoinGecko', solana: 'Solana RPC', jupiter: 'Jupiter', raydium: 'Raydium' };
+// Source collections hold one-provider tools. Computed tools are TracePier math that returns data, not a verdict.
 const collections = {
   coingecko: ['CoinGecko', 'Compare prices, historical charts, token categories, and liquidity across markets.', 'market'],
   solana: ['Solana RPC', 'Inspect balances, token accounts, and finalized activity directly on Solana.', ''],
   jupiter: ['Jupiter', 'Read Jupiter prices and Jupiter Lend markets.', ''],
   raydium: ['Raydium', 'List Raydium pools for a token with TVL, volume, and LP burn.', ''],
-  cryptonode: ['Computed by NodeX', 'NodeX math over one or more sources. Returns data, not a verdict.', 'combined'],
+  tracepier: ['Computed by TracePier', 'TracePier math over one or more sources. Returns data, not a verdict.', 'combined'],
 };
 const shelf = location.pathname === '/playbooks' || (location.pathname === '/console' && new URLSearchParams(location.search).get('tool')?.startsWith('pb.')) ? 'playbook' : 'tool';
 let desks = false;
 const shelfCopy = {
   tool: {
     title: 'Research skills', noun: ['skill', 'skills'], search: 'Search prices, pools, and wallet activity',
-    intro: 'Research skills computed by NodeX from live sources. Each returns data with its sources, not a verdict. Check the price and availability of each one.',
+    intro: 'Research skills computed by TracePier from live sources. Each returns data with its sources, not a verdict. Check the price and availability of each one.',
     other: ['Want one cross-checked answer instead? ', 'Browse Playbooks', '/playbooks'],
   },
   playbook: {
@@ -382,7 +382,7 @@ async function inspect(toolId, { focus = false } = {}) {
       try {
         const args = readArguments();
         const path = isPrepaid ? '/v1/quotes' : '/v1/execute';
-        const auth = isManaged ? ` -H "Authorization: Bearer $CRYPTONODE_API_KEY"` : '';
+        const auth = isManaged ? ` -H "Authorization: Bearer $TRACEPIER_API_KEY"` : '';
         const escapeSingle = (value) => `'${value.replaceAll("'", "'\"'\"'")}'`;
         const payload = { toolId, arguments: args };
         if (isPrepaid && tool.pricing) payload.maxCostMicros = tool.pricing.maxCostMicros;
@@ -638,7 +638,7 @@ if (shelfCopy.other[2]) {
   note.append(Object.assign(element('a', text), { href }));
   $('catalog-intro').after(note);
 }
-if (shelf === 'playbook') document.title = 'NodeX · Playbooks';
+if (shelf === 'playbook') document.title = 'TracePier · Playbooks';
 
 function syncDirectory() {
   const parameters = new URLSearchParams(location.search);

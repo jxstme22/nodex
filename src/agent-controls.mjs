@@ -141,7 +141,7 @@ export function createAgentControls({ store, attestor = null, emit = () => {}, n
   }
 
   function readApproval(keyId, credential, id) {
-    if (typeof id !== 'string' || !ID.test(id)) throw new AppError('approvalId must be a NodeX ID.', { code: 'INVALID_ARGUMENT', status: 400 });
+    if (typeof id !== 'string' || !ID.test(id)) throw new AppError('approvalId must be a TracePier ID.', { code: 'INVALID_ARGUMENT', status: 400 });
     expireDue(keyId);
     const row = store.db.prepare(`SELECT ${APPROVAL_COLUMNS} FROM gateway_approvals WHERE key_id = ? AND id = ?`).get(keyId, id);
     // An agent key sees only the requests it made.

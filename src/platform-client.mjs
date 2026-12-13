@@ -9,7 +9,7 @@ function gatewayBaseUrl(raw) {
   try {
     url = new URL(raw);
   } catch {
-    throw new AppError('Set CRYPTONODE_GATEWAY_URL to a valid gateway URL.', { code: 'INVALID_GATEWAY_URL', status: 400 });
+    throw new AppError('Set TRACEPIER_GATEWAY_URL to a valid gateway URL.', { code: 'INVALID_GATEWAY_URL', status: 400 });
   }
   const localHttp = url.protocol === 'http:' && LOOPBACK_NAMES.has(url.hostname);
   if ((url.protocol !== 'https:' && !localHttp) || url.username || url.password || url.search || url.hash) {
@@ -23,12 +23,12 @@ function gatewayBaseUrl(raw) {
 export function createPlatformClient({ gatewayUrl, apiKey = '', fetchImpl = fetch } = {}) {
   const baseUrl = gatewayBaseUrl(gatewayUrl);
   if (apiKey && !/^cnk_[A-Za-z0-9_-]{43}$/.test(apiKey)) {
-    throw new AppError('CRYPTONODE_API_KEY is not a valid Bearer token.', { code: 'INVALID_GATEWAY_KEY', status: 400 });
+    throw new AppError('TRACEPIER_API_KEY is not a valid Bearer token.', { code: 'INVALID_GATEWAY_KEY', status: 400 });
   }
 
   async function request(path, { input, authorized = false, report = false, receipt = false, idempotencyKey } = {}) {
     if (authorized && !apiKey) {
-      throw new AppError('Set CRYPTONODE_API_KEY to call the gateway.', { code: 'GATEWAY_API_KEY_REQUIRED', status: 401 });
+      throw new AppError('Set TRACEPIER_API_KEY to call the gateway.', { code: 'GATEWAY_API_KEY_REQUIRED', status: 401 });
     }
     const headers = { accept: 'application/json' };
     if (authorized) headers.authorization = `Bearer ${apiKey}`;
@@ -48,7 +48,7 @@ export function createPlatformClient({ gatewayUrl, apiKey = '', fetchImpl = fetc
       bodyText = await response.text();
     } catch (error) {
       const timeout = error?.name === 'TimeoutError' || error?.name === 'AbortError';
-      throw new AppError(timeout ? 'NodeX gateway request timed out.' : 'Could not connect to the NodeX gateway.', {
+      throw new AppError(timeout ? 'TracePier gateway request timed out.' : 'Could not connect to the TracePier gateway.', {
         code: timeout ? 'GATEWAY_TIMEOUT' : 'GATEWAY_CONNECTION_ERROR', status: 502,
       });
     }
@@ -57,17 +57,17 @@ export function createPlatformClient({ gatewayUrl, apiKey = '', fetchImpl = fetc
     try {
       body = JSON.parse(apiKey ? bodyText.replaceAll(apiKey, '[redacted]') : bodyText);
     } catch {
-      throw new AppError('The NodeX gateway returned invalid JSON.', {
+      throw new AppError('The TracePier gateway returned invalid JSON.', {
         code: 'GATEWAY_INVALID_RESPONSE', status: response.ok ? 502 : response.status,
       });
     }
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
-      throw new AppError('The NodeX gateway returned an unexpected response shape.', { code: 'GATEWAY_INVALID_RESPONSE', status: 502 });
+      throw new AppError('The TracePier gateway returned an unexpected response shape.', { code: 'GATEWAY_INVALID_RESPONSE', status: 502 });
     }
     if (response.ok || (report && body.status === 'failed') || (receipt && body.run && typeof body.run.id === 'string')) return body;
 
     const { code, message, details } = body.error ?? {};
-    throw new AppError(typeof message === 'string' ? message : `The NodeX gateway returned HTTP ${response.status}.`, {
+    throw new AppError(typeof message === 'string' ? message : `The TracePier gateway returned HTTP ${response.status}.`, {
       code: typeof code === 'string' ? code : 'GATEWAY_REQUEST_FAILED', status: response.status, details,
     });
   }
@@ -100,8 +100,8 @@ export function createPlatformClient({ gatewayUrl, apiKey = '', fetchImpl = fetc
 
 export function platformClientFromEnv() {
   loadEnv();
-  const gatewayUrl = process.env.CRYPTONODE_GATEWAY_URL;
-  const apiKey = process.env.CRYPTONODE_API_KEY;
+  const gatewayUrl = process.env.TRACEPIER_GATEWAY_URL;
+  const apiKey = process.env.TRACEPIER_API_KEY;
   if (!gatewayUrl && !apiKey) return null;
   return createPlatformClient({ gatewayUrl, apiKey });
 }

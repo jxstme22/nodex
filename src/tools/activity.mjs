@@ -413,7 +413,7 @@ function limitSchema(maximum, defaultValue) {
 
 function tool({ properties, required, prepare, ...definition }) {
   return {
-    provider: 'cryptonode', sourceProviders: ['coingecko'], ...definition, required,
+    provider: 'tracepier', sourceProviders: ['coingecko'], ...definition, required,
     input: Object.fromEntries(Object.entries(properties).map(([name, { type }]) => [name, type])),
     inputSchema: { type: 'object', properties, required, additionalProperties: false },
     prepare(args = {}) {

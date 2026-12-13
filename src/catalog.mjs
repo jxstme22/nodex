@@ -28,7 +28,7 @@ const CATEGORY_TOOLS = {
 
 const categoryByTool = new Map(Object.entries(CATEGORY_TOOLS).flatMap(([category, ids]) => ids.map((id) => [id, category])));
 const toolsById = new Map(TOOL_DEFINITIONS.map(({ id, name }) => [id, name]));
-// Rankings and shelves show only what NodeX offers. Source tools keep a category for old receipts.
+// Rankings and shelves show only what TracePier offers. Source tools keep a category for old receipts.
 const offeredIds = new Set(OFFERED_TOOLS.map(({ id }) => id));
 const listedIds = (category) => CATEGORY_TOOLS[category].filter((id) => offeredIds.has(id));
 export const CATALOG_CATEGORIES = ALL_CATEGORIES.filter(({ id }) => listedIds(id).length > 0);

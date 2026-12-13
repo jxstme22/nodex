@@ -1,11 +1,11 @@
 ---
-name: nodex
-description: Use NodeX to find new Solana pools, go trenching, spot rising volume, investigate token launches, test a sale, explain a market move, check wallets and review transactions. Each Playbook combines live sources, checks the evidence and returns a signed receipt. Ask Agent Guard before signing, sending or swapping.
+name: tracepier
+description: Use TracePier to find new Solana pools, go trenching, spot rising volume, investigate token launches, test a sale, explain a market move, check wallets and review transactions. Each Playbook combines live sources, checks the evidence and returns a signed receipt. Ask Agent Guard before signing, sending or swapping.
 ---
 
-# NodeX Playbooks
+# TracePier Playbooks
 
-NodeX answers questions with Playbooks. Ask one question, run one Playbook, get one answer: a summary, graded `signals`, cross-source `checks`, a `riskLevel`, and a signed receipt. Live Playbook runs are free during the beta. Each run is still quoted first and signed after.
+TracePier answers questions with Playbooks. Ask one question, run one Playbook, get one answer: a summary, graded `signals`, cross-source `checks`, a `riskLevel`, and a signed receipt. Live Playbook runs are free during the beta. Each run is still quoted first and signed after.
 
 | Group | Playbooks |
 | --- | --- |
@@ -50,9 +50,9 @@ Seed `pool.new_launch` with a signed Launch Triage receipt to follow newly creat
 
 <!-- end-beta-desks -->## Connect
 
-1. Sign in to the NodeX dashboard and create a key under **API keys**. Save it when it appears. [NodeX dashboard](https://nodex.wrektz.fun/dashboard)
-2. Choose your client under **Get started**, or configure a Streamable HTTP MCP client with `https://nodex.wrektz.fun/mcp`. The client must support an `Authorization: Bearer <key>` header. Without a key, a client can list and search the Playbooks but not run them. A client that supports MCP sign-in can connect to `https://nodex.wrektz.fun/mcp/oauth` instead of using a pasted key.
-3. Put the key in the client's private credential settings or in the runtime environment as `CRYPTONODE_API_KEY`. Keep it out of chats, source files, tool inputs, and command output. Send the bearer header only to the trusted NodeX origin. Keep redirects disabled on authenticated requests.
+1. Sign in to the TracePier dashboard and create a key under **API keys**. Save it when it appears. [TracePier dashboard](https://tracepier.fun/dashboard)
+2. Choose your client under **Get started**, or configure a Streamable HTTP MCP client with `https://tracepier.fun/mcp`. The client must support an `Authorization: Bearer <key>` header. Without a key, a client can list and search the Playbooks but not run them. A client that supports MCP sign-in can connect to `https://tracepier.fun/mcp/oauth` instead of using a pasted key.
+3. Put the key in the client's private credential settings or in the runtime environment as `TRACEPIER_API_KEY`. Keep it out of chats, source files, tool inputs, and command output. Send the bearer header only to the trusted TracePier origin. Keep redirects disabled on authenticated requests.
 4. Send `GET /v1/me` to confirm your key type and scopes. This check is free.
 
 ### Key types
@@ -65,19 +65,19 @@ A request outside the key's scopes fails with `INSUFFICIENT_SCOPE` or `SECRET_KE
 
 ### The user's CoinGecko key
 
-On NodeX's hosted service, live runs use NodeX's own CoinGecko access: the user does not need a key. Some servers instead run CoinGecko Playbooks on the user's own key. There, a catalog entry carries `requiresWorkspaceKey: ["coingecko"]`. Without the user's key, a live quote there fails with `COINGECKO_KEY_REQUIRED` (HTTP 409).
+On TracePier's hosted service, live runs use TracePier's own CoinGecko access: the user does not need a key. Some servers instead run CoinGecko Playbooks on the user's own key. There, a catalog entry carries `requiresWorkspaceKey: ["coingecko"]`. Without the user's key, a live quote there fails with `COINGECKO_KEY_REQUIRED` (HTTP 409).
 
 - On such a server, ask the user to add their key in the dashboard under **Settings**, in the **Your CoinGecko key** card. Demo and paid keys work. Some Playbooks need a paid CoinGecko plan.
-- Never ask the user to paste a provider key into the chat, and never send one to NodeX yourself. API keys cannot read or change it.
+- Never ask the user to paste a provider key into the chat, and never send one to TracePier yourself. API keys cannot read or change it.
 - A quote made with the key says so in `quote.plan.providerKeys` (`{"coingecko":"workspace"}`). If the key is added or removed before the run, the run fails with `QUOTE_PLAN_CHANGED` at no charge: quote again.
 
 ## Run a Playbook
 
 1. Pick the Playbook that answers the question. `list_playbooks` lists all of them with input schemas and prices. `discover_tools` with a plain `query` such as "is this token safe" returns the best matches in `playbooks`.
-2. Call `run_playbook` with `playbookId` and the `arguments` object. NodeX quotes it, runs it at the quoted price, and returns `run`. If the user set a spending ceiling, pass it as `maxCostMicros`. To retry a lost response, pass the same `idempotencyKey` and `arguments`: the retry returns the first run without another charge.
+2. Call `run_playbook` with `playbookId` and the `arguments` object. TracePier quotes it, runs it at the quoted price, and returns `run`. If the user set a spending ceiling, pass it as `maxCostMicros`. To retry a lost response, pass the same `idempotencyKey` and `arguments`: the retry returns the first run without another charge.
 3. Report the `riskLevel` with the critical and warning signals behind it, and mention any check with `agree: false`. Cite the sources in `coverage`, and name the missing ones on a `partial` result.
 
-**Show a Playbook card by default.** Use the NodeX card when your client renders MCP Apps. Otherwise use your client's own inline widget tool with the returned result, or give a brief summary with the private receipt link when chat only supports text. This applies to all available Playbooks, including Agent Guard. Market Outlook should include an interactive candlestick chart whenever `run.result.data.summary.chart.candles` is available. [Rendering guide](https://nodex.wrektz.fun/PLAYBOOK-CARDS.md)
+**Show a Playbook card by default.** Use the TracePier card when your client renders MCP Apps. Otherwise use your client's own inline widget tool with the returned result, or give a brief summary with the private receipt link when chat only supports text. This applies to all available Playbooks, including Agent Guard. Market Outlook should include an interactive candlestick chart whenever `run.result.data.summary.chart.candles` is available. [Rendering guide](https://tracepier.fun/PLAYBOOK-CARDS.md)
 
 To show the price before running, call `quote_tool` with `toolId` and `arguments`, then `run_quoted_tool` with `quoteId`, the same `arguments`, and a fresh `idempotencyKey`. A quote is valid for five minutes. Amounts are in USD micros: one US dollar is 1,000,000 micros.
 
@@ -112,17 +112,17 @@ When someone asks to find pools or scout new launches, start with one `pb.solana
 
 ## Investigate new Solana tokens at a sale size
 
-For “Which new tokens hold up if I sell $1,000?” use this workflow. [Try the recorded case](https://nodex.wrektz.fun/investigate). Describe the amount as hypothetical. Keep the live fee cap at zero on every call. Use fresh idempotency keys per distinct call and a 60-second overall deadline.
+For “Which new tokens hold up if I sell $1,000?” use this workflow. [Try the recorded case](https://tracepier.fun/investigate). Describe the amount as hypothetical. Keep the live fee cap at zero on every call. Use fresh idempotency keys per distinct call and a 60-second overall deadline.
 
 1. Run `pb.solana.launch_triage` with `maxAgeHours: 48`, `minLiquidityUsd: 25000`, and `limit: 3` unless the user supplies different filters. Keep the limit at three. Report the sample size and the individual grades. The group grade reflects the best candidate.
 2. Pick at most two distinct low-risk base token addresses. For each, run `pb.solana.exit_check` with `tokenAddress`, `sizeUsd` and `exitTo: "USDC"` and `pb.solana.token_safety` with the same address. Name the listed reference from the price check, Jupiter when priced and otherwise CoinGecko. Show the timestamp, quoted proceeds and gap. A quote is an estimate.
 3. For the first organic activity warning or suspicious flag, run one `pb.solana.pool_move_explain` with the pool address and `lookbackHours: 1`. State the sample limits. Transaction finality alone cannot prove genuine activity.
 4. Exclude critical flags. Hold warnings, unknown essential fields, partial coverage and disagreements for review. A gap of 3% or a size penalty of 2% warrants review. Name what is missing and distinguish an unquoted sale from a confirmed missing route. Report zero matches if appropriate. Reference the run and field behind each number. Never execute a trade.
-5. If asked about one tenth, quote both the original and smaller token quantities using `amount` instead of `sizeUsd`. Keep the token warning in view. Offer a single safety recheck through the [browser](https://nodex.wrektz.fun/investigate?live=1). Schedule only with explicit consent.
+5. If asked about one tenth, quote both the original and smaller token quantities using `amount` instead of `sizeUsd`. Keep the token warning in view. Offer a single safety recheck through the [browser](https://tracepier.fun/investigate?live=1). Schedule only with explicit consent.
 
 ## Before acting: Agent Guard
 
-Before you sign a Solana transaction, send SOL or a token, or place a swap, ask Agent Guard (`pb.solana.guard`). It is one call with no separate quote. NodeX runs Transaction Preflight, Transfer Preflight, or Pre-trade Check and returns a `decision`. NodeX only checks: it never signs, sends, or swaps, and what happens next is up to you and your user.
+Before you sign a Solana transaction, send SOL or a token, or place a swap, ask Agent Guard (`pb.solana.guard`). It is one call with no separate quote. TracePier runs Transaction Preflight, Transfer Preflight, or Pre-trade Check and returns a `decision`. TracePier only checks: it never signs, sends, or swaps, and what happens next is up to you and your user.
 
 - `allow`: go ahead.
 - `review`: stop. Show the user `decision.reasons` and continue only if they agree.
@@ -134,19 +134,19 @@ Over MCP, call `guard_action` with `action` (`sign`, `transfer`, or `swap`), tha
 
 ## Signed receipts
 
-Every run includes `attestation`, an Ed25519 signature over the run ID, Playbook, status, charge, input hash, and result hash. Keys are published at `/.well-known/nodex-attestation.json`. `POST /v1/attestations/verify` checks one. Read a past run with `get_run_receipt` (`GET /v1/runs/{runId}`).
+Every run includes `attestation`, an Ed25519 signature over the run ID, Playbook, status, charge, input hash, and result hash. Keys are published at `/.well-known/tracepier-attestation.json`. `POST /v1/attestations/verify` checks one. Read a past run with `get_run_receipt` (`GET /v1/runs/{runId}`).
 
 ## Use REST
 
-Set `CRYPTONODE_GATEWAY_URL` to the trusted origin with no trailing slash. For hosted NodeX, use `https://nodex.wrektz.fun`. Use loopback HTTP only for a local development gateway. Set `CRYPTONODE_API_KEY` privately in the terminal environment.
+Set `TRACEPIER_GATEWAY_URL` to the trusted origin with no trailing slash. For hosted TracePier, use `https://tracepier.fun`. Use loopback HTTP only for a local development gateway. Set `TRACEPIER_API_KEY` privately in the terminal environment.
 
-The Playbook list is public: `GET /v1/tools`, or `POST /v1/discover` with a JSON body such as `{"query":"is this token safe"}`. Run a Playbook in one call with `POST /v1/playbooks/run`. Generate a fresh `NODEX_IDEMPOTENCY_KEY`, such as a UUID, and keep it for retries.
+The Playbook list is public: `GET /v1/tools`, or `POST /v1/discover` with a JSON body such as `{"query":"is this token safe"}`. Run a Playbook in one call with `POST /v1/playbooks/run`. Generate a fresh `TRACEPIER_IDEMPOTENCY_KEY`, such as a UUID, and keep it for retries.
 
 ```sh
 curl --fail-with-body --silent --show-error \
-  "${CRYPTONODE_GATEWAY_URL:?Set the trusted gateway origin}/v1/playbooks/run" \
-  -H "Authorization: Bearer ${CRYPTONODE_API_KEY:?Set the API key privately}" \
-  -H "Idempotency-Key: ${NODEX_IDEMPOTENCY_KEY:?Set and save a fresh key for this run}" \
+  "${TRACEPIER_GATEWAY_URL:?Set the trusted gateway origin}/v1/playbooks/run" \
+  -H "Authorization: Bearer ${TRACEPIER_API_KEY:?Set the API key privately}" \
+  -H "Idempotency-Key: ${TRACEPIER_IDEMPOTENCY_KEY:?Set and save a fresh key for this run}" \
   -H 'Content-Type: application/json' \
   --data '{"playbookId":"pb.solana.token_safety","arguments":{"tokenAddress":"DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"}}'
 ```

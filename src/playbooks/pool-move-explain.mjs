@@ -174,7 +174,7 @@ export const POOL_MOVE_EXPLAIN = {
   name: 'Pool Move Explainer',
   description: 'Why did this Solana pool move? Summarizes the price change, buy and sell flow, the largest trade, anomalous trades, and liquidity added or removed in a closed hourly window, confirms a sample of transactions on-chain, and checks the last close against Jupiter.',
   tags: ['playbook', 'solana', 'pool', 'price move', 'why it moved', 'pump', 'dump', 'liquidity removed', 'rug', 'trades', 'whale', 'explain'],
-  provider: 'cryptonode',
+  provider: 'tracepier',
   sourceProviders: ['coingecko', 'solana', 'jupiter'],
   requiredSourceProviders: ['coingecko'],
   sourceSelection: true,

@@ -1,10 +1,10 @@
-# Show a NodeX Playbook result
+# Show a TracePier Playbook result
 
-Show a card in the same turn after each NodeX Playbook has a settled result. Respect a request for text or JSON. Present the run you already have. Fetch it by run ID if you need the full response again. Rendering or opening a card never requires a new run.
+Show a card in the same turn after each TracePier Playbook has a settled result. Respect a request for text or JSON. Present the run you already have. Fetch it by run ID if you need the full response again. Rendering or opening a card never requires a new run.
 
 1. **MCP Apps host.** Let the client render the app advertised by the invoked MCP tool in `_meta.ui.resourceUri`. This applies to `run_playbook`, `run_quoted_tool`, `guard_action`, and `get_run_receipt`. The host reads the resource and passes the existing call result to the view. Show a short accompanying answer when useful.
 2. **Host with its own inline widgets.** If the tool runs through a custom connector or shell command, or the client can't mount MCP Apps, use the host's built-in interactive widget feature when available. In Muse, use its own inline HTML widget and the saved connector result. Emit the widget into the conversation in the same turn, then give a short conclusion. For other hosts, use their supported widget surface. Keep the widget self-contained, with only the facts it displays. Never embed credentials, an entire authenticated response, a raw transaction, or unrelated workspace data.
-3. **Text or terminal host.** Give a short conclusion and a **View chart** or **View run card** link to `https://nodex.wrektz.fun/dashboard#usage/<run.id>`. This opens the existing run after NodeX sign-in. The ID belongs in the fragment. Keep the API key out of the link and do not publish private run results to build a preview.
+3. **Text or terminal host.** Give a short conclusion and a **View chart** or **View run card** link to `https://tracepier.fun/dashboard#usage/<run.id>`. This opens the existing run after TracePier sign-in. The ID belongs in the fragment. Keep the API key out of the link and do not publish private run results to build a preview.
 
 Build a card from `run.result.data`, `run.status`, and `run.billing.chargedMicros`. Show the Playbook name, subject, decision or risk where applicable, and the key facts below. Include material warnings, disagreed checks, missing sources, the actual charge, and whether a receipt is signed. If a run has limited evidence, show that status. If an error prevents a result, show the error and any available receipt link.
 
@@ -54,4 +54,4 @@ Read `summary.chart.timeframe`, `summary.chart.candles`, and `summary.asOf` unde
 
 Include an **Expand chart** control that grows the chart in place and changes to **Collapse chart**. Keep the selected candle and the inspection controls working in both sizes.
 
-For an existing Muse custom connector, persist these presentation defaults in its NodeX connector instructions. Keep authentication and tool commands as configured. The next plain Playbook request should produce its widget without a separate presentation request.
+For an existing Muse custom connector, persist these presentation defaults in its TracePier connector instructions. Keep authentication and tool commands as configured. The next plain Playbook request should produce its widget without a separate presentation request.

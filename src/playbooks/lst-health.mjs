@@ -119,7 +119,7 @@ export const LST_HEALTH = {
   name: 'Liquid Staking Health',
   description: 'Is a Solana liquid staking token worth what it should be, and can you swap out? Reads the stake pool on-chain for the SOL behind each token, compares it with Jupiter’s market price and a live swap back to SOL, checks the pool was updated this epoch, and cross-checks the pool’s token supply against the mint. Covers JitoSOL, bSOL, jupSOL, or any SPL or Sanctum stake pool.',
   tags: ['playbook', 'solana', 'liquid staking', 'lst', 'jitosol', 'jito', 'bsol', 'jupsol', 'sanctum', 'stake pool', 'depeg', 'discount', 'exit', 'is this lst safe'],
-  provider: 'cryptonode',
+  provider: 'tracepier',
   sourceProviders: ['solana', 'jupiter'],
   requiredSourceProviders: ['solana'],
   sourceSelection: true,
@@ -150,7 +150,7 @@ export const LST_HEALTH = {
     const tokenAddress = validateTokenAddress(input.tokenAddress, 'solana');
     const known = stakePoolFor(tokenAddress);
     const poolAddress = input.poolAddress === undefined ? known?.pool : validateTokenAddress(input.poolAddress, 'solana');
-    if (!poolAddress) throw invalid('Pass poolAddress: NodeX does not have a built-in stake pool for this token.');
+    if (!poolAddress) throw invalid('Pass poolAddress: TracePier does not have a built-in stake pool for this token.');
     const sizeSol = input.sizeSol ?? SIZE.default;
     if (typeof sizeSol !== 'number' || !Number.isFinite(sizeSol) || sizeSol < SIZE.min || sizeSol > SIZE.max) throw invalid(`sizeSol must be ${SIZE.min}–${SIZE.max}.`);
     const format = readFormat(input.format);

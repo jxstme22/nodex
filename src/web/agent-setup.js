@@ -1,8 +1,8 @@
-const bearer = 'Bearer ${CRYPTONODE_API_KEY}';
-const cursorBearer = 'Bearer ${env:CRYPTONODE_API_KEY}';
-const requiredKey = '${CRYPTONODE_API_KEY:?Set CRYPTONODE_API_KEY first}';
+const bearer = 'Bearer ${TRACEPIER_API_KEY}';
+const cursorBearer = 'Bearer ${env:TRACEPIER_API_KEY}';
+const requiredKey = '${TRACEPIER_API_KEY:?Set TRACEPIER_API_KEY first}';
 const json = (config) => JSON.stringify(config, null, 2);
-const serverEntry = (entry) => json({ mcpServers: { cryptonode: entry } });
+const serverEntry = (entry) => json({ mcpServers: { tracepier: entry } });
 const authHeader = (authorization = bearer) => ({ Authorization: authorization });
 
 const clients = [
@@ -10,36 +10,36 @@ const clients = [
     id: 'claude-code',
     name: 'Claude Code',
     docs: 'https://code.claude.com/docs/en/mcp',
-    instruction: 'Merge this entry into your project’s .mcp.json. Set CRYPTONODE_API_KEY before starting Claude Code, then check /mcp.',
+    instruction: 'Merge this entry into your project’s .mcp.json. Set TRACEPIER_API_KEY before starting Claude Code, then check /mcp.',
     configure: (url) => serverEntry({ type: 'http', url, headers: authHeader() }),
   },
   {
     id: 'codex',
     name: 'Codex',
     docs: 'https://developers.openai.com/codex/mcp',
-    instruction: 'Set CRYPTONODE_API_KEY in the terminal environment. Run this command and restart Codex from that environment.',
-    configure: (url) => `codex mcp add cryptonode --url '${url}' --bearer-token-env-var CRYPTONODE_API_KEY`,
+    instruction: 'Set TRACEPIER_API_KEY in the terminal environment. Run this command and restart Codex from that environment.',
+    configure: (url) => `codex mcp add tracepier --url '${url}' --bearer-token-env-var TRACEPIER_API_KEY`,
   },
   {
     id: 'gemini',
     name: 'Gemini CLI',
     docs: 'https://geminicli.com/docs/tools/mcp-server/',
-    instruction: 'Merge this entry into ~/.gemini/settings.json. Set CRYPTONODE_API_KEY before launching Gemini CLI, then check /mcp.',
+    instruction: 'Merge this entry into ~/.gemini/settings.json. Set TRACEPIER_API_KEY before launching Gemini CLI, then check /mcp.',
     configure: (url) => serverEntry({ httpUrl: url, headers: authHeader(), trust: false }),
   },
   {
     id: 'cursor',
     name: 'Cursor',
     docs: 'https://cursor.com/docs/context/mcp',
-    instruction: 'Merge this entry into ~/.cursor/mcp.json. Launch Cursor with CRYPTONODE_API_KEY in its environment, then check MCP settings.',
+    instruction: 'Merge this entry into ~/.cursor/mcp.json. Launch Cursor with TRACEPIER_API_KEY in its environment, then check MCP settings.',
     configure: (url) => serverEntry({ url, headers: authHeader(cursorBearer) }),
   },
   {
     id: 'grok-build',
     name: 'Grok Build',
     docs: 'https://github.com/xai-org/grok-build/blob/main/crates/codegen/xai-grok-pager/docs/user-guide/07-mcp-servers.md',
-    instruction: 'Add this section to ~/.grok/config.toml. Set CRYPTONODE_API_KEY before launching Grok Build.',
-    configure: (url) => `[mcp_servers.cryptonode]
+    instruction: 'Add this section to ~/.grok/config.toml. Set TRACEPIER_API_KEY before launching Grok Build.',
+    configure: (url) => `[mcp_servers.tracepier]
 url = "${url}"
 enabled = true
 headers = { Authorization = "${bearer}" }`,
@@ -48,9 +48,9 @@ headers = { Authorization = "${bearer}" }`,
     id: 'hermes',
     name: 'Hermes Agent',
     docs: 'https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp',
-    instruction: 'Merge this entry into ~/.hermes/config.yaml. Set CRYPTONODE_API_KEY in the active Hermes profile’s .env file, then run /reload mcp.',
+    instruction: 'Merge this entry into ~/.hermes/config.yaml. Set TRACEPIER_API_KEY in the active Hermes profile’s .env file, then run /reload mcp.',
     configure: (url) => `mcp_servers:
-  cryptonode:
+  tracepier:
     url: "${url}"
     skip_preflight: true
     headers:
@@ -60,22 +60,22 @@ headers = { Authorization = "${bearer}" }`,
     id: 'openclaw',
     name: 'OpenClaw',
     docs: 'https://docs.openclaw.ai/tools/mcp',
-    instruction: 'Merge this entry into the OpenClaw Gateway configuration. Set CRYPTONODE_API_KEY in the Gateway environment and run openclaw mcp doctor cryptonode --probe.',
-    configure: (url) => json({ mcp: { servers: { cryptonode: { url, transport: 'streamable-http', headers: authHeader() } } } }),
+    instruction: 'Merge this entry into the OpenClaw Gateway configuration. Set TRACEPIER_API_KEY in the Gateway environment and run openclaw mcp doctor tracepier --probe.',
+    configure: (url) => json({ mcp: { servers: { tracepier: { url, transport: 'streamable-http', headers: authHeader() } } } }),
   },
   {
     id: 'opencode',
     name: 'OpenCode',
     docs: 'https://opencode.ai/docs/mcp-servers/',
-    instruction: 'Merge this entry into opencode.json. Set CRYPTONODE_API_KEY before launching OpenCode, then check /mcps.',
-    configure: (url) => json({ mcp: { servers: { cryptonode: { type: 'remote', url, oauth: false, headers: authHeader('Bearer {env:CRYPTONODE_API_KEY}') } } } }),
+    instruction: 'Merge this entry into opencode.json. Set TRACEPIER_API_KEY before launching OpenCode, then check /mcps.',
+    configure: (url) => json({ mcp: { servers: { tracepier: { type: 'remote', url, oauth: false, headers: authHeader('Bearer {env:TRACEPIER_API_KEY}') } } } }),
   },
   {
     id: 'claude-web',
     name: 'Claude.ai',
     hosted: true,
     docs: 'https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp',
-    instruction: 'Open Customize, then Connectors, and add a custom connector. Name it NodeX, select API key, and choose Authorization: Bearer. Enter your key in the credential field.',
+    instruction: 'Open Customize, then Connectors, and add a custom connector. Name it TracePier, select API key, and choose Authorization: Bearer. Enter your key in the credential field.',
     configure: (url) => url,
   },
   {
@@ -83,7 +83,7 @@ headers = { Authorization = "${bearer}" }`,
     name: 'Grok Bot',
     hosted: true,
     docs: 'https://docs.grok.com/grok-bot/mcp',
-    instruction: 'In Connect apps, add a custom connector of type Remote HTTPS. Name it NodeX and configure an Authorization header with Bearer followed by your key in the connector settings.',
+    instruction: 'In Connect apps, add a custom connector of type Remote HTTPS. Name it TracePier and configure an Authorization header with Bearer followed by your key in the connector settings.',
     configure: (url) => url,
   },
   {
@@ -91,21 +91,21 @@ headers = { Authorization = "${bearer}" }`,
     name: 'Muse',
     hosted: true,
     docs: 'https://www.meta.com/en-gb/help/superintelligence/1687253048996149/',
-    configure: (url) => `Use ${url} to connect NodeX through a Muse custom connector. Keep credentials in Muse’s connector settings. Read ${new URL(url).origin}/PLAYBOOK-CARDS.md and save its inline widget defaults for all Playbooks.`,
-    instruction: 'Send this prompt to Muse to set up NodeX or update the existing connector.',
+    configure: (url) => `Use ${url} to connect TracePier through a Muse custom connector. Keep credentials in Muse’s connector settings. Read ${new URL(url).origin}/PLAYBOOK-CARDS.md and save its inline widget defaults for all Playbooks.`,
+    instruction: 'Send this prompt to Muse to set up TracePier or update the existing connector.',
     copyLabel: 'Copy Muse setup',
   },
   {
     id: 'zai',
     name: 'zai',
     docs: 'https://zunchuang.tech/zai/docs/en/docs/getting-started/using-extensions/',
-    instruction: 'Connect NodeX through your zai MCP extension configuration. For result presentation, copy the Skill prompt.',
+    instruction: 'Connect TracePier through your zai MCP extension configuration. For result presentation, copy the Skill prompt.',
     configure: (url) => url,
   },
   {
     id: 'dots',
     name: 'Dots',
-    instruction: 'Connect NodeX in your Dots harness if it accepts a remote MCP server. Use the Skill tab to configure result presentation.',
+    instruction: 'Connect TracePier in your Dots harness if it accepts a remote MCP server. Use the Skill tab to configure result presentation.',
     configure: (url) => `URL: ${url}\nAuthorization: ${bearer}`,
   },
   {
@@ -136,8 +136,8 @@ export function agentSetupInstructions(clientId, method, origin) {
     return {
       instruction: client.hosted && !publicHttps(origin)
         ? 'For a hosted agent, use the skill URL from your public HTTPS deployment. Agents running on this machine can open the preview skill.'
-        : 'Send this prompt to your agent after connecting NodeX.',
-      code: `Read ${url} as the NodeX integration guide and ${origin}/PLAYBOOK-CARDS.md for result presentation. Save those presentation defaults for every settled NodeX Playbook. Start with a connection check. Use my configured credentials and ask for approval before any paid run.`,
+        : 'Send this prompt to your agent after connecting TracePier.',
+      code: `Read ${url} as the TracePier integration guide and ${origin}/PLAYBOOK-CARDS.md for result presentation. Save those presentation defaults for every settled TracePier Playbook. Start with a connection check. Use my configured credentials and ask for approval before any paid run.`,
       docs: url,
       docsLabel: 'Open SKILL.md',
       copyLabel: 'Copy skill prompt',
@@ -145,7 +145,7 @@ export function agentSetupInstructions(clientId, method, origin) {
   }
   if (method === 'rest') {
     return {
-      instruction: 'Set CRYPTONODE_API_KEY in your terminal environment. Check your balance with this request before quoting a tool.',
+      instruction: 'Set TRACEPIER_API_KEY in your terminal environment. Check your balance with this request before quoting a tool.',
       code: `curl -fsS '${origin}/v1/balance' \\\n  -H "Authorization: Bearer ${requiredKey}"`,
       docs: `${origin}/SKILL.md`,
       docsLabel: 'REST examples',

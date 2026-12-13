@@ -16,8 +16,8 @@ const iconPaths = {
   cryptonode: 'M7.5 12h4.5 M12 12l3.75-4.5 M12 12l3.75 4.5 M7.5 12a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0ZM21 6.5a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0ZM21 17.5a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z',
 };
 const svgNamespace = 'http://www.w3.org/2000/svg';
-export const providerLabels = { coingecko: 'CoinGecko', solana: 'Solana', jupiter: 'Jupiter', raydium: 'Raydium', cryptonode: 'NodeX' };
-const providerImages = { coingecko: 'coingecko.png', solana: 'solana.svg', jupiter: 'jupiter.svg', raydium: 'raydium.svg', cryptonode: 'nodex.svg' };
+export const providerLabels = { coingecko: 'CoinGecko', solana: 'Solana', jupiter: 'Jupiter', raydium: 'Raydium', tracepier: 'TracePier', cryptonode: 'TracePier' };
+const providerImages = { coingecko: 'coingecko.png', solana: 'solana.svg', jupiter: 'jupiter.svg', raydium: 'raydium.svg', tracepier: 'tracepier.svg', cryptonode: 'tracepier.svg' };
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 6 });
 const count = new Intl.NumberFormat('en-US');
 
@@ -68,7 +68,7 @@ export function toolNotes(tool, catalog = []) {
   const sources = (tool.sourceProviders ?? [tool.provider]).filter(Boolean).map((id) => providerLabels[id] ?? id);
   const notes = [];
   const kind = tool.class === 'playbook' ? `Playbook · cross-checks ${sources.join(' + ')}`
-    : tool.class === 'computed' ? `Skill · computed by NodeX from ${sources.join(' + ')}`
+    : tool.class === 'computed' ? `Skill · computed by TracePier from ${sources.join(' + ')}`
       : `Tool · one source: ${sources.join(' + ')}`;
   notes.push(element('p', 'catalog-note catalog-note-kind', kind));
   if (tool.requiresWorkspaceKey?.includes('coingecko')) {

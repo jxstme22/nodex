@@ -25,7 +25,7 @@ export function createNodexPlugin({ zod: z = defaultZod, client: fixedClient, ..
     {
       name: 'NODEX_GUARD',
       similes: ['check transaction before signing', 'is this transaction safe', 'preflight transfer', 'check this swap', 'should I sign this'],
-      description: 'Before signing a Solana transaction, sending SOL or a token, or placing a swap, ask NodeX Agent Guard. Returns verdict allow, review, or deny with reasons and a signed receipt. Do not proceed on review or deny without the user.',
+      description: 'Before signing a Solana transaction, sending SOL or a token, or placing a swap, ask TracePier Agent Guard. Returns verdict allow, review, or deny with reasons and a signed receipt. Do not proceed on review or deny without the user.',
       examples: [[{
         input: { action: 'transfer', recipient: 'CRnkKQTxctQ7LHVN3yssdgJyEksBJeBrDdwZAxBtsJoZ', tokenAddress: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', amount: 25 },
         output: { status: 'success', verdict: 'allow', reasons: ['No rule matched. Every signal is ok or informational.'] },

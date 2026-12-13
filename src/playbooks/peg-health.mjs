@@ -147,7 +147,7 @@ export const PEG_HEALTH = {
   name: 'Stablecoin Peg Health',
   description: 'Is a Solana stablecoin holding its 1 USD peg, and can you exit at size? Compares Jupiter’s and CoinGecko’s listed prices with live Jupiter exit quotes at up to three sizes, and reads the issuer’s on-chain controls.',
   tags: ['playbook', 'solana', 'stablecoin', 'peg', 'depeg', 'usdc', 'usdt', 'pyusd', 'usdg', 'exit', 'liquidity', 'is this stablecoin safe'],
-  provider: 'cryptonode',
+  provider: 'tracepier',
   sourceProviders: ['jupiter', 'coingecko', 'solana'],
   requiredSourceProviders: ['jupiter'],
   sourceSelection: true,

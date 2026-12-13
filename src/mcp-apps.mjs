@@ -9,19 +9,19 @@ import { meteoraStyles } from './widget-meteora.mjs';
 // https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx
 // A tool names a ui:// HTML resource in _meta.ui.resourceUri. Hosts that support the extension render that
 // resource in a sandboxed iframe and pass it the tool result; other hosts ignore _meta and show the same
-// content and structuredContent as before. NodeX links its run tools to one app resource, which
+// content and structuredContent as before. TracePier links its run tools to one app resource, which
 // uses the Playbook ID to choose a purpose-built view or renders a short receipt for other tools.
 
 export const MCP_APPS_EXTENSION = 'io.modelcontextprotocol/ui';
 export const MCP_APP_MIME_TYPE = 'text/html;profile=mcp-app';
 // Hosts may cache a template by URI. Change the version in the URI whenever the card changes.
-export const RUN_CARD_URI = 'ui://nodex/v1/run-card.html';
+export const RUN_CARD_URI = 'ui://tracepier/v1.1/run-card.html';
 const COMPATIBLE_CARD_URIS = Array.from({ length: 20 }, (_, index) => `ui://nodex/run-card-v${index + 1}.html`);
 
 // The current nested key, plus the flat key that the spec deprecates but older hosts still read. The
 // official ext-apps registerAppTool helper sets both the same way.
 export const RUN_CARD_TOOL_META = Object.freeze({ ui: Object.freeze({ resourceUri: RUN_CARD_URI }), 'ui/resourceUri': RUN_CARD_URI });
-export const PLAYBOOK_PRESENTATION = 'Present settled Playbook results as a card by default. Use the host’s built-in inline widget when it cannot mount MCP Apps. Market Outlook uses its returned candles for an interactive chart. In text-only chat, link to https://nodex.wrektz.fun/dashboard#usage/<run.id> using the settled run ID. Guide: https://nodex.wrektz.fun/PLAYBOOK-CARDS.md';
+export const PLAYBOOK_PRESENTATION = 'Present settled Playbook results as a card by default. Use the host’s built-in inline widget when it cannot mount MCP Apps. Market Outlook uses its returned candles for an interactive chart. In text-only chat, link to https://tracepier.fun/dashboard#usage/<run.id> using the settled run ID. Guide: https://tracepier.fun/PLAYBOOK-CARDS.md';
 // The card draws its own frame. No csp key: the card makes no network requests, so hosts apply their
 // most restrictive default policy (connect-src 'none', inline script and style only).
 const RESOURCE_META = Object.freeze({ ui: Object.freeze({ prefersBorder: false }) });
@@ -38,7 +38,8 @@ const chartPackage = createRequire(import.meta.url).resolve('lightweight-charts/
 const chartLicense = readFileSync(new URL('./LICENSE', pathToFileURL(chartPackage)), 'utf8');
 const canvasLicense = readFileSync(new URL('./licenses/fancy-canvas-MIT.txt', import.meta.url), 'utf8');
 
-const MARK = '<svg class="mark" viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><rect width="48" height="48" rx="10" fill="#111111"/><path d="M12 35V13h4l16 22h4V13" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 25l7-10m-24 20 7-10" fill="none" stroke="#92d6ad" stroke-width="3.5" stroke-linecap="round"/><circle cx="36" cy="13" r="2.5" fill="#92d6ad"/><circle cx="12" cy="35" r="2.5" fill="#92d6ad"/></svg>';
+const MARK = readFileSync(new URL('./web/brand/tracepier.svg', import.meta.url), 'utf8')
+  .replace('<svg ', '<svg class="mark" width="22" height="22" aria-hidden="true" ');
 
 // shadcn-style surfaces use neutral tokens. Semantic color is reserved for status and chart values.
 const STYLE = `
@@ -243,7 +244,7 @@ export const RUN_CARD_HTML = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NodeX run</title>
+<title>TracePier run</title>
 <!-- TradingView Lightweight Charts™
 Copyright (с) 2025 TradingView, Inc. https://www.tradingview.com/
 
@@ -257,7 +258,7 @@ ${canvasLicense}
 <body>
 <main id="card" class="tcard" aria-busy="true" aria-live="polite">
 <nav class="nx-trail" id="trail" aria-label="Playbook history" hidden></nav>
-<header class="tc-head">${MARK}<div class="tc-heading"><h1 id="title" tabindex="-1">NodeX check</h1><p id="caption" hidden></p></div><span id="grade" class="grade" hidden></span></header>
+<header class="tc-head">${MARK}<div class="tc-heading"><h1 id="title" tabindex="-1">TracePier check</h1><p id="caption" hidden></p></div><span id="grade" class="grade" hidden></span></header>
 <p id="headline" class="tc-headline" hidden></p>
 <p id="coverage" class="tc-coverage" hidden></p>
 <div id="dashboard"></div>
@@ -284,13 +285,15 @@ export const MCP_APPS_SERVER_CAPABILITIES = Object.freeze({ extensions: { [MCP_A
 
 export function registerRunCard(server) {
   const resources = [
-    ['nodex_run_card', RUN_CARD_URI],
+    ['tracepier_run_card', RUN_CARD_URI],
+    ['tracepier_run_card_v1', 'ui://tracepier/v1/run-card.html'],
+    ['nodex_run_card', 'ui://nodex/v1/run-card.html'],
     ...COMPATIBLE_CARD_URIS.map((uri, index) => [`nodex_run_card_v${index + 1}`, uri]),
   ];
   for (const [name, uri] of resources) {
     server.registerResource(name, uri, {
-      title: uri === RUN_CARD_URI ? 'NodeX V1 run card' : 'NodeX run card',
-      description: 'Interactive result for a NodeX Playbook or run receipt.',
+      title: uri === RUN_CARD_URI ? 'TracePier V1 run card' : 'TracePier run card',
+      description: 'Interactive result for a TracePier Playbook or run receipt.',
       mimeType: MCP_APP_MIME_TYPE,
       _meta: RESOURCE_META,
     }, () => ({

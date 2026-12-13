@@ -307,7 +307,7 @@
       }
     },
     "meta": {
-      "provider": "cryptonode",
+      "provider": "tracepier",
       "fetchedAt": "2026-12-11T16:26:27.357Z",
       "playbook": true
     },

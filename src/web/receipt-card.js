@@ -35,7 +35,7 @@ function validCall(params) {
 // Use the same card that an MCP Apps host receives, inside the dashboard or on the landing page.
 // onReady runs once the card has drawn the result and reported its height.
 export function mountReceiptCard(parent, run, {
-  className = 'dash-receipt-card', hostName = 'NodeX dashboard', title = 'Playbook result', onReady, runPlaybook, onReceipt,
+  className = 'dash-receipt-card', hostName = 'TracePier dashboard', title = 'Playbook result', onReady, runPlaybook, onReceipt,
 } = {}) {
   const frame = document.createElement('iframe');
   frame.title = title;
@@ -98,7 +98,7 @@ export function mountReceiptCard(parent, run, {
           protocolVersion: data.params?.protocolVersion,
           hostInfo: { name: hostName, version: '1' },
           hostCapabilities: interactive ? { serverTools: {} } : {},
-          hostContext: interactive ? {} : { nodexReadOnly: true },
+          hostContext: interactive ? {} : { tracepierReadOnly: true, nodexReadOnly: true },
         } });
         break;
       case 'ui/notifications/initialized':
@@ -110,6 +110,7 @@ export function mountReceiptCard(parent, run, {
       case 'tools/call':
         void execute(data);
         break;
+      case 'ui/notifications/tracepier-receipt':
       case 'ui/notifications/nodex-receipt': {
         // Back navigation can select only receipts previously delivered to this iframe.
         const selected = receipts.get(data.params?.runId);

@@ -90,7 +90,7 @@ details[open] > summary::before { background: linear-gradient(currentColor, curr
 html:has(.site-head) { scroll-padding-top: var(--public-nav-clearance); }
 .site-head-inner { display: flex; padding-inline: 16px 8px; min-height: 52px; align-items: center; gap: 24px; }
 .site-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 20px; font-weight: 650; letter-spacing: -.05em; text-decoration: none; white-space: nowrap; }
-.nodex-mark { display: block; flex: none; object-fit: contain; }
+.tracepier-mark { display: block; flex: none; object-fit: contain; }
 .site-nav { display: flex; align-items: center; gap: 20px; }
 .site-nav :is(a, .site-nav-pending) { display: inline-grid; place-items: center; min-height: 40px; font-size: 14px; font-weight: 500; color: var(--soft); text-decoration: none; }
 .site-nav-pending { opacity: .7; }

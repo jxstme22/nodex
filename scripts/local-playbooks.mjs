@@ -21,7 +21,7 @@ async function checkExtensions(origin, token) {
   const options = { redirect:'error', signal };
   const meta = {
     'io.modelcontextprotocol/protocolVersion': version,
-    'io.modelcontextprotocol/clientInfo': { name:'nodex-local-check', version:'1' },
+    'io.modelcontextprotocol/clientInfo': { name:'tracepier-local-check', version:'1' },
     'io.modelcontextprotocol/clientCapabilities': { extensions },
   };
   async function rpc(method, params = {}, authenticated = false) {
@@ -57,7 +57,7 @@ async function checkExtensions(origin, token) {
   }
   const { tools } = await rpc('tools/list', {}, true);
   assert.ok(tools.some(t => t.name === 'investigate_wallets'));
-  const { keys } = await (await fetch(origin + '/.well-known/nodex-attestation.json', options)).json();
+  const { keys } = await (await fetch(origin + '/.well-known/tracepier-attestation.json', options)).json();
   const { playbookExamples } = await (await fetch(origin + '/v1/sandbox', options)).json();
   const example = id => playbookExamples.find(p => p.toolId === 'pb.solana.' + id).arguments;
   const { wallet } = example('lp_session');
@@ -123,7 +123,7 @@ async function checkExtensions(origin, token) {
 }
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const work = mkdtempSync(join(tmpdir(), 'nodex-local-'));
+const work = mkdtempSync(join(tmpdir(), 'tracepier-local-'));
 const path = join(work, 'local.sqlite');
 let server, exited;
 try {
@@ -142,9 +142,9 @@ try {
   server = spawn(process.execPath, ['src/server.mjs', '--local-test-fixtures'], {
     cwd:work, stdio:['ignore','pipe','inherit'],
     env:{
-      HOST:'127.0.0.1', PORT:'0', CRYPTONODE_GATEWAY_DB:path, CRYPTONODE_CATALOG:'playbooks',
-      CRYPTONODE_ACCOUNTS:'false', CRYPTONODE_WATCHES:'false',
-      CRYPTONODE_RATE_CARD:readFileSync(join(work,'config/rate-card-v1.json'),'utf8'),
+      HOST:'127.0.0.1', PORT:'0', TRACEPIER_GATEWAY_DB:path, TRACEPIER_CATALOG:'playbooks',
+      TRACEPIER_ACCOUNTS:'false', TRACEPIER_WATCHES:'false',
+      TRACEPIER_RATE_CARD:readFileSync(join(work,'config/rate-card-v1.json'),'utf8'),
     },
   });
   exited = once(server, 'exit');
@@ -156,7 +156,7 @@ try {
   const origin = ready.match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];
   if (!origin) throw new Error('Expected a loopback gateway.');
   const check = spawn(process.execPath, ['scripts/staging-check.mjs',origin], {
-    cwd:root, env:{NODEX_STAGING_TEST_KEY:key.token}, stdio:'inherit', timeout:90000,
+    cwd:root, env:{TRACEPIER_STAGING_TEST_KEY:key.token}, stdio:'inherit', timeout:90000,
   });
   const [code] = await once(check,'exit');
   process.exitCode = code ?? 1;

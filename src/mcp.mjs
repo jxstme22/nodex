@@ -51,7 +51,7 @@ async function callTool(call, failed = (value) => value.status === 'failed') {
 }
 
 serveStdio(() => {
-  const server = new McpServer({ name: 'cryptonode', version: packageInfo.version }, { capabilities: MCP_APPS_SERVER_CAPABILITIES });
+  const server = new McpServer({ name: 'tracepier', title: 'TracePier', version: packageInfo.version }, { capabilities: MCP_APPS_SERVER_CAPABILITIES });
   registerRunCard(server);
 
   server.registerTool('list_data_tools', {
@@ -115,25 +115,25 @@ serveStdio(() => {
 
   server.registerTool('list_workflows', {
     title: 'List available workflows',
-    description: 'List bundled crypto research workflows available through CRYPTONODE.',
+    description: 'List bundled crypto research workflows available through TracePier.',
     inputSchema: z.object({}),
   }, () => callTool(() => platform ? platform.listWorkflows() : { workflows: WORKFLOW_DEFINITIONS }));
 
   if (platform) {
     server.registerTool('gateway_usage', {
       title: 'Show managed gateway usage',
-      description: 'Get current usage and quota for the configured NodeX key.',
+      description: 'Get current usage and quota for the configured TracePier key.',
       inputSchema: z.object({}),
     }, () => callTool(() => platform.usage()));
 
     server.registerTool('gateway_balance', {
-      title: 'Show prepaid NodeX balance',
-      description: 'Get available and reserved prepaid funds for the configured NodeX key.',
+      title: 'Show prepaid TracePier balance',
+      description: 'Get available and reserved prepaid funds for the configured TracePier key.',
       inputSchema: z.object({}),
     }, () => callTool(() => platform.balance()));
 
     server.registerTool('quote_tool', {
-      title: 'Quote a NodeX tool run',
+      title: 'Quote a TracePier tool run',
       description: 'Check the maximum USD cost and provider-call count for specific tool inputs on a prepaid gateway. Creating a quote does not charge the balance.',
       inputSchema: z.object({
         toolId: z.string().min(1),
@@ -143,7 +143,7 @@ serveStdio(() => {
     }, ({ toolId, arguments: args, maxCostMicros }) => callTool(() => platform.quote(toolId, args, maxCostMicros)));
 
     server.registerTool('run_quoted_tool', {
-      title: 'Execute a prepaid NodeX run',
+      title: 'Execute a prepaid TracePier run',
       description: 'Execute an accepted quote using exactly the quoted inputs. This may debit the prepaid balance. Reuse the same idempotency key with identical inputs when retrying. ' + PLAYBOOK_PRESENTATION,
       inputSchema: z.object({
         quoteId: z.string().min(1),
@@ -157,14 +157,14 @@ serveStdio(() => {
     ));
 
     server.registerTool('get_run_receipt', {
-      title: 'Get a NodeX run receipt',
+      title: 'Get a TracePier run receipt',
       description: 'Retrieve a prepaid run, its status, recorded result, source attempts, and actual charge. ' + PLAYBOOK_PRESENTATION,
       inputSchema: z.object({ runId: z.string().min(1) }),
       _meta: RUN_CARD_TOOL_META,
     }, ({ runId }) => callTool(() => platform.receipt(runId)));
 
     server.registerTool('list_run_receipts', {
-      title: 'List NodeX run receipts',
+      title: 'List TracePier run receipts',
       description: 'List recent prepaid runs with their statuses, provider call counts, and charges.',
       inputSchema: z.object({ limit: z.number().int().min(1).max(50).optional() }),
     }, ({ limit }) => callTool(() => platform.runs(limit)));

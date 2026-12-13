@@ -118,7 +118,7 @@ test('managed gateway leaves CoinGecko disabled by default and still returns a S
   const caller = store.createKey({ name: 'customer', monthlyLimit: 2 });
   const catalog = await call('/v1/tools');
   assert.equal(catalog.status, 200);
-  // NodeX does not list or run raw source tools through a hosted gateway.
+  // TracePier does not list or run raw source tools through a hosted gateway.
   assert.ok(catalog.data.tools.every((tool) => tool.class !== 'source'));
   assert.equal(catalog.data.tools.find(({ id }) => id === 'cn.solana.daily_market_recap'), undefined);
   assert.equal(catalog.data.tools.find(({ id }) => id === 'cn.crypto.daily_market_recap').access, 'unavailable');

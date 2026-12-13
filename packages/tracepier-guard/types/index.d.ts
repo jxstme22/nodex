@@ -54,7 +54,7 @@ export interface CallOptions {
   maxCostMicros?: number;
 }
 
-export interface NodexClientOptions {
+export interface TracePierClientOptions {
   apiKey: string;
   baseUrl?: string;
   /** Opt in to HTTP on localhost, 127.0.0.1, or ::1 for local development. Default false. */
@@ -66,13 +66,13 @@ export interface NodexClientOptions {
   pollIntervalMs?: number;
 }
 
-export declare class NodexError extends Error {
+export declare class TracePierError extends Error {
   status?: number;
   code?: string;
   details?: unknown;
 }
 
-export declare class NodexGuardError extends Error {
+export declare class TracePierGuardError extends Error {
   verdict: Verdict;
   decision: GuardDecision;
   run: Run;
@@ -81,8 +81,8 @@ export declare class NodexGuardError extends Error {
 export declare function serializeTransaction(transaction: TransactionLike): string;
 export declare function normalizeGuardInput(input: GuardInput): Record<string, unknown>;
 
-export declare class NodexClient {
-  constructor(options: NodexClientOptions);
+export declare class TracePierClient {
+  constructor(options: TracePierClientOptions);
   readonly baseUrl: string;
   request<T = any>(path: string, options?: { method?: string; body?: unknown; idempotencyKey?: string }): Promise<T>;
   guard(input: GuardInput, options?: CallOptions): Promise<GuardResponse>;
@@ -96,7 +96,7 @@ export declare class NodexClient {
 }
 
 export interface GuardWalletOptions {
-  client: NodexClient;
+  client: TracePierClient;
   /** What to do on review. Default 'block'. A function may ask a human and resolve true to proceed. */
   onReview?: 'block' | 'allow' | ((decision: GuardDecision, run: Run) => boolean | Promise<boolean>);
   onDecision?: (decision: GuardDecision, run: Run) => void | Promise<void>;

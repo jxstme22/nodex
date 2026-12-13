@@ -16,5 +16,6 @@ test('the registry loads the catalog from .env before building tool definitions'
   `;
   const load = (env) => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', query], { cwd: root, env, encoding: 'utf8' }));
   assert.deepEqual(load({}), { mode: 'skills', tools: 37 });
+  assert.deepEqual(load({ TRACEPIER_CATALOG: 'compatibility' }), { mode: 'compatibility', tools: 53 });
   assert.deepEqual(load({ CRYPTONODE_CATALOG: 'compatibility' }), { mode: 'compatibility', tools: 53 });
 });

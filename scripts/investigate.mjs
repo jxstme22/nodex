@@ -7,9 +7,9 @@ async function main() {
     throw Error('Usage: node scripts/investigate.mjs [--replay | --live] [1000] [--compare]');
   }
   const live = mode === '--live';
-  const key = process.env.NODEX_API_KEY;
-  if (live && !key) throw Error('Set NODEX_API_KEY to your live workspace key. Omit --live for the recorded case.');
-  const run = live ? liveRunner(client('https://nodex.wrektz.fun', {Authorization:'Bearer '+key},AbortSignal.timeout(60000))) : recorded(sample);
+  const key = process.env.TRACEPIER_API_KEY ?? process.env.NODEX_API_KEY ?? process.env.CRYPTONODE_API_KEY;
+  if (live && !key) throw Error('Set TRACEPIER_API_KEY to your live workspace key. Omit --live for the recorded case.');
+  const run = live ? liveRunner(client('https://tracepier.fun', {Authorization:'Bearer '+key},AbortSignal.timeout(60000))) : recorded(sample);
   console.log(live ? 'Live · signed receipts required · zero fee cap' : 'Recorded · 12 December 2026 · no network calls');
   const report = await investigate({sizeUsd:Number(size)},run,console.log);
   console.log(report.discovery.summary.scannedPoolCount,'pools screened ·', report.investigated,'investigated ·',report.qualified,'passed',report.incomplete?'· incomplete evidence':'');
@@ -18,7 +18,7 @@ async function main() {
     gapBps:r.exit?.summary.exit.costBps, reason:r.reason, quotedAt:r.exit?.generatedAt,
   })));
   if (report.discovery.runId) for (const r of [report.discovery,...report.rows.flatMap(x=>[x.exit,x.safety,x.activity])]) {
-    if (r) console.log(r.playbook.id,'https://nodex.wrektz.fun/dashboard#usage/'+r.runId);
+    if (r) console.log(r.playbook.id,'https://tracepier.fun/dashboard#usage/'+r.runId);
   }
   const first = report.rows.find(r=>r.exit?.summary.position.tokens);
   if (comparison && first) {

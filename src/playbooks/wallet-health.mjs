@@ -135,7 +135,7 @@ export const WALLET_HEALTH = {
   name: 'Wallet Health',
   description: 'A health check for a Solana wallet: open token approvals that let someone else move your tokens, frozen accounts, accounts another address can close, SOL left for fees, rent you can reclaim from empty accounts, unpriced spam tokens, and a priced balance from Jupiter.',
   tags: ['playbook', 'solana', 'wallet', 'approvals', 'delegate', 'revoke', 'allowance', 'security', 'rent', 'reclaim', 'spam', 'portfolio', 'is my wallet safe'],
-  provider: 'cryptonode',
+  provider: 'tracepier',
   sourceProviders: ['solana', 'jupiter'],
   requiredSourceProviders: ['solana'],
   sourceSelection: true,

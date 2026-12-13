@@ -34,25 +34,25 @@ function buildServer({ authorization, catalog = 'skills', billing, listTools, in
   // V1 (catalog "playbooks") keeps the tools a person or agent needs to get an answer: find a Playbook, run it,
   // ask Agent Guard, and read receipts and approvals. Data-tool listings and bookkeeping tools are left out.
   const full = catalog !== 'playbooks';
-  const server = new McpServer({ name: 'cryptonode', version: packageInfo.version }, { capabilities: MCP_APPS_SERVER_CAPABILITIES });
+  const server = new McpServer({ name: 'tracepier', title: 'TracePier', version: packageInfo.version }, { capabilities: MCP_APPS_SERVER_CAPABILITIES });
   registerRunCard(server);
 
   if (full) {
     server.registerTool('list_data_tools', {
-      title: 'List NodeX skills',
-      description: 'List the catalog with price and source availability. Each entry has a class: source (one provider, its data), computed (NodeX math, no verdict), or playbook (cross-checked answer). Pass kind to list only tools or only playbooks.',
+      title: 'List TracePier skills',
+      description: 'List the catalog with price and source availability. Each entry has a class: source (one provider, its data), computed (TracePier math, no verdict), or playbook (cross-checked answer). Pass kind to list only tools or only playbooks.',
       inputSchema: z.object({ kind: z.enum(['tool', 'playbook']).optional() }), annotations: READ_ONLY,
     }, ({ kind } = {}) => callTool(async () => ({ tools: (await listTools()).filter((tool) => !kind || tool.kind === kind) })));
   }
 
   server.registerTool('list_playbooks', {
-    title: 'List NodeX Playbooks',
+    title: 'List TracePier Playbooks',
     description: 'List Playbooks: server-run checks over two or more independent sources that return graded signals, cross-source checks, and a risk level instead of raw provider data. Each entry has its input schema and price. Run one with run_playbook.',
     inputSchema: z.object({}), annotations: READ_ONLY,
   }, () => callTool(async () => ({ playbooks: (await listTools()).filter((tool) => tool.kind === 'playbook') })));
 
   server.registerTool('discover_tools', {
-    title: full ? 'Find NodeX skills' : 'Find a NodeX Playbook',
+    title: full ? 'Find TracePier skills' : 'Find a TracePier Playbook',
     description: full
       ? 'Search the catalog by task. Returns ranked tools in results and matching Playbooks in a separate playbooks list.'
       : 'Search the Playbooks by task, such as "is this token safe" or "can I sell this". Returns the best matches in playbooks.',
@@ -61,7 +61,7 @@ function buildServer({ authorization, catalog = 'skills', billing, listTools, in
 
   if (full) {
     server.registerTool('inspect_tool', {
-      title: 'Inspect a NodeX data tool',
+      title: 'Inspect a TracePier data tool',
       description: 'Read the input schema, provider, availability, and pricing for a tool.',
       inputSchema: z.object({ toolId: TOOL_ID }), annotations: READ_ONLY,
     }, ({ toolId }) => callTool(async () => {
@@ -72,8 +72,8 @@ function buildServer({ authorization, catalog = 'skills', billing, listTools, in
   }
 
   server.registerTool('run_playbook', {
-    title: 'Run a NodeX Playbook',
-    description: 'Get one cross-checked answer in one call: NodeX quotes the Playbook, runs it at the quoted price, and returns its summary, graded signals, cross-source checks, risk level, and a signed receipt. Pick the Playbook with list_playbooks or discover_tools. maxCostMicros caps the price; omit it to accept the listed price. Supply an idempotencyKey and reuse it when retrying the same run. Calls without a key start a new run. For an action your agent is about to take, use guard_action instead. ' + PLAYBOOK_PRESENTATION,
+    title: 'Run a TracePier Playbook',
+    description: 'Get one cross-checked answer in one call: TracePier quotes the Playbook, runs it at the quoted price, and returns its summary, graded signals, cross-source checks, risk level, and a signed receipt. Pick the Playbook with list_playbooks or discover_tools. maxCostMicros caps the price; omit it to accept the listed price. Supply an idempotencyKey and reuse it when retrying the same run. Calls without a key start a new run. For an action your agent is about to take, use guard_action instead. ' + PLAYBOOK_PRESENTATION,
     inputSchema: z.object({
       playbookId: TOOL_ID, arguments: TOOL_ARGUMENTS,
       maxCostMicros: z.number().int().nonnegative().optional(),
@@ -88,14 +88,14 @@ function buildServer({ authorization, catalog = 'skills', billing, listTools, in
   }, ({ run }) => run.status === 'failed' || run.status === 'abandoned'));
 
   server.registerTool('quote_tool', {
-    title: 'Quote a NodeX run',
+    title: 'Quote a TracePier run',
     description: 'Create a quote for a Playbook with specific inputs. Returns the maximum cost in USD micros, the provider-call cap, and an expiry. run_playbook does this and the run in one call.',
     inputSchema: z.object({ toolId: TOOL_ID, arguments: TOOL_ARGUMENTS, maxCostMicros: z.number().int().nonnegative().optional() }),
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   }, (input) => callTool(async () => ({ quote: await billing.quote(authorization, input) })));
 
   server.registerTool('run_quoted_tool', {
-    title: 'Execute a prepaid NodeX run',
+    title: 'Execute a prepaid TracePier run',
     description: 'Execute an accepted quote using exactly the quoted inputs. This may debit the prepaid balance. Supply a unique idempotency key for the run and reuse it with identical inputs when retrying. ' + PLAYBOOK_PRESENTATION,
     inputSchema: z.object({ quoteId: z.string().uuid(), arguments: TOOL_ARGUMENTS, idempotencyKey: z.string().regex(IDEMPOTENCY_KEY_PATTERN) }),
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
@@ -108,8 +108,8 @@ function buildServer({ authorization, catalog = 'skills', billing, listTools, in
   server.registerTool('guard_action', {
     title: 'Check an action before your agent takes it',
     description: (!full
-      ? 'Agent Guard in one call: before signing a Solana transaction, sending SOL or a token, or placing a swap, NodeX runs the matching preflight and returns verdict allow, review, or deny with reasons, the evidence, and a signed receipt. NodeX only checks: it never signs or sends anything. On review, show the user the reasons and ask before acting. Never act on deny.'
-      : 'Agent Guard in one call: before signing a Solana transaction, sending SOL or a token, or placing a swap, NodeX runs the matching preflight and returns verdict allow, review, or deny with reasons, the evidence, and a signed receipt. With an agent key, the action is also valued in USD and checked against the key\'s daily limit and approval threshold. On review NodeX opens an approval request for a person: tell the user, then check it with get_approval (or call guard_action again with the same idempotency key) and act only once it is approved. Never act on deny. This debits the prepaid balance (price shown by inspect_tool for pb.solana.guard).') + ' ' + PLAYBOOK_PRESENTATION,
+      ? 'Agent Guard in one call: before signing a Solana transaction, sending SOL or a token, or placing a swap, TracePier runs the matching preflight and returns verdict allow, review, or deny with reasons, the evidence, and a signed receipt. TracePier only checks: it never signs or sends anything. On review, show the user the reasons and ask before acting. Never act on deny.'
+      : 'Agent Guard in one call: before signing a Solana transaction, sending SOL or a token, or placing a swap, TracePier runs the matching preflight and returns verdict allow, review, or deny with reasons, the evidence, and a signed receipt. With an agent key, the action is also valued in USD and checked against the key\'s daily limit and approval threshold. On review TracePier opens an approval request for a person: tell the user, then check it with get_approval (or call guard_action again with the same idempotency key) and act only once it is approved. Never act on deny. This debits the prepaid balance (price shown by inspect_tool for pb.solana.guard).') + ' ' + PLAYBOOK_PRESENTATION,
     inputSchema: z.object({
       action: z.enum(['sign', 'transfer', 'swap']),
       transaction: z.string().max(1700).optional(),
@@ -148,7 +148,7 @@ function buildServer({ authorization, catalog = 'skills', billing, listTools, in
   }
 
   server.registerTool('get_run_receipt', {
-    title: 'Get a NodeX run receipt',
+    title: 'Get a TracePier run receipt',
     description: 'Read a prepaid run result, its source attempts, the actual charge, and its signed attestation. ' + PLAYBOOK_PRESENTATION,
     inputSchema: z.object({ runId: z.string().uuid() }), annotations: READ_ONLY, _meta: RUN_CARD_TOOL_META,
   }, ({ runId }) => callTool(async () => ({ run: await billing.getRun(authorization, runId) })));
@@ -163,14 +163,14 @@ function buildServer({ authorization, catalog = 'skills', billing, listTools, in
 
   if (full) {
     server.registerTool('list_run_receipts', {
-      title: 'List NodeX run receipts',
+      title: 'List TracePier run receipts',
       description: 'Read recent prepaid run statuses, provider-call counts, and charges.',
       inputSchema: z.object({ limit: z.number().int().min(1).max(50).optional() }), annotations: READ_ONLY,
     }, ({ limit }) => callTool(async () => ({ runs: await billing.listRuns(authorization, limit) })));
 
     server.registerTool('gateway_balance', {
       title: 'Get the prepaid balance',
-      description: 'Read available and reserved funds for the current NodeX key.',
+      description: 'Read available and reserved funds for the current TracePier key.',
       inputSchema: z.object({}), annotations: READ_ONLY,
     }, () => callTool(() => billing.balance(authorization)));
   }

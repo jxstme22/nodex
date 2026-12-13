@@ -9,14 +9,14 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import fixtures from './fixtures/onchain-accounts.json' with { type: 'json' };
 import { GatewayStore } from '../src/gateway-store.mjs';
-import { NodexClient, NodexError, NodexGuardError, guardWallet } from '../packages/nodex-guard/src/index.mjs';
+import { TracePierClient, TracePierError, TracePierGuardError, guardWallet } from '../packages/tracepier-guard/src/index.mjs';
 
 const cwd = fileURLToPath(new URL('../', import.meta.url));
 const WALLET = 'CRnkKQTxctQ7LHVN3yssdgJyEksBJeBrDdwZAxBtsJoZ';
 
-// The nodex-guard package against a real server. The RPC is unreachable, so every check fails, returns review,
+// The tracepier-guard package against a real server. The RPC is unreachable, so every check fails, returns review,
 // and is not charged: this pins the wire contract (paths, headers, idempotency, receipts), not the verdict logic.
-test('nodex-guard speaks the live /v1/guard contract', { timeout: 15_000 }, async (t) => {
+test('tracepier-guard speaks the live /v1/guard contract', { timeout: 15_000 }, async (t) => {
   const directory = await mkdtemp(join(tmpdir(), 'cryptonode-sdk-'));
   const path = join(directory, 'gateway.sqlite');
   const store = new GatewayStore(path);
@@ -42,7 +42,7 @@ test('nodex-guard speaks the live /v1/guard contract', { timeout: 15_000 }, asyn
   });
   const [ready] = await once(lines, 'line');
   const baseUrl = ready.match(/http:\/\/127\.0\.0\.1:\d+/)[0];
-  const client = new NodexClient({ apiKey: key.token, baseUrl, allowInsecureLoopback: true });
+  const client = new TracePierClient({ apiKey: key.token, baseUrl, allowInsecureLoopback: true });
 
   const first = await client.guardTransfer({ recipient: WALLET, amount: '1.5' });
   assert.equal(first.decision.verdict, 'review');
@@ -62,12 +62,12 @@ test('nodex-guard speaks the live /v1/guard contract', { timeout: 15_000 }, asyn
   assert.equal(again.run.id, sign.run.id);
   assert.equal((await client.getRun(sign.run.id)).id, sign.run.id);
 
-  await assert.rejects(client.guardTransfer({ recipient: WALLET }, { maxCostMicros: 1 }), (error) => error instanceof NodexError && error.code === 'PRICE_LIMIT_EXCEEDED' && error.status === 409);
+  await assert.rejects(client.guardTransfer({ recipient: WALLET }, { maxCostMicros: 1 }), (error) => error instanceof TracePierError && error.code === 'PRICE_LIMIT_EXCEEDED' && error.status === 409);
   await assert.rejects(client.guard({ action: 'transfer', recipient: WALLET }, { idempotencyKey: `guard-sign-${'0'.repeat(48)}` }).then(() => client.guard({ action: 'transfer', recipient: 'So11111111111111111111111111111111111111112' }, { idempotencyKey: `guard-sign-${'0'.repeat(48)}` })), (error) => error.code === 'IDEMPOTENCY_CONFLICT');
-  await assert.rejects(new NodexClient({ apiKey: 'cnk_wrong', baseUrl, allowInsecureLoopback: true }).guardTransfer({ recipient: WALLET }), (error) => error.status === 401);
+  await assert.rejects(new TracePierClient({ apiKey: 'cnk_wrong', baseUrl, allowInsecureLoopback: true }).guardTransfer({ recipient: WALLET }), (error) => error.status === 401);
 
   const signed = [];
   const wallet = guardWallet({ async signTransaction(tx) { signed.push(tx); return tx; } }, { client });
-  await assert.rejects(wallet.signTransaction(Buffer.from(transaction, 'base64')), (error) => error instanceof NodexGuardError && error.verdict === 'review' && error.run.id !== sign.run.id);
+  await assert.rejects(wallet.signTransaction(Buffer.from(transaction, 'base64')), (error) => error instanceof TracePierGuardError && error.verdict === 'review' && error.run.id !== sign.run.id);
   assert.equal(signed.length, 0, 'a failed check never reaches the signer');
 });

@@ -5,7 +5,7 @@ import { createAttestor, persistRunAttestation } from './attestations.mjs';
 import { loadEnv } from './config.mjs';
 import { AppError } from './errors.mjs';
 
-const HELP = `NodeX gateway administration
+const HELP = `TracePier gateway administration
 
 Usage:
   npm run gateway -- issue <name> --monthly-limit <calls>
@@ -15,7 +15,7 @@ Usage:
   npm run gateway -- credit <key-id> <amount-micros> <reference>
   npm run gateway -- recover <key-id> <run-id>
 
-Set CRYPTONODE_GATEWAY_DB to the same persistent database used by the gateway.
+Set TRACEPIER_GATEWAY_DB to the same persistent database used by the gateway.
 Successful commands return JSON on stdout. The issue command shows the bearer key once.
 Credit applies verified external funding once per reference. One US dollar is 1000000 micros.
 `;
@@ -72,9 +72,9 @@ async function main() {
   }
 
   loadEnv();
-  const path = process.env.CRYPTONODE_GATEWAY_DB;
+  const path = process.env.TRACEPIER_GATEWAY_DB;
   if (!path || path === ':memory:') {
-    throw new AppError('Set CRYPTONODE_GATEWAY_DB to a persistent database path.', { code: 'GATEWAY_DB_REQUIRED' });
+    throw new AppError('Set TRACEPIER_GATEWAY_DB to a persistent database path.', { code: 'GATEWAY_DB_REQUIRED' });
   }
 
   const { GatewayStore } = await import('./gateway-store.mjs');
@@ -86,10 +86,10 @@ async function main() {
     else if (command === 'balance') result = { id: input.id, ...store.getBalance(input.id) };
     else if (command === 'credit') result = store.creditBalance(input.id, input);
     else if (command === 'recover') {
-      const configuredKey = process.env.CRYPTONODE_ATTESTATION_KEY_FILE?.trim();
+      const configuredKey = process.env.TRACEPIER_ATTESTATION_KEY_FILE?.trim();
       const keyPath = configuredKey || join(dirname(path), 'attestation-ed25519.pem');
       const attestor = existsSync(keyPath) ? createAttestor({ keyPath }) : null;
-      if (!attestor && (configuredKey || process.env.CRYPTONODE_RATE_CARD)) {
+      if (!attestor && (configuredKey || process.env.TRACEPIER_RATE_CARD)) {
         throw new AppError('Recovery requires the gateway’s existing attestation key.', { code: 'ATTESTATION_KEY_REQUIRED' });
       }
       const persistReceipt = attestor ? (settled) => persistRunAttestation(store, attestor, input.id, settled, store.getQuote(input.id, settled.quoteId)) : undefined;

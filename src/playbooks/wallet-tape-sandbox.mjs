@@ -1,4 +1,4 @@
-// Fictional SOLANA transaction history for the NodeX test world only.
+// Fictional SOLANA transaction history for the TracePier test world only.
 // Keep examples out of the live readers, including partial provider paths.
 import { createHash } from 'node:crypto';
 import { encodeBase58 } from '../solana-client.mjs';

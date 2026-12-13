@@ -9,7 +9,7 @@ import {
 
 const revision = '2026-07-28';
 const names = ['trencher', 'lp-researcher', 'wallet-detective', 'market-analyst', 'risk-analyst', 'portfolio-researcher'];
-const published = names.map(name => 'skill://nodex-' + name + '/SKILL.md');
+const published = names.map(name => 'skill://tracepier-' + name + '/SKILL.md');
 
 function cacheable(result) {
   assert.equal(result.resultType, 'complete');
@@ -18,6 +18,11 @@ function cacheable(result) {
 }
 
 test('six skill entries match their YAML, exact UTF-8 bytes and published file digests', () => {
+  for (const name of names) {
+    const uri = 'skill://nodex-' + name + '/SKILL.md';
+    assert.equal(getSkill({ uri }).skill.uri, uri);
+    assert.equal(readSkill({ uri }).contents[0].uri, uri);
+  }
   const page = listSkills();
   cacheable(page);
   assert.deepEqual(page.skills.map(s => s.uri), published);
@@ -82,7 +87,7 @@ test('untrusted URIs and invalid cursors fail closed without changing cached gui
   copy.resources.length = 0;
   assert.notDeepEqual(getSkill({uri: copy.uri}).skill, copy);
   for (const params of [undefined, null, {}, {uri:1}, {uri:[]}, {uri:'file:///private.env'},
-    {uri:published[0] + '?extra'}, {uri:'skill://nodex-trencher/../SKILL.md'}, {uri:'skill://nodex-trencher/notes.md'}]) {
+    {uri:published[0] + '?extra'}, {uri:'skill://tracepier-trencher/../SKILL.md'}, {uri:'skill://tracepier-trencher/notes.md'}]) {
     assert.throws(() => getSkill(params), {code:-32602});
     assert.throws(() => readSkill(params), {code:-32602});
   }
@@ -139,7 +144,7 @@ test('SDK negotiates the Skills extension and reads all six through the modern M
     assert.deepEqual(file.contents, readSkill({uri}).contents);
   }
   assert.equal((await call('skills/list', {cursor:'invalid'})).error.code, -32602);
-  for (const uri of ['skill://nodex-trencher/unknown.md', published[0] + '?suffix', 'skill://unlisted/SKILL.md']) {
+  for (const uri of ['skill://tracepier-trencher/unknown.md', published[0] + '?suffix', 'skill://unlisted/SKILL.md']) {
     for (const method of ['skills/get', 'resources/read']) assert.equal((await call(method, { uri })).error.code, -32602);
   }
 });

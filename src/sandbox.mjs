@@ -14,7 +14,7 @@ import { encodeBase58, SolanaClient } from './solana-client.mjs';
 import { associatedTokenAddress, KNOWN_KAMINO_RESERVES, KNOWN_STAKE_POOLS, PROGRAMS, pubkeyBytes } from './solana-programs.mjs';
 import { CBBTC_MINT } from './playbooks/market-outlook-coin.mjs';
 
-// The NodeX sandbox. Test keys run every tool and Playbook through the real provider clients, but their
+// The TracePier sandbox. Test keys run every tool and Playbook through the real provider clients, but their
 // HTTP and RPC requests are answered here from a small recorded world instead of the network. Runs are
 // free and deterministic, so an agent can be wired up (and a demo rehearsed) without spending credit.
 // Prices and token records follow mainnet captures from December 7, 2026.
@@ -217,7 +217,7 @@ function coingecko(url) {
   if (chart && (chart[3] !== 'hour' || aggregate === 4 || (pinnedMint && pinnedMint !== 'base') || chart[1] === 'tokens')) {
     const mint = chart[1] === 'tokens' ? chart[2] : Object.keys(TOKENS).find((address) => poolAddress(address) === chart[2]);
     const token = TOKENS[mint];
-    if (!token) return sandboxError('Token not in the NodeX sandbox.');
+    if (!token) return sandboxError('Token not in the TracePier sandbox.');
     // Synthetic history relative to the recorded price and the current UTC candle boundary.
     const seconds = { day: 86_400, hour: 3_600, minute: 60 }[chart[3]] * aggregate;
     const cutoff = Number(url.searchParams.get('before_timestamp'));
@@ -244,7 +244,7 @@ function coingecko(url) {
   const pool = path.match(/^\/onchain\/networks\/solana\/pools\/([^/]+)(?:\/(ohlcv\/hour|trades\/range|liquidity_events))?$/);
   if (pool) {
     const mint = Object.keys(TOKENS).find((tokenMint) => poolAddress(tokenMint) === pool[1]);
-    if (!mint) return sandboxError('Pool not in the NodeX sandbox.');
+    if (!mint) return sandboxError('Pool not in the TracePier sandbox.');
     const token = TOKENS[mint];
     const quote = sandboxQuote(mint);
     if (pool[2] === 'ohlcv/hour') {
@@ -295,7 +295,7 @@ function coingecko(url) {
   if (info) {
     const mint = decodeURIComponent(info[1]);
     const token = TOKENS[mint];
-    if (!token) return sandboxError('Token not in the NodeX sandbox.');
+    if (!token) return sandboxError('Token not in the TracePier sandbox.');
     return Response.json({ data: { id: `solana_${mint}`, type: 'token', attributes: {
       address: mint, name: token.name, symbol: token.symbol, decimals: token.decimals,
       mint_authority: token.mintAuthority ? token.mintAuthority : 'no', freeze_authority: token.freezeAuthority ? token.freezeAuthority : 'no',
@@ -314,7 +314,7 @@ function coingecko(url) {
   if (tokenPath) {
     const mint = decodeURIComponent(tokenPath[1]);
     const token = TOKENS[mint];
-    if (!token) return sandboxError('Token not in the NodeX sandbox.');
+    if (!token) return sandboxError('Token not in the TracePier sandbox.');
     return Response.json({ data: { id: `solana_${mint}`, type: 'token', attributes: {
       address: mint, name: token.name, symbol: token.symbol, decimals: token.decimals, price_usd: String(token.priceUsd),
       total_reserve_in_usd: String(token.reserveUsd), volume_usd: { h24: String(token.volumeUsd) },
@@ -370,12 +370,12 @@ function jupiter(url) {
     const slippageBps = Number(url.searchParams.get('slippageBps') ?? 50);
     const input = TOKENS[inputMint];
     const output = TOKENS[outputMint];
-    if (!input || !output || inputMint === outputMint) return Response.json({ error: 'No route found in the NodeX sandbox.', errorCode: 'COULD_NOT_FIND_ANY_ROUTE' }, { status: 400 });
+    if (!input || !output || inputMint === outputMint) return Response.json({ error: 'No route found in the TracePier sandbox.', errorCode: 'COULD_NOT_FIND_ANY_ROUTE' }, { status: 400 });
     const valueUsd = (Number(amount) / 10 ** input.decimals) * input.priceUsd;
     // A 0.1% venue fee, plus price impact from trade size against the output token's liquidity.
     const impact = Math.min(valueUsd / Math.max(output.liquidityUsd, 1), 0.9);
     const out = Math.floor((valueUsd * (1 - 0.001 - impact) / output.priceUsd) * 10 ** output.decimals);
-    if (out <= 0) return Response.json({ error: 'No route found in the NodeX sandbox.', errorCode: 'COULD_NOT_FIND_ANY_ROUTE' }, { status: 400 });
+    if (out <= 0) return Response.json({ error: 'No route found in the TracePier sandbox.', errorCode: 'COULD_NOT_FIND_ANY_ROUTE' }, { status: 400 });
     const threshold = Math.floor(out * (1 - slippageBps / 10_000));
     return Response.json({
       inputMint, inAmount: amount, outputMint, outAmount: String(out), otherAmountThreshold: String(threshold), swapMode: 'ExactIn',
@@ -474,10 +474,10 @@ async function solana(request) {
         err: null, logs: ['Recorded sandbox SOL transfer'], unitsConsumed: 150, accounts: simulated,
       } } });
     }
-    return Response.json({ jsonrpc: '2.0', id, error: { code: -32601, message: 'Transaction simulation is not available in the NodeX sandbox. Use a live key to check a transaction.' } });
+    return Response.json({ jsonrpc: '2.0', id, error: { code: -32601, message: 'Transaction simulation is not available in the TracePier sandbox. Use a live key to check a transaction.' } });
   }
   const result = rpcResult(method, params);
-  if (result === undefined) return Response.json({ jsonrpc: '2.0', id, error: { code: -32601, message: `${method} is not available in the NodeX sandbox.` } });
+  if (result === undefined) return Response.json({ jsonrpc: '2.0', id, error: { code: -32601, message: `${method} is not available in the TracePier sandbox.` } });
   return Response.json({ jsonrpc: '2.0', id, result });
 }
 

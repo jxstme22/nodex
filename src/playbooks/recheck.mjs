@@ -86,7 +86,7 @@ export function recheckDefinition(playbooks) {
     id:RECHECK_ID, name:'What Changed?', kind:'playbook', playbookVersion:1,
     description:'Repeat the same research question and compare its observations with your latest matching run in this workspace. Requires history access. The first run sets a baseline.',
     tags:['recheck','changed','since','previous','history','compare','receipt','difference'],
-    provider:'cryptonode', endpoint:'POST /v1/runs', sourceSelection:true,
+    provider:'tracepier', endpoint:'POST /v1/runs', sourceSelection:true,
     sourceProviders:[...new Set([...targets.values()].flatMap(p=>p.sourceProviders))],
     maxProviderCalls:Math.max(...[...targets.values()].map(p=>p.maxProviderCalls)),
     composes:[...targets.keys()], required,

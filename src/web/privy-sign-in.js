@@ -24,7 +24,7 @@ export function walletChoices() {
 }
 
 function createRedirectStorage(appId) {
-  const prefix = `cryptonode:${appId}:oauth:`;
+  const prefix = `tracepier:${appId}:oauth:`;
   const memory = new InMemoryCache();
   const read = (key) => sessionStorage.getItem(prefix + key) ?? undefined;
   const write = (key, value) => sessionStorage.setItem(prefix + key, String(value));

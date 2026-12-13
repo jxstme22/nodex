@@ -56,11 +56,11 @@ export function mountChain({ request, post, unpack, draw, node, byId, format }) 
     // Tell the host only which receipt is visible. The model can retrieve it
     // on a later turn through the normal permission-checked get_run_receipt.
     const runId = entry.run.id;
-    if (host?.hostInfo?.name === 'NodeX dashboard') {
-      post({ method: 'ui/notifications/nodex-receipt', params: { runId } });
+    if (['TracePier dashboard', 'NodeX dashboard'].includes(host?.hostInfo?.name)) {
+      post({ method: host.hostInfo.name === 'TracePier dashboard' ? 'ui/notifications/tracepier-receipt' : 'ui/notifications/nodex-receipt', params: { runId } });
     } else if (validReceiptId(runId) && host?.hostCapabilities?.updateModelContext?.text) {
       request('ui/update-model-context', { content: [{ type: 'text',
-        text: 'The displayed NodeX result is receipt ' + runId + '. Use get_run_receipt for follow-up questions about it.' }] }, 5000).catch(() => {});
+        text: 'The displayed TracePier result is receipt ' + runId + '. Use get_run_receipt for follow-up questions about it.' }] }, 5000).catch(() => {});
     }
     const focus = entry.trigger?.isConnected ? entry.trigger : byId('title');
     focus.focus({ preventScroll:true });
@@ -161,7 +161,7 @@ export function mountChain({ request, post, unpack, draw, node, byId, format }) 
 
   function controls() {
     const entry = chain.current;
-    if (!entry || !receiptMode(entry.run) || host?.hostContext?.nodexReadOnly || host?.hostInfo?.name === 'NodeX landing page') return null;
+    if (!entry || !receiptMode(entry.run) || host?.hostContext?.tracepierReadOnly || host?.hostContext?.nodexReadOnly || ['TracePier landing page', 'NodeX landing page'].includes(host?.hostInfo?.name)) return null;
     if (entry.controls) return entry.controls;
     const { run } = entry;
     const { toolId } = run, data = run.result.data;

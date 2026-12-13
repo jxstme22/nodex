@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { encodeBase58 } from './solana-client.mjs';
 
-// Byte-level readers for on-chain Solana programs NodeX reads directly over RPC.
+// Byte-level readers for on-chain Solana programs TracePier reads directly over RPC.
 // Every layout below was checked against live mainnet accounts on 2026-12-07
 // (see docs/playbooks-research.md). Decoders return null for data that does not fit.
 
@@ -26,14 +26,14 @@ export const LAMPORTS_PER_SOL = 1_000_000_000;
 export const RENT_EXEMPT_SYSTEM_ACCOUNT = 890_880;
 export const RENT_EXEMPT_TOKEN_ACCOUNT = 2_039_280;
 
-// Liquid staking tokens whose stake pool NodeX knows. The pool's own mint is re-checked on every read.
+// Liquid staking tokens whose stake pool TracePier knows. The pool's own mint is re-checked on every read.
 export const KNOWN_STAKE_POOLS = Object.freeze({
   J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn: { symbol: 'JitoSOL', pool: 'Jito4APyf642JPZPx3hGc6WWJ8zPKtRbRs4P815Awbb' },
   bSo13r4TkiE4KumL71LsHTPpL2euBYLFx6h9HP3piy1: { symbol: 'bSOL', pool: 'stk9ApL5HeVAwPLr3TLhDXdZS8ptVu7zp6ov8HFDuMi' },
   jupSoLaHXQiZZTSfEWMTRRgpnyFm8f6sZdosWBjx93v: { symbol: 'jupSOL', pool: '8VpRhuxa7sUUepdY3kQiTmX9rS5vx4WgaXiAnXq4KCtr' },
 });
 
-// Kamino Lend main-market reserves NodeX knows. The reserve's market and mint are re-checked on every read.
+// Kamino Lend main-market reserves TracePier knows. The reserve's market and mint are re-checked on every read.
 export const KAMINO_MAIN_MARKET = '7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF';
 export const KNOWN_KAMINO_RESERVES = Object.freeze({
   EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v: { symbol: 'USDC', reserve: 'D6q6wuQSrifJKZYpR1M8R4YawnLDtDsMmWM1NbBmgJ59' },

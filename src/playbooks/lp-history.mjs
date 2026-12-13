@@ -262,7 +262,7 @@ function definition(id, name, description, tags) {
   const def = {
     id, name, description, kind: 'playbook', playbookVersion: 1,
     tags: ['playbook', 'solana', 'meteora', 'dlmm', 'liquidity provider', ...tags],
-    provider: 'cryptonode', sourceProviders: ['solana', 'coingecko', 'jupiter'], requiredSourceProviders: ['solana'],
+    provider: 'tracepier', sourceProviders: ['solana', 'coingecko', 'jupiter'], requiredSourceProviders: ['solana'],
     providerRequirements: () => ({ providers: ['solana'], mode: 'all' }), sourceSelection: true,
     composes: ['solana.rpc.mint', 'jup.price', 'cg.onchain.token_price'],
     // Index + transaction page + four position indexes + pair and mint reads + two price sources.

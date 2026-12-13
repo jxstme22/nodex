@@ -59,7 +59,7 @@ test('REST serves the console and runs a source-linked agent follow-up', { timeo
   const landing = await (await fetch(baseUrl)).text();
   const heroTitle = landing.match(/<h1 id="hero-title">([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]+>/g, '');
   assert.equal(heroTitle, 'Power up your agent');
-  assert.match(landing, /<title>NodeX · Power up your agent<\/title>/);
+  assert.match(landing, /<title>TracePier · Power up your agent<\/title>/);
   assert.match(landing, /data-copy="#landing-setup-prompt"/);
   assert.doesNotMatch(landing, /\{\{[^}]+\}\}/);
   const catalog = await (await fetch(`${baseUrl}/v1/tools`)).json();
@@ -69,7 +69,7 @@ test('REST serves the console and runs a source-linked agent follow-up', { timeo
   assert.match(landing, new RegExp(`Explore ${catalog.counts.playbooks} Playbooks`));
   assert.match(landing, new RegExp(`See ${catalog.counts.playbooks} Playbooks`));
   assert.doesNotMatch(landing, /href="\/(?:tools|rankings)"/);
-  // The eight groups group all 28 Playbooks, in order, and no claim that NodeX sells raw data.
+  // The eight groups group all 28 Playbooks, in order, and no claim that TracePier sells raw data.
   const groups = [...landing.matchAll(/<h3 class="fh-t">([^<]+)<\/h3>\s*<span class="mono-label">0\d<\/span>/g)].map((match) => match[1]);
   assert.deepEqual(groups, ['Trenching', 'Meteora LP', 'Follow a wallet', 'Check a token', 'Before a trade', 'Before it signs', 'Read the market', 'Wallets and yield']);
   const listed = [...landing.matchAll(/<ul class="pu-pbs"[\s\S]*?<\/ul>/g)].flatMap(([list]) => [...list.matchAll(/href="\/playbooks\?tool=([^"]+)"/g)].map((match) => match[1]));
@@ -121,7 +121,7 @@ test('REST serves the console and runs a source-linked agent follow-up', { timeo
   const tools = await (await fetch(`${baseUrl}/playbooks`)).text();
   const login = await (await fetch(`${baseUrl}/login`)).text();
   assert.match(tools, /<h1 id="catalog-title">Playbooks<\/h1>/);
-  assert.match(login, /<title>Sign in · NodeX<\/title>/);
+  assert.match(login, /<title>Sign in · TracePier<\/title>/);
   assert.match(login, /id="privy-email-form"/);
   assert.match(login, /Sign-in powered by <strong>Privy<\/strong>/);
   assert.match(login, /id="access-loading"/);
@@ -156,7 +156,7 @@ test('REST serves the console and runs a source-linked agent follow-up', { timeo
   // Computed tools stay registered but V1 does not offer them; the error names the Playbook to use.
   const computed = await fetch(`${baseUrl}/v1/tools/cn.solana.new_pool_screen`);
   assert.equal(computed.status, 410);
-  assert.match((await computed.json()).error.message, /NodeX runs Playbooks/);
+  assert.match((await computed.json()).error.message, /TracePier runs Playbooks/);
   // Raw source tools stay registered for local use but are not offered: no listing, no inspection.
   assert.ok(catalog.tools.every((entry) => entry.class !== 'source'));
   const raw = await fetch(`${baseUrl}/v1/tools/cg.onchain.pool_megafilter`);
@@ -186,7 +186,7 @@ test('MCP initializes, lists tools, and executes the same agent follow-up', { ti
     return reply.result;
   }
   const init = await call('initialize', { protocolVersion: '2025-11-25', clientInfo: { name: 'test', version: '1.0.0' }, capabilities: {} });
-  assert.equal(init.serverInfo.name, 'cryptonode');
+  assert.equal(init.serverInfo.name, 'tracepier');
   send('notifications/initialized');
   const { tools } = await call('tools/list', {});
   assert.ok(tools.some((tool) => tool.name === 'run_research'));

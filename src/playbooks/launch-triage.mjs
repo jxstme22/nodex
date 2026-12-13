@@ -70,7 +70,7 @@ export const LAUNCH_TRIAGE = {
   name: 'Launch Triage',
   description: 'Find new Solana pools by trading activity, volume pace, liquidity or age. Check token permissions and holder concentration. The default screen ranks risk first.',
   tags: ['playbook', 'solana', 'launch', 'new', 'pools', 'triage', 'screen', 'scout', 'memecoin', 'pump', 'shortlist', 'new tokens', 'trenching', 'discovery'],
-  provider: 'cryptonode',
+  provider: 'tracepier',
   sourceProviders: ['coingecko', 'solana'],
   requiredSourceProviders: ['coingecko'],
   maxProviderCalls: 1 + 2 * SCOUT_MAX_CANDIDATES,

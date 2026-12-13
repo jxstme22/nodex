@@ -1,4 +1,4 @@
-// NodeX run card. src/mcp-apps.mjs bundles this module and its dependencies into the
+// TracePier run card. src/mcp-apps.mjs bundles this module and its dependencies into the
 // self-contained MCP Apps resource. The host supplies results through postMessage.
 // Node imports this module in tests for cardModel; the browser code at the bottom needs a window.
 
@@ -10,7 +10,7 @@ import { mountChain } from './widget-chain.mjs';
 export const TOKEN_SAFETY_ID = 'pb.solana.token_safety';
 export const UI_PROTOCOL_VERSION = '2026-01-26';
 
-const PROVIDERS = { solana: 'Solana', coingecko: 'CoinGecko', jupiter: 'Jupiter', raydium: 'Raydium', cryptonode: 'NodeX' };
+const PROVIDERS = { solana: 'Solana', coingecko: 'CoinGecko', jupiter: 'Jupiter', raydium: 'Raydium', tracepier: 'TracePier', cryptonode: 'TracePier' };
 const RISK = {
   low: { label: 'Low risk', tone: 'ok' },
   elevated: { label: 'Elevated risk', tone: 'warn' },
@@ -85,7 +85,7 @@ function answeredSources(data, run, outcome) {
   if (Array.isArray(run?.usage?.attempts)) {
     for (const attempt of run.usage.attempts) if (attempt?.status === 'success') add(attempt.provider);
   }
-  if (!seen.length && data && outcome?.meta?.provider !== 'cryptonode') add(outcome?.meta?.provider);
+  if (!seen.length && data && !['tracepier','cryptonode'].includes(outcome?.meta?.provider)) add(outcome?.meta?.provider);
   return seen;
 }
 
@@ -300,7 +300,7 @@ function researchPrompts(toolId, data) {
   const amount = typeof subject.amountRaw === 'string' && /^[1-9]\d{0,19}$/.test(subject.amountRaw) ? subject.amountRaw : null;
   if (!['complete','partial'].includes(data.status)) return [];
   const prompts = [];
-  function ask(label, question) { prompts.push({label,prompt:'Use NodeX. ' + question}); }
+  function ask(label, question) { prompts.push({label,prompt:'Use TracePier. ' + question}); }
   if (toolId === 'pb.solana.check_call' && token && summary.resolution === 'mint_matched') {
     if (amount) ask('Check my exit', 'Price My Exit for mint ' + token + ' with amountRaw ' + amount + '. Compare a quarter, half and all of it.');
     else ask('Check holders', 'Who’s Still In? Sample the buyers of mint ' + token + ' and verify their balances.');
@@ -783,13 +783,13 @@ const NEXT_STEPS = {
     low: 'The staking token matches its SOL backing.',
   },
 };
-// NodeX only checks. On review the agent asks its owner, unless the server opened an approval request (V2).
+// TracePier only checks. On review the agent asks its owner, unless the server opened an approval request (V2).
 const GUARD_NEXT = {
   allow: 'Your agent can go ahead.',
   review: 'Check the reasons with your agent before it goes ahead.',
   deny: 'Your agent should not take this action.',
 };
-const GUARD_REVIEW_WITH_APPROVAL = 'Approve or reject this in the NodeX dashboard. Your agent waits until then.';
+const GUARD_REVIEW_WITH_APPROVAL = 'Approve or reject this in the TracePier dashboard. Your agent waits until then.';
 
 // The one action a reader should take, from the Playbook's own grade.
 export function nextStep(toolId, data, decision) {
@@ -850,13 +850,13 @@ function noteFor(run) {
   return run?.mode === 'test' ? 'Sandbox data' : 'Result reflects data at the time of the check.';
 }
 
-// What the card shows for one tool result. Pure, so tests can check it against real NodeX results.
+// What the card shows for one tool result. Pure, so tests can check it against real TracePier results.
 export function cardModel(result) {
   const payload = readPayload(result);
-  if (!payload) return { title: 'NodeX', price: null, rows: [{ label: 'Result', value: 'No readable result', tone: 'muted' }], grade: null, receipt: null, note: null };
+  if (!payload) return { title: 'TracePier', price: null, rows: [{ label: 'Result', value: 'No readable result', tone: 'muted' }], grade: null, receipt: null, note: null };
   const run = isObject(payload.run) ? payload.run : null;
   if (!run && isObject(payload.error)) {
-    return { title: 'NodeX', price: null, rows: [{ label: 'Error', value: text(payload.error.message) ?? text(payload.error.code) ?? 'The call failed', tone: 'bad' }], grade: null, receipt: null, note: null };
+    return { title: 'TracePier', price: null, rows: [{ label: 'Error', value: text(payload.error.message) ?? text(payload.error.code) ?? 'The call failed', tone: 'bad' }], grade: null, receipt: null, note: null };
   }
   const outcome = run ? run.result : payload;
   const data = isObject(outcome?.data) ? outcome.data : null;
@@ -870,7 +870,7 @@ export function cardModel(result) {
   const coverage = view && Object.hasOwn(COVERAGE, data?.status) ? COVERAGE[data.status] : null;
   const rows = view ? [] : runRows(data, run, outcome);
   return {
-    title: text(data?.playbook?.name) ?? text(run?.toolName) ?? toolId ?? 'NodeX run',
+    title: text(data?.playbook?.name) ?? text(run?.toolName) ?? toolId ?? 'TracePier run',
     price: priceLabel(run),
     rows,
     view,
@@ -1301,7 +1301,7 @@ function mount() {
   });
   new ResizeObserver(reportSize).observe(document.body);
   request('ui/initialize', {
-    appInfo: { name: 'NodeX run card', version: '5.0.0' },
+    appInfo: { name: 'TracePier run card', version: '5.0.0' },
     appCapabilities: { availableDisplayModes: ['inline'] },
     protocolVersion: UI_PROTOCOL_VERSION,
   }).then((result) => {

@@ -191,12 +191,12 @@ export function createAgentsView({ accountApi, copyText, getEpoch, onChange = ()
     const key = keys.find(({ provider }) => provider === 'coingecko') ?? null;
     state.providerKey = key;
     const plan = key && (key.planName ?? (key.plan === 'demo' ? 'Demo' : 'Paid'));
-    $('provider-key-state').replaceChildren(!key ? badge(managed.coingecko ? 'Using NodeX access' : 'No key', 'neutral')
+    $('provider-key-state').replaceChildren(!key ? badge(managed.coingecko ? 'Using TracePier access' : 'No key', 'neutral')
       : key.usable ? badge(`${plan} · ${key.maskedKey}`, 'complete') : badge('Add the key again', 'failed'));
     $('provider-key-copy').textContent = key
       ? `Saved ${when.format(new Date(key.updatedAt))}. Live runs that read CoinGecko use this key, and your CoinGecko plan limits apply.`
       : managed.coingecko
-        ? 'Live runs use NodeX’s CoinGecko access, so you do not need a key. Add one only to use your own CoinGecko plan instead.'
+        ? 'Live runs use TracePier’s CoinGecko access, so you do not need a key. Add one only to use your own CoinGecko plan instead.'
         : 'Add your CoinGecko API key to run CoinGecko skills live.';
     $('provider-key-label').textContent = key ? 'Replace the key' : 'CoinGecko API key';
     $('provider-key-submit').textContent = key ? 'Replace key' : 'Save key';

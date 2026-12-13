@@ -1,4 +1,4 @@
-// Public display fields from verified NodeX runs on 12 December 2026. No account or receipt metadata.
+// Public display fields from verified TracePier runs on 12 December 2026. No account or receipt metadata.
 export const sample = {
   "scout": {
     "playbook": {

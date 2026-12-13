@@ -151,7 +151,7 @@ export const PRICE_SANITY = {
   name: 'Price Sanity Check',
   description: 'Can you trust this Solana token’s price right now? Compares Jupiter’s and CoinGecko’s listed prices with a live Jupiter buy and sell at your size, and reports the spread between sources, round-trip cost, price age, and liquidity behind the price.',
   tags: ['playbook', 'solana', 'price', 'price check', 'trust', 'oracle', 'stale', 'spread', 'jupiter', 'coingecko', 'is this price right', 'manipulation'],
-  provider: 'cryptonode',
+  provider: 'tracepier',
   sourceProviders: ['jupiter', 'coingecko', 'solana'],
   requiredSourceProviders: ['jupiter'],
   sourceSelection: true,

@@ -190,7 +190,7 @@ export async function assessYieldCheck({ assetAddress, depositAmount }, client) 
     caveats: [
       'Covers Jupiter Lend Earn markets. Rates change every block and are not guaranteed.',
       'Withdrawable is the amount Jupiter reports as withdrawable now. Jupiter Lend expands withdrawal limits over time, so larger exits may need to wait.',
-      'An upgrade authority can be a single key or a multisig vault. NodeX does not tell them apart.',
+      'An upgrade authority can be a single key or a multisig vault. TracePier does not tell them apart.',
       'This does not review audits, oracle setup, or collateral risk in the lending pools.',
       ...(kamino.data ? ['The Kamino comparison is read from the reserve account on-chain. Kamino rates are not computed.'] : []),
     ],
@@ -205,7 +205,7 @@ export const YIELD_CHECK = {
   name: 'Yield Check',
   description: 'Is a Jupiter Lend yield real, and can you get your money out? Reads the Earn market’s rates, rewards share, and the amount withdrawable right now, cross-checks share supply and price against Solana RPC, CoinGecko, and Kamino’s on-chain oracle, compares withdrawable liquidity with Kamino Lend, and reports who can upgrade the lending program.',
   tags: ['playbook', 'solana', 'yield', 'apy', 'lend', 'lending', 'earn', 'jupiter lend', 'deposit', 'withdraw', 'stablecoin', 'usdc', 'kamino', 'is this yield safe'],
-  provider: 'cryptonode',
+  provider: 'tracepier',
   sourceProviders: ['jupiter', 'solana', 'coingecko'],
   requiredSourceProviders: ['jupiter'],
   sourceSelection: true,

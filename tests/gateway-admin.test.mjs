@@ -67,7 +67,7 @@ test('gateway admin validates a database path and keeps help independent of conf
   const invalid = runAdmin(['issue', 'Customer', '--monthly-limit', '1'], '');
   assert.equal(invalid.status, 1);
   assert.equal(invalid.stdout, '');
-  assert.match(invalid.stderr, /CRYPTONODE_GATEWAY_DB/);
+  assert.match(invalid.stderr, /TRACEPIER_GATEWAY_DB/);
 });
 
 test('recovery releases the held balance and signs the result with the existing gateway key', (t) => {

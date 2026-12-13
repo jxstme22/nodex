@@ -54,7 +54,7 @@ test('REST exposes attestation keys, workspace policy, history, and watches', { 
 
   const health = await call('/health', { auth: null });
   assert.deepEqual(health.body.features, { policies: true, attestations: true, history: true, watches: true, providerKeys: false, coinGeckoManaged: false, catalog: 'playbooks', freeRuns: false });
-  const keys = await call('/.well-known/nodex-attestation.json', { auth: null });
+  const keys = await call('/.well-known/tracepier-attestation.json', { auth: null });
   assert.equal(keys.body.keys[0].alg, 'Ed25519');
   assert.equal((await call('/v1/attestations/keys', { auth: null })).body.keys[0].kid, keys.body.keys[0].kid);
   assert.equal(((await stat(join(directory, 'attestation-ed25519.pem'))).mode & 0o777), 0o600, 'the signing key is private to the service user');
@@ -72,7 +72,7 @@ test('REST exposes attestation keys, workspace policy, history, and watches', { 
   assert.equal((await call('/v1/playbooks/history?toolId=jup.price')).status, 400);
   assert.equal((await call('/v1/runs/00000000-0000-0000-0000-000000000000/diff')).body.error.code, 'HISTORY_NOT_FOUND');
 
-  const created = await call('/v1/watches', { method: 'POST', input: { toolId: 'pb.solana.transfer_preflight', arguments: { recipient: WALLET }, intervalMinutes: 60, webhookUrl: 'https://hooks.example.com/nodex' } });
+  const created = await call('/v1/watches', { method: 'POST', input: { toolId: 'pb.solana.transfer_preflight', arguments: { recipient: WALLET }, intervalMinutes: 60, webhookUrl: 'https://hooks.example.com/tracepier' } });
   assert.equal(created.status, 201);
   const missingRunScope = await call('/v1/watches', {
     auth: watchAuthor, method: 'POST', input: { toolId: 'pb.solana.transfer_preflight', arguments: { recipient: WALLET } },
@@ -85,7 +85,7 @@ test('REST exposes attestation keys, workspace policy, history, and watches', { 
   assert.equal((await call('/v1/watches')).body.watches.length, 1);
   assert.equal((await call(`/v1/watches/${id}`, { auth: other })).status, 404);
   assert.equal((await call(`/v1/watches/${id}/pause`, { method: 'POST', input: {} })).body.watch.status, 'paused');
-  assert.equal((await call(`/v1/watches/${id}`)).body.watch.webhook.url, 'https://hooks.example.com/nodex');
+  assert.equal((await call(`/v1/watches/${id}`)).body.watch.webhook.url, 'https://hooks.example.com/tracepier');
   assert.equal((await call(`/v1/watches/${id}`)).body.watch.webhookSecret, undefined, 'the secret is shown once');
   assert.deepEqual((await call(`/v1/watches/${id}`, { method: 'DELETE' })).body, { deleted: true });
 

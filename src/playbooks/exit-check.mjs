@@ -128,7 +128,7 @@ export const EXIT_CHECK = {
   name: 'Exit Check',
   description: 'Can you sell this Solana token at your size? Quotes your exit on Jupiter into USDC or SOL, measures the cost against the listed price and the extra slippage of your size, compares listed prices from Jupiter and CoinGecko, and reads the controls that could block a sale: freeze authority, transfer fees, hooks, and pauses.',
   tags: ['playbook', 'solana', 'exit', 'sell', 'liquidity', 'slippage', 'price impact', 'can i sell', 'honeypot', 'freeze', 'position size'],
-  provider: 'cryptonode',
+  provider: 'tracepier',
   sourceProviders: ['jupiter', 'coingecko', 'solana'],
   requiredSourceProviders: ['jupiter'],
   sourceSelection: true,

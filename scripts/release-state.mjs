@@ -4,7 +4,7 @@ import { dirname, isAbsolute, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
 
-const privateName = /(?:^|\/)(?:\.env(?:\.|$)|\.cryptonode(?:\/|$)|node_modules\/|\.DS_Store$)|(?:\.(?:sqlite|db)(?:[-.]|$)|\.pem$|\.key$|\.log$|secret|keypair)/i;
+const privateName = /(?:^|\/)(?:\.env(?:\.|$)|\.(?:tracepier|cryptonode)(?:\/|$)|node_modules\/|\.DS_Store$)|(?:\.(?:sqlite|db)(?:[-.]|$)|\.pem$|\.key$|\.log$|secret|keypair)/i;
 
 export function validateReleaseTree(tree) {
   for (const record of tree.split('\0').filter(Boolean)) {
@@ -17,7 +17,8 @@ export function validateReleaseTree(tree) {
 function effectivePaths(pid) {
   assert.match(pid, /^[1-9]\d*$/, 'The gateway service must have a live process');
   const env = readFileSync(`/proc/${pid}/environ`, 'utf8').split('\0');
-  const setting = (name) => env.find((item) => item.startsWith(`${name}=`))?.slice(name.length + 1) || '';
+  const readSetting = name => env.find(item => item.startsWith(`${name}=`))?.slice(name.length + 1);
+  const setting = name => readSetting(name.replace(/^CRYPTONODE_/, 'TRACEPIER_')) ?? readSetting(name) ?? '';
   const gateway = setting('CRYPTONODE_GATEWAY_DB');
   const pool = setting('CRYPTONODE_POOL_WATCH_DB');
   assert.ok(isAbsolute(gateway) && (!pool || isAbsolute(pool)), 'Use absolute, persistent SQLite paths for releases');

@@ -198,7 +198,7 @@ test('V1 lists 28 free Playbooks and the landing page says runs are free', { tim
   assert.match(error.message, /pb\.solana\.price_sanity/);
 });
 
-// December 11, 2026: V1 runs on NodeX's own CoinGecko key, so users need no key, and the agent features are a V2 teaser.
+// December 11, 2026: V1 runs on TracePier's own CoinGecko key, so users need no key, and the agent features are a V2 teaser.
 async function startManaged(t, rateCard, { accounts = false, origin = '', paidManaged = false } = {}) {
   const directory = await mkdtemp(join(tmpdir(), 'nodex-v1-managed-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
@@ -251,7 +251,7 @@ test('V1 on the operator CoinGecko key needs no user key and shows the Agents te
 
   const dashboard = await (await fetch(`${baseUrl}/dashboard`)).text();
   assert.match(dashboard, /<a href="#agents" data-view="agents">/);
-  assert.match(dashboard, /Connect NodeX\. Get a crypto agent\./);
+  assert.match(dashboard, /Connect TracePier\. Get a crypto agent\./);
   assert.match(dashboard, /Coming in V2/);
   assert.doesNotMatch(stderr(), /operator CoinGecko key/, 'free runs do not warn');
 });

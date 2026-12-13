@@ -142,7 +142,7 @@ function display(report, run) {
     const stat = el('span'); stat.append(el('strong',n ?? '—'),name); funnel.append(stat);
   }
   area.append(funnel);
-  if (rows.length) area.append(p(rows.filter(r=>r.pool.riskLevel==='low').length+' of '+rows.length+' passed the initial screen. NodeX checks up to two distinct tokens in depth.'));
+  if (rows.length) area.append(p(rows.filter(r=>r.pool.riskLevel==='low').length+' of '+rows.length+' passed the initial screen. TracePier checks up to two distinct tokens in depth.'));
   const labels = ['Token','Sell quote','Gap','Decision','Main reason'];
   if (rows.length) {
     const header = box('line labels');
@@ -362,7 +362,7 @@ async function init() {
   $('switch').textContent='Replay a real check';
   $('mode').textContent='SOLANA / NEW CHECK';
   if (trench) {
-    document.title='Find new pools · NodeX';
+    document.title='Find new pools · TracePier';
     $('mode').textContent='SOLANA / TRENCHING';
     $('scout').href='/investigate?live=1';
     $('scout').textContent='Compare sales';
@@ -379,7 +379,7 @@ async function init() {
     form.querySelector('button').textContent='Scan pools';
     $('login').querySelector('a').href='/login?tool=trench';
   }
-  const guest = client('',{'X-CryptoNode-Client':'dashboard'});
+  const guest = client('',{'X-TracePier-Client':'dashboard'});
   const {customer} = await guest('/v1/customer/session');
   form.hidden = false;
   if (!customer) {
@@ -389,7 +389,7 @@ async function init() {
   }
   const {features} = await guest('/health');
   if (!features.freeRuns || !features.attestations) throw Error('Free signed runs are unavailable here. Try the recorded check.');
-  account = {'X-CryptoNode-Client':'dashboard','X-CryptoNode-Account':customer.id};
+  account = {'X-TracePier-Client':'dashboard','X-TracePier-Account':customer.id};
   request = client('',account);
   scheduled = !trench && features.watches;
   form.querySelector('button').disabled=false;

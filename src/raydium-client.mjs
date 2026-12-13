@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { AppError } from './errors.mjs';
 
 // Raydium API v3 is a public read API (no key). Raydium describes its values as lookup
-// hints, not a settlement source, so NodeX uses them as one input among several.
+// hints, not a settlement source, so TracePier uses them as one input among several.
 export const RAYDIUM_API_BASE_URL = 'https://api-v3.raydium.io';
 const MINT = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const MAX_POOLS = 20;
