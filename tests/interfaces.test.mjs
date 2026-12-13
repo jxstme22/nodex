@@ -84,7 +84,11 @@ test('REST serves the console and runs a source-linked agent follow-up', { timeo
   assert.match(landing, /<template id="hero-film">\s*<video class="hero-video"[^>]*><\/video>\s*<\/template>/);
   assert.doesNotMatch(landing.match(/<video class="hero-video"[^>]*>/)[0], /\sloop[\s>]/);
   const hero = landing.match(/<section class="hero"[\s\S]*?<\/section>/)?.[0];
-  assert.match(hero, /class="hero-card"[\s\S]*?<h1 id="hero-title">Power up your agent<\/h1>[\s\S]*?class="hc-map"[\s\S]*?id="landing-setup-prompt"/);
+  assert.match(hero, /class="hero-card"[\s\S]*?<h1 id="hero-title">Power up your agent<\/h1>[\s\S]*?id="landing-setup-prompt"/);
+  assert.doesNotMatch(hero, /class="hc-map"/);
+  assert.match(landing.slice(landing.indexOf(hero) + hero.length), /<section class="stats"[\s\S]*?class="hc-map"[\s\S]*?class="stats-row framed"/);
+  const prompt = hero.match(/<code [^>]*id="landing-setup-prompt"[^>]*>(.*?)<\/code>/)?.[1];
+  assert.equal(prompt?.replace(/<[^>]+>/g, ''), 'Set up TracePier using https://tracepier.fun/SKILL.md');
   assert.match(hero, new RegExp('href="/playbooks">Explore ' + catalog.counts.playbooks + ' Playbooks'));
   assert.match(hero, /href="\/investigate">Try the demo/);
   assert.match(landing, /href="\/investigate\?live=1">Run a fresh check/);

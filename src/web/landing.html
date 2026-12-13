@@ -36,28 +36,37 @@
               <a class="button" href="/playbooks">Explore {{playbook-count}} Playbooks</a>
               <a class="replay-link" href="/investigate">Try the demo</a>
             </div>
-            <div class="hc-map" role="img" aria-label="Your agent sends one request to TracePier, which routes it to CoinGecko, Solana RPC, Jupiter, and Raydium.">
-              <span class="hc-node"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8.5 10.5h7"/></svg><small>Your agent</small></span>
-              <span class="ln"><b></b></span>
-              <span class="hc-node hc-hub"><img src="/brand/tracepier.svg" alt="" width="26" height="26"><small>TracePier</small></span>
-              <span class="ln"><b></b></span>
-              <span class="hc-fan">
-                <span class="hc-src"><img src="/brand/coingecko.png" alt="" width="20" height="20"><small>CoinGecko</small></span>
-                <span class="hc-src"><img src="/brand/solana.svg" alt="" width="20" height="20"><small>Solana</small></span>
-                <span class="hc-src"><img src="/brand/jupiter.svg" alt="" width="20" height="20"><small>Jupiter</small></span>
-                <span class="hc-src"><img src="/brand/raydium.svg" alt="" width="20" height="20"><small>Raydium</small></span>
-              </span>
-            </div>
           </div>
           <div class="hero-bar framed">
-            <div class="hb-instruction"><span id="setup-label">Set up your agent</span><code class="hb-code" id="landing-setup-prompt" aria-describedby="setup-label">Set up TracePier using https://tracepier.fun<wbr>/SKILL.md</code></div>
-            <button class="cta cta-dark hb-copy" type="button" data-copy="#landing-setup-prompt">Copy</button>
+            <div class="hb-instruction">
+              <span id="setup-label">Set up your agent</span>
+              <code class="hb-code" id="landing-setup-prompt" aria-describedby="setup-label" dir="ltr"><span class="visually-hidden">Set up TracePier using </span>https://tracepier.fun<wbr>/SKILL.md</code>
+            </div>
+            <button class="cta hb-copy" type="button" data-copy="#landing-setup-prompt" aria-describedby="setup-label">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <g class="copy-icon"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></g>
+                <path class="copy-check" d="m4 12 5 5L20 6" stroke-width="2.5"/>
+              </svg>
+              <span>Copy</span>
+            </button>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="stats" aria-label="TracePier in numbers">
+    <section class="stats" aria-label="Data sources and Playbooks">
+      <div class="hc-map" role="img" aria-label="Your agent sends one request to TracePier, which routes it to CoinGecko, Solana RPC, Jupiter, and Raydium.">
+        <span class="hc-node"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8.5 10.5h7"/></svg><small>Your agent</small></span>
+        <span class="ln"><b></b></span>
+        <span class="hc-node hc-hub"><img src="/brand/tracepier.svg" alt="" width="26" height="26"><small>TracePier</small></span>
+        <span class="ln late"><b></b></span>
+        <span class="hc-fan">
+          <span class="hc-src"><img src="/brand/coingecko.png" alt="" width="20" height="20"><small>CoinGecko</small></span>
+          <span class="hc-src"><img src="/brand/solana.svg" alt="" width="20" height="20"><small>Solana</small></span>
+          <span class="hc-src"><img src="/brand/jupiter.svg" alt="" width="20" height="20"><small>Jupiter</small></span>
+          <span class="hc-src"><img src="/brand/raydium.svg" alt="" width="20" height="20"><small>Raydium</small></span>
+        </span>
+      </div>
       <dl class="stats-row framed">
         <div class="stat" data-r><dt>Playbooks</dt><dd data-count="{{playbook-count}}">{{playbook-count}}</dd></div>
         <div class="stat" data-r><dt>Data sources</dt><dd data-count="4">4</dd></div>

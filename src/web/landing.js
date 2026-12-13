@@ -184,15 +184,22 @@ function pauseOffscreen() {
 function mountCopyButtons() {
   const status = document.querySelector('#copy-status');
   for (const button of document.querySelectorAll('[data-copy]')) {
-    const label = button.textContent;
+    const caption = button.querySelector('span') ?? button;
+    const label = caption.textContent;
+    let reset;
     button.addEventListener('click', async () => {
       const source = document.querySelector(button.dataset.copy);
       if (!source) return;
       try {
         await navigator.clipboard.writeText(source.textContent.trim());
-        button.textContent = 'Copied';
+        caption.textContent = 'Copied';
+        button.setAttribute('data-copied', '');
         if (status) status.textContent = 'Setup line copied.';
-        setTimeout(() => { button.textContent = label; }, 2000);
+        clearTimeout(reset);
+        reset = setTimeout(() => {
+          caption.textContent = label;
+          button.removeAttribute('data-copied');
+        }, 2000);
       } catch {
         const range = document.createRange();
         range.selectNodeContents(source);
